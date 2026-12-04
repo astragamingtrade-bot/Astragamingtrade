@@ -517,7 +517,6 @@ SEND SCREENSHOT ON WHATSAPP
 ← BACK TO ACCOUNT
 </button>
 </section>
-
 <!-- ACCOUNT -->
 <section id="account" class="hidden">
 
@@ -804,6 +803,8 @@ let unsubWithdrawals = null;
 let unsubQr = null;
 let unsubAdminUsers = null;
 let unsubAdminWithdrawals = null;
+let pkgTimerInterval = null;
+const expiringLock = new Set();
 
 window.toggleAuthMode = function() {
   authMode = authMode === 'login' ? 'signup' : 'login';
@@ -1006,8 +1007,7 @@ window.show = function(id) {
   if (id === 'withdrawalHistory') renderWithdrawals();
   if (id === 'account') updateBalance();
 };
-
-window.unlockAdmin = async function() {
+    window.unlockAdmin = async function() {
   const pass = document.getElementById('adminSecretPass').value;
   const err = document.getElementById('adminErr');
   err.style.color = '#c3c3c3';
@@ -1125,7 +1125,8 @@ window.markSuccessful = async function(wId) {
 window.rejectWithdrawal = async function(wId) {
   await updateDoc(doc(db, 'withdrawals', wId), { status: 'REJECTED' });
 };
-    window.renderAdminUsers = function() {
+
+window.renderAdminUsers = function() {
   const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
   const box = document.getElementById('adminUsersList');
   const filtered = adminUsers.filter(u =>
@@ -1160,8 +1161,115 @@ window.rejectWithdrawal = async function(wId) {
         <button class="btn" style="margin-top:0" onclick="saveUserWallets('${u.id}')">UPDATE WALLETS</button>
         <button class="btn btn-red" style="margin-top:0" onclick="deleteUserAccount('${u.id}','${(u.email || '').replace(/'/g, '')}')">DELETE USER</button>
       </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+        <p class="muted" style="margin-bottom:8px"><strong class="gold">ADD PACKAGE FOR USER</strong></p>
+        <div class="grid">
+          <select id="addPkgNum_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
+            <option value="1">Package 1 (₹800 → ₹4,000 / 1d)</option>
+            <option value="2">Package 2 (₹3,000 → ₹15,000 / 3d)</option>
+            <option value="3">Package 3 (₹10,000 → ₹50,000 / 7d)</option>
+            <option value="4">Package 4 (₹15,000 → ₹75,000 / 7d)</option>
+            <option value="5">Package 5 (₹20,000 → ₹100,000 / 3d)</option>
+          </select>
+          <select id="addPkgStatus_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="EXPIRED">EXPIRED</option>
+          </select>
+        </div>
+        <div class="grid" style="margin-top:8px">
+          <button class="btn secondary" style="margin-top:0" onclick="adminAddUserPackage('${u.id}')">+ ADD PACKAGE</button>
+          <button class="btn secondary" style="margin-top:0" onclick="adminLoadUserPackages('${u.id}')">VIEW PACKAGES</button>
+        </div>
+        <div id="adminUserPkgs_${u.id}" style="margin-top:10px"></div>
+      </div>
     </div>
   `).join('');
+};
+
+window.adminAddUserPackage = async function(uid) {
+  const num = Number(document.getElementById('addPkgNum_' + uid).value);
+  const status = document.getElementById('addPkgStatus_' + uid).value;
+  const p = packageInfo[num];
+  if (!p) return;
+
+  try {
+    const now = Date.now();
+    await addDoc(collection(db, 'users', uid, 'packages'), {
+      number: num,
+      amount: p.amount,
+      value: p.value,
+      days: p.days,
+      status: status,
+      credited: status === 'EXPIRED',
+      purchaseDate: now,
+      expiresAt: status === 'ACTIVE' ? (now + p.days * 86400000) : now
+    });
+    alert('Package added (' + status + ')!');
+    adminLoadUserPackages(uid);
+  } catch (e) {
+    alert(e.message || 'Error adding package.');
+  }
+};
+
+window.adminLoadUserPackages = function(uid) {
+  const box = document.getElementById('adminUserPkgs_' + uid);
+  if (!box) return;
+  box.innerHTML = '<p class="muted">Loading packages...</p>';
+  const q = query(collection(db, 'users', uid, 'packages'), orderBy('purchaseDate', 'desc'));
+  onSnapshot(q, (snap) => {
+    if (snap.empty) {
+      box.innerHTML = '<p class="muted">No packages for this user.</p>';
+      return;
+    }
+    box.innerHTML = snap.docs.map(d => {
+      const item = d.data();
+      const isAct = item.status === 'ACTIVE';
+      return `
+        <div class="packageRecord" style="padding:10px;margin:6px 0">
+          <div class="top">
+            <strong class="gold">PACKAGE ${item.number} (₹${Number(item.amount).toLocaleString('en-IN')} → ₹${Number(item.value).toLocaleString('en-IN')})</strong>
+            <span class="${isAct ? 'activeTag' : 'expiredTag'}">● ${item.status}</span>
+          </div>
+          <p class="muted" style="margin:4px 0">${item.days} Days | ${new Date(item.purchaseDate).toLocaleString('en-IN')}</p>
+          ${isAct ? `
+            <div class="grid" style="margin-top:6px">
+              <button class="btn btn-blue" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',true)">EXPIRE + CREDIT ₹${Number(item.value).toLocaleString('en-IN')}</button>
+              <button class="btn btn-red" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',false)">EXPIRE ONLY</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  });
+};
+
+window.adminExpirePackage = async function(uid, pkgId, creditWallet) {
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', uid);
+      const pkgRef = doc(db, 'users', uid, 'packages', pkgId);
+      const uSnap = await tx.get(userRef);
+      const pSnap = await tx.get(pkgRef);
+      if (!uSnap.exists() || !pSnap.exists()) throw new Error('Not found.');
+      const pData = pSnap.data();
+      if (pData.status !== 'ACTIVE') throw new Error('Already expired.');
+
+      tx.update(pkgRef, {
+        status: 'EXPIRED',
+        credited: Boolean(creditWallet || pData.credited),
+        expiresAt: Date.now()
+      });
+
+      if (creditWallet && !pData.credited) {
+        const curWd = Number(uSnap.data().withdrawWallet || 0);
+        tx.update(userRef, { withdrawWallet: curWd + Number(pData.value || 0) });
+      }
+    });
+    alert(creditWallet ? 'Package expired and Withdraw Wallet credited!' : 'Package expired!');
+  } catch (e) {
+    alert(e.message || 'Error expiring package.');
+  }
 };
 
 window.saveUserWallets = async function(uid) {
@@ -1197,8 +1305,7 @@ window.deleteUserAccount = async function(uid, email) {
     alert(e.message || 'Error deleting user.');
   }
 };
-
-window.handleQrUpload = function(event) {
+    window.handleQrUpload = function(event) {
   const file = event.target.files[0];
   if (!file) return;
   const msg = document.getElementById('qrUploadMsg');
@@ -1264,6 +1371,7 @@ window.buyPackage = async function(n) {
         value: p.value,
         days: p.days,
         status: 'ACTIVE',
+        credited: false,
         purchaseDate: now,
         expiresAt: now + p.days * 86400000
       });
@@ -1281,10 +1389,65 @@ function updateBalance() {
   document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
 }
 
+function formatCountdown(ms) {
+  if (ms <= 0) return '0s';
+  const totalSec = Math.floor(ms / 1000);
+  const d = Math.floor(totalSec / 86400);
+  const h = Math.floor((totalSec % 86400) / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return (d > 0 ? d + 'd ' : '') + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 's';
+}
+
+async function autoExpirePackage(item) {
+  if (!currentUser || !item.id || expiringLock.has(item.id)) return;
+  expiringLock.add(item.id);
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', currentUser.uid);
+      const pkgRef = doc(db, 'users', currentUser.uid, 'packages', item.id);
+      const uSnap = await tx.get(userRef);
+      const pSnap = await tx.get(pkgRef);
+      if (!uSnap.exists() || !pSnap.exists()) return;
+      const pData = pSnap.data();
+      if (pData.status !== 'ACTIVE' || pData.credited) return;
+      if (pData.expiresAt && Date.now() < pData.expiresAt) return;
+
+      tx.update(pkgRef, { status: 'EXPIRED', credited: true });
+      const curWd = Number(uSnap.data().withdrawWallet || 0);
+      tx.update(userRef, { withdrawWallet: curWd + Number(pData.value || 0) });
+    });
+  } catch (e) {
+    console.error('Auto-expire error:', e);
+  } finally {
+    expiringLock.delete(item.id);
+  }
+}
+
+function updatePackageTimers() {
+  const now = Date.now();
+  userPackages.forEach(item => {
+    if (item.status === 'ACTIVE' && item.expiresAt) {
+      const rem = item.expiresAt - now;
+      const el = document.getElementById('timer_' + item.id);
+      if (el) el.textContent = formatCountdown(rem);
+      if (rem <= 0) {
+        autoExpirePackage(item);
+      }
+    }
+  });
+}
+
 function renderPackages() {
   const now = Date.now();
   const activeItems = userPackages.filter(item => item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now));
   const expiredItems = userPackages.filter(item => item.status === 'EXPIRED' || (item.expiresAt && item.expiresAt <= now));
+
+  userPackages.forEach(item => {
+    if (item.status === 'ACTIVE' && item.expiresAt && item.expiresAt <= now) {
+      autoExpirePackage(item);
+    }
+  });
 
   const activeList = document.getElementById('activeList');
   const expiredList = document.getElementById('expiredList');
@@ -1292,7 +1455,9 @@ function renderPackages() {
   if (activeItems.length === 0) {
     activeList.innerHTML = '<p class="muted">No active packages yet.</p>';
   } else {
-    activeList.innerHTML = activeItems.map(item => `
+    activeList.innerHTML = activeItems.map(item => {
+      const rem = item.expiresAt ? (item.expiresAt - now) : (item.days * 86400000);
+      return `
       <div class="packageRecord">
         <div class="top">
           <h2>♛ PACKAGE ${item.number}</h2>
@@ -1301,9 +1466,11 @@ function renderPackages() {
         <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
         <p>Duration: ${item.days} Days</p>
+        <p>Time Remaining: <strong class="gold" id="timer_${item.id}">${formatCountdown(rem)}</strong></p>
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
       </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   if (expiredItems.length === 0) {
@@ -1321,6 +1488,11 @@ function renderPackages() {
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
       </div>
     `).join('');
+  }
+
+  if (pkgTimerInterval) clearInterval(pkgTimerInterval);
+  if (activeItems.length > 0) {
+    pkgTimerInterval = setInterval(updatePackageTimers, 1000);
   }
 }
 
