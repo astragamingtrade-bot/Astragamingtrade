@@ -462,7 +462,7 @@ For payment information, contact support.
 </p>
 
 <div class="qr">
-<img src="IMG-20261009-WA0016.jpg.jpg"
+<img src="QR.png.jpg"
 alt="QR code"
 onerror="this.style.display='none';document.getElementById('qrf').classList.remove('hidden')">
 
@@ -515,12 +515,12 @@ and valid before submitting.
 
 <div class="field">
 <label for="holder">Account Holder Name</label>
-<input id="holder" value="Sk Talib" placeholder="Enter account holder name" required>
+<input id="holder" placeholder="Enter account holder name" required>
 </div>
 
 <div class="field">
 <label for="bankName">Bank Name</label>
-<input id="bankName" value="SBI" placeholder="Enter bank name" required>
+<input id="bankName" placeholder="Enter bank name" required>
 </div>
 
 <div class="field">
@@ -530,7 +530,7 @@ and valid before submitting.
 
 <div class="field">
 <label for="ifsc">IFSC Code</label>
-<input id="ifsc" value="SBIN0012060" placeholder="Enter IFSC code" required>
+<input id="ifsc" placeholder="Enter IFSC code" required>
 </div>
 
 <button class="btn" type="submit">SAVE</button>
@@ -611,8 +611,9 @@ astragamingtrade@gmail.com
 
 <script>
 
-const PASSWORD='5432190';
-const STORAGE_KEY='astralink_wallet_fresh_v1';
+const EMAIL='skabuhasim8398885935904@gmail.com';
+const PASSWORD='754219';
+const STORAGE_KEY='astralink_wallet_fresh_v2';
 
 const packageInfo={
 1:{amount:800,value:4000,days:1},
@@ -622,95 +623,13 @@ const packageInfo={
 5:{amount:30000,value:250000,days:3}
 };
 
-const defaultActiveItems=[
-{
-id:'package-800-active',
-number:1,
-amount:800,
-value:4000,
-days:1,
-purchaseDate:Date.now()
-}
-];
-
-const defaultExpiredItems=[
-{
-id:'package-3000',
-number:2,
-amount:3000,
-value:15000,
-days:3,
-purchaseDate:Date.now()-86400000*3
-},
-{
-id:'package-30000',
-number:5,
-amount:30000,
-value:250000,
-days:3,
-purchaseDate:Date.now()-86400000*3
-},
-{
-id:'expired-5000-1',
-number:'SPECIAL',
-amount:5000,
-value:30000,
-days:3,
-purchaseDate:Date.now()-86400000*4
-},
-{
-id:'expired-800-1',
-number:1,
-amount:800,
-value:4000,
-days:1,
-purchaseDate:Date.now()-86400000*3
-},
-{
-id:'expired-800-2',
-number:1,
-amount:800,
-value:4000,
-days:1,
-purchaseDate:Date.now()-86400000*2
-},
-{
-id:'expired-800-3',
-number:1,
-amount:800,
-value:4000,
-days:1,
-purchaseDate:Date.now()-86400000*1
-}
-];
-
-const defaultWithdrawals=[
-{
-amount:30000,
-holder:'Sk Talib',
-bankName:'SBI',
-account:'44902228027',
-ifsc:'SBIN0012060',
-status:'SUCCESSFUL',
-date:'16 Nov 2026, 02:15 PM'
-},
-{
-amount:12000,
-holder:'Sk Talib',
-bankName:'SBI',
-account:'44902228027',
-ifsc:'SBIN0012060',
-status:'SUCCESSFUL',
-date:'10 Nov 2026, 11:40 AM'
-}
-];
-
 let loggedIn=false;
 let walletBalance=0;
 let withdrawWalletBalance=0;
 let activeItems=[];
 let expiredItems=[];
 let withdrawalItems=[];
+let bankDetails={holder:'',bankName:'',bank:'',ifsc:''};
 let pendingWithdrawAmount=0;
 
 // LOAD STATE
@@ -720,40 +639,28 @@ try{
 
 const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
 
-if(saved && Array.isArray(saved.activeItems) && saved.activeItems.length>0){
-activeItems=saved.activeItems;
-}else{
-activeItems=defaultActiveItems;
-}
-
-if(saved && Array.isArray(saved.expiredItems) && saved.expiredItems.length>0){
-expiredItems=saved.expiredItems;
-}else{
-expiredItems=defaultExpiredItems;
-}
-
-if(saved && Array.isArray(saved.withdrawalItems) && saved.withdrawalItems.length>0){
-withdrawalItems=saved.withdrawalItems;
-}else{
-withdrawalItems=defaultWithdrawals;
-}
-
-if(saved && typeof saved.withdrawWalletBalance==='number'){
-withdrawWalletBalance=saved.withdrawWalletBalance;
-}else{
-withdrawWalletBalance=0;
-}
+activeItems=(saved && Array.isArray(saved.activeItems))?saved.activeItems:[];
+expiredItems=(saved && Array.isArray(saved.expiredItems))?saved.expiredItems:[];
+withdrawalItems=(saved && Array.isArray(saved.withdrawalItems))?saved.withdrawalItems:[];
+withdrawWalletBalance=(saved && typeof saved.withdrawWalletBalance==='number')?saved.withdrawWalletBalance:0;
+bankDetails=(saved && saved.bankDetails)?saved.bankDetails:{holder:'',bankName:'',bank:'',ifsc:''};
 
 }catch(e){
 
-activeItems=defaultActiveItems;
-expiredItems=defaultExpiredItems;
-withdrawalItems=defaultWithdrawals;
+activeItems=[];
+expiredItems=[];
+withdrawalItems=[];
 withdrawWalletBalance=0;
+bankDetails={holder:'',bankName:'',bank:'',ifsc:''};
 
 }
 
 walletBalance=0;
+
+document.getElementById('holder').value=bankDetails.holder||'';
+document.getElementById('bankName').value=bankDetails.bankName||'';
+document.getElementById('bank').value=bankDetails.bank||'';
+document.getElementById('ifsc').value=bankDetails.ifsc||'';
 
 }
 
@@ -764,7 +671,8 @@ localStorage.setItem(STORAGE_KEY,JSON.stringify({
 activeItems,
 expiredItems,
 withdrawalItems,
-withdrawWalletBalance
+withdrawWalletBalance,
+bankDetails
 }));
 }catch(e){}
 
@@ -775,8 +683,11 @@ loadState();
 // LOGIN
 function login(){
 
-if(document.getElementById('pass').value!==PASSWORD){
-document.getElementById('err').textContent='Incorrect password';
+const emailInput=document.getElementById('email').value.trim().toLowerCase();
+const passInput=document.getElementById('pass').value;
+
+if(emailInput!==EMAIL || passInput!==PASSWORD){
+document.getElementById('err').textContent='Incorrect email or password';
 return;
 }
 
@@ -975,6 +886,15 @@ Withdrawal Date: ${item.date}
 function saveBankDetails(e){
 
 e.preventDefault();
+
+bankDetails={
+holder:document.getElementById('holder').value.trim(),
+bankName:document.getElementById('bankName').value.trim(),
+bank:document.getElementById('bank').value.trim(),
+ifsc:document.getElementById('ifsc').value.trim()
+};
+
+saveState();
 
 const bankMsg=document.getElementById('bankMsg');
 bankMsg.classList.remove('hidden');
