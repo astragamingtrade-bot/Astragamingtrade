@@ -1,1 +1,1101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AstralLink Gaming Zone</title>
 
+<style>
+:root{
+--g:#ffd33d;
+--bg:#050505;
+--line:#705919;
+--green:#24d17e;
+--red:#ff5757;
+--orange:#e5a52b;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:var(--bg);
+color:#f7f7f7;
+font-family:Arial,sans-serif;
+}
+
+header{
+text-align:center;
+padding:24px 12px 18px;
+background:radial-gradient(ellipse at top,#302300,#070707 70%);
+border-bottom:1px solid var(--line);
+}
+
+.brand{
+font-size:clamp(26px,7vw,38px);
+font-weight:900;
+color:var(--g);
+}
+
+.sub{letter-spacing:5px;margin-top:6px}
+
+main{
+max-width:760px;
+margin:auto;
+padding:16px 13px 100px;
+}
+
+.panel,.pkg{
+background:linear-gradient(145deg,#171717,#090909);
+border:1px solid var(--line);
+border-radius:20px;
+padding:21px;
+margin:14px 0;
+}
+
+h1,h2{color:var(--g);margin:0 0 18px}
+h1{font-size:25px}
+h2{font-size:21px}
+
+p{color:#ddd;line-height:1.5}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.stat{
+border:1px solid var(--line);
+border-radius:14px;
+padding:15px;
+min-width:0;
+}
+
+.muted{color:#c3c3c3;font-size:13px}
+
+.value{
+font-size:clamp(24px,6vw,32px);
+font-weight:800;
+color:var(--g);
+margin-top:8px;
+overflow-wrap:anywhere;
+}
+
+.top,.amounts{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+}
+
+.pill{
+border:1px solid var(--g);
+color:var(--g);
+padding:6px 10px;
+border-radius:20px;
+font-size:12px;
+white-space:nowrap;
+}
+
+.amounts{margin:22px 0}
+
+.amount{
+font-size:clamp(22px,5vw,29px);
+font-weight:bold;
+}
+
+.gold{color:var(--g)}
+
+.btn{
+width:100%;
+border:0;
+border-radius:12px;
+padding:15px;
+background:linear-gradient(100deg,#ffca23,#fff09a);
+font-weight:800;
+color:#090909;
+margin-top:13px;
+cursor:pointer;
+}
+
+.secondary{
+background:#171717;
+color:var(--g);
+border:1px solid var(--line);
+}
+
+.field{margin:15px 0}
+
+label{display:block;margin-bottom:8px}
+
+input{
+width:100%;
+padding:14px;
+background:#101010;
+border:1px solid #777;
+border-radius:10px;
+color:#fff;
+font-size:16px;
+}
+
+input:focus{outline:1px solid var(--g)}
+
+.hidden{display:none!important}
+
+.qr{
+background:#fff;
+color:#222;
+border-radius:14px;
+min-height:200px;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+padding:18px;
+overflow-wrap:anywhere;
+}
+
+.qr img{
+max-width:100%;
+width:260px;
+height:auto;
+}
+
+.center{text-align:center}
+
+.activeTag,.successfulTag{
+color:var(--green);
+font-weight:800;
+}
+
+.expiredTag{color:var(--red);font-weight:800}
+.processingTag{color:var(--orange);font-weight:800}
+
+.packageRecord{
+border:1px solid var(--line);
+border-radius:14px;
+padding:15px;
+margin:12px 0;
+background:#101010;
+}
+
+.recordTime{
+font-size:13px;
+color:#ddd;
+margin-top:8px;
+}
+
+.wallet-action{
+display:inline-flex;
+align-items:center;
+gap:7px;
+width:auto;
+margin-top:10px;
+padding:4px 0;
+border:0;
+background:transparent;
+color:var(--g);
+font-size:13px;
+font-weight:700;
+cursor:pointer;
+}
+
+.modal-overlay{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.82);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:16px;
+z-index:20;
+}
+
+.modal-box{
+width:100%;
+max-width:420px;
+background:linear-gradient(145deg,#1a1a1a,#0b0b0b);
+border:1px solid var(--g);
+border-radius:20px;
+padding:22px;
+box-shadow:0 12px 35px rgba(0,0,0,0.8);
+}
+
+.modal-actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:18px;
+}
+
+.modal-actions .btn{margin-top:0}
+
+body.logged-out footer{display:none!important}
+
+footer{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+justify-content:space-around;
+background:#111;
+border-top:1px solid var(--line);
+padding:8px 2px calc(8px + env(safe-area-inset-bottom));
+z-index:3;
+}
+
+footer button{
+border:0;
+background:none;
+color:#bbb;
+font-weight:bold;
+font-size:12px;
+padding:4px;
+cursor:pointer;
+}
+
+footer .active{color:var(--g)}
+
+footer span{
+display:block;
+font-size:21px;
+margin-bottom:4px;
+}
+
+@media(max-width:360px){
+.stat{padding:10px}
+.wallet-action{font-size:11px;gap:4px}
+}
+</style>
+</head>
+
+<body class="logged-out">
+
+<header>
+<div class="brand">♛ ASTRALLINK</div>
+<div class="sub">GAMING ZONE</div>
+</header>
+
+<main>
+
+<!-- LOGIN -->
+<section id="login" class="panel">
+<h1>LOGIN</h1>
+
+<div class="field">
+<label for="email">Email Address</label>
+<input id="email" type="email"
+placeholder="Enter email"
+autocomplete="username">
+</div>
+
+<div class="field">
+<label for="pass">Password</label>
+<input id="pass" type="password"
+placeholder="Enter password"
+autocomplete="current-password">
+</div>
+
+<button class="btn" onclick="login()">LOGIN</button>
+<p id="err" class="muted" role="status"></p>
+</section>
+
+<!-- HOME -->
+<section id="home" class="panel hidden">
+<h1>HOME</h1>
+
+<p>Welcome to AstralLink Gaming Zone.</p>
+
+<button class="btn" onclick="show('packages')">
+VIEW PACKAGES
+</button>
+</section>
+
+<!-- PACKAGES -->
+<section id="packages" class="hidden">
+
+<div class="panel">
+<h1>PACKAGES</h1>
+
+<p class="muted">
+All financial decisions made while using this platform
+are solely your responsibility and at your own risk.
+</p>
+
+<div class="grid">
+<button class="btn secondary" onclick="show('activePackages')">
+ACTIVE PACKAGES
+</button>
+
+<button class="btn secondary" onclick="show('expiredPackages')">
+EXPIRED PACKAGES
+</button>
+</div>
+</div>
+
+<div class="pkg">
+<div class="top">
+<h2>♛ PACKAGE 1</h2>
+<span class="pill">24 HOURS</span>
+</div>
+<div class="amounts">
+<div>
+<div class="muted">PAY AMOUNT</div>
+<div class="amount">₹800</div>
+</div>
+<span class="gold">→</span>
+<div class="center">
+<div class="muted">PACKAGE VALUE</div>
+<div class="amount gold">₹4,000</div>
+</div>
+</div>
+<button class="btn" onclick="buyPackage(1)">BUY PACKAGE →</button>
+<p class="muted hidden walletError" id="walletError1"></p>
+</div>
+
+<div class="pkg">
+<div class="top">
+<h2>♛ PACKAGE 2</h2>
+<span class="pill">3 DAYS</span>
+</div>
+<div class="amounts">
+<div>
+<div class="muted">PAY AMOUNT</div>
+<div class="amount">₹3,000</div>
+</div>
+<span class="gold">→</span>
+<div class="center">
+<div class="muted">PACKAGE VALUE</div>
+<div class="amount gold">₹15,000</div>
+</div>
+</div>
+<button class="btn" onclick="buyPackage(2)">BUY PACKAGE →</button>
+<p class="muted hidden walletError" id="walletError2"></p>
+</div>
+
+<div class="pkg">
+<div class="top">
+<h2>♛ PACKAGE 3</h2>
+<span class="pill">7 DAYS</span>
+</div>
+<div class="amounts">
+<div>
+<div class="muted">PAY AMOUNT</div>
+<div class="amount">₹10,000</div>
+</div>
+<span class="gold">→</span>
+<div class="center">
+<div class="muted">PACKAGE VALUE</div>
+<div class="amount gold">₹50,000</div>
+</div>
+</div>
+<button class="btn" onclick="buyPackage(3)">BUY PACKAGE →</button>
+<p class="muted hidden walletError" id="walletError3"></p>
+</div>
+
+<div class="pkg">
+<div class="top">
+<h2>♛ PACKAGE 4</h2>
+<span class="pill">7 DAYS</span>
+</div>
+<div class="amounts">
+<div>
+<div class="muted">PAY AMOUNT</div>
+<div class="amount">₹15,000</div>
+</div>
+<span class="gold">→</span>
+<div class="center">
+<div class="muted">PACKAGE VALUE</div>
+<div class="amount gold">₹75,000</div>
+</div>
+</div>
+<button class="btn" onclick="buyPackage(4)">BUY PACKAGE →</button>
+<p class="muted hidden walletError" id="walletError4"></p>
+</div>
+
+<div class="pkg">
+<div class="top">
+<h2>♛ PACKAGE 5</h2>
+<span class="pill">3 DAYS</span>
+</div>
+<div class="amounts">
+<div>
+<div class="muted">PAY AMOUNT</div>
+<div class="amount">₹30,000</div>
+</div>
+<span class="gold">→</span>
+<div class="center">
+<div class="muted">PACKAGE VALUE</div>
+<div class="amount gold">₹250,000</div>
+</div>
+</div>
+<button class="btn" onclick="buyPackage(5)">BUY PACKAGE →</button>
+<p class="muted hidden walletError" id="walletError5"></p>
+</div>
+
+</section>
+
+<!-- ACTIVE PACKAGES -->
+<section id="activePackages" class="panel hidden">
+<h1>ACTIVE PACKAGES</h1>
+<div id="activeList"></div>
+<button class="btn secondary" onclick="show('packages')">
+← BACK TO PACKAGES
+</button>
+</section>
+
+<!-- EXPIRED PACKAGES -->
+<section id="expiredPackages" class="panel hidden">
+<h1>EXPIRED PACKAGES</h1>
+<div id="expiredList"></div>
+<button class="btn secondary" onclick="show('packages')">
+← BACK TO PACKAGES
+</button>
+  </section>
+  <!-- QR PAGE -->
+<section id="qrpage" class="panel hidden">
+<h1>ADD MONEY</h1>
+<p class="muted">
+For payment information, contact support.
+</p>
+
+<div class="qr">
+<img src="IMG-20261009-WA0016.jpg.jpg"
+alt="QR code"
+onerror="this.style.display='none';document.getElementById('qrf').classList.remove('hidden')">
+
+<div id="qrf" class="hidden">
+QR image not available.
+</div>
+</div>
+
+<button class="btn secondary" onclick="show('account')">
+← BACK TO ACCOUNT
+</button>
+</section>
+
+<!-- ACCOUNT -->
+<section id="account" class="hidden">
+
+<div class="panel">
+<h1>MY ACCOUNT</h1>
+
+<div class="grid">
+
+<div class="stat">
+<div class="muted">PACKAGE WALLET</div>
+<div class="value" id="balance">₹0</div>
+<button class="wallet-action" onclick="show('qrpage')">
+▣ ADD MONEY ›
+</button>
+</div>
+
+<div class="stat">
+<div class="muted">WITHDRAW WALLET</div>
+<div class="value" id="withdrawBalance">₹0</div>
+<button class="wallet-action" onclick="show('withdrawalHistory')">
+▤ WITHDRAWAL HISTORY ›
+</button>
+</div>
+
+</div>
+
+<p class="muted">
+Please ensure that your bank details are accurate
+and valid before submitting.
+</p>
+</div>
+
+<div class="panel">
+<h1>BANK DETAILS</h1>
+
+<form onsubmit="return saveBankDetails(event)">
+
+<div class="field">
+<label for="holder">Account Holder Name</label>
+<input id="holder" value="Sk Talib" placeholder="Enter account holder name" required>
+</div>
+
+<div class="field">
+<label for="bankName">Bank Name</label>
+<input id="bankName" value="SBI" placeholder="Enter bank name" required>
+</div>
+
+<div class="field">
+<label for="bank">Account Number</label>
+<input id="bank" inputmode="numeric" placeholder="Enter account number" required>
+</div>
+
+<div class="field">
+<label for="ifsc">IFSC Code</label>
+<input id="ifsc" value="SBIN0012060" placeholder="Enter IFSC code" required>
+</div>
+
+<button class="btn" type="submit">SAVE</button>
+
+<p class="muted hidden" id="bankMsg"></p>
+
+</form>
+</div>
+
+<div class="panel">
+<h1>WITHDRAW FUNDS</h1>
+
+<div class="field">
+<label for="withdrawAmountInput">Withdraw Amount (₹)</label>
+<input id="withdrawAmountInput" type="number" inputmode="numeric" placeholder="Enter amount to withdraw">
+</div>
+
+<button class="btn" type="button" onclick="requestWithdraw()">WITHDRAW</button>
+
+<p class="muted hidden" id="withdrawMsg"></p>
+</div>
+
+</section>
+
+<!-- WITHDRAWAL HISTORY -->
+<section id="withdrawalHistory" class="panel hidden">
+<h1>WITHDRAWAL HISTORY</h1>
+<p class="muted">Your withdrawal transaction records.</p>
+<div id="withdrawalList"></div>
+<button class="btn secondary" onclick="show('account')">
+← BACK TO ACCOUNT
+</button>
+</section>
+
+<!-- SUPPORT -->
+<section id="support" class="panel hidden">
+<h1>SUPPORT</h1>
+<p>
+Email:
+<a style="color:var(--g)" href="mailto:astragamingtrade@gmail.com">
+astragamingtrade@gmail.com
+</a>
+</p>
+</section>
+
+</main>
+
+<!-- CONFIRM WITHDRAW MODAL -->
+<div id="withdrawModal" class="modal-overlay hidden">
+<div class="modal-box">
+<h2>CONFIRM WITHDRAWAL</h2>
+<p id="modalSummary"></p>
+<p class="muted">Do you want to confirm this withdrawal request?</p>
+<div class="modal-actions">
+<button class="btn secondary" type="button" onclick="closeWithdrawModal()">CANCEL</button>
+<button class="btn" type="button" onclick="confirmWithdraw()">CONFIRM</button>
+</div>
+</div>
+</div>
+
+<footer>
+<button data-p="home" onclick="show('home')">
+<span>⌂</span>Home
+</button>
+
+<button data-p="packages" onclick="show('packages')">
+<span>♛</span>Packages
+</button>
+
+<button data-p="account" onclick="show('account')">
+<span>♙</span>Account
+</button>
+
+<button data-p="support" onclick="show('support')">
+<span>✉</span>Support
+</button>
+</footer>
+
+<script>
+
+const PASSWORD='5432190';
+const STORAGE_KEY='astralink_wallet_fresh_v1';
+
+const packageInfo={
+1:{amount:800,value:4000,days:1},
+2:{amount:3000,value:15000,days:3},
+3:{amount:10000,value:50000,days:7},
+4:{amount:15000,value:75000,days:7},
+5:{amount:30000,value:250000,days:3}
+};
+
+const defaultActiveItems=[
+{
+id:'package-800-active',
+number:1,
+amount:800,
+value:4000,
+days:1,
+purchaseDate:Date.now()
+}
+];
+
+const defaultExpiredItems=[
+{
+id:'package-3000',
+number:2,
+amount:3000,
+value:15000,
+days:3,
+purchaseDate:Date.now()-86400000*3
+},
+{
+id:'package-30000',
+number:5,
+amount:30000,
+value:250000,
+days:3,
+purchaseDate:Date.now()-86400000*3
+},
+{
+id:'expired-5000-1',
+number:'SPECIAL',
+amount:5000,
+value:30000,
+days:3,
+purchaseDate:Date.now()-86400000*4
+},
+{
+id:'expired-800-1',
+number:1,
+amount:800,
+value:4000,
+days:1,
+purchaseDate:Date.now()-86400000*3
+},
+{
+id:'expired-800-2',
+number:1,
+amount:800,
+value:4000,
+days:1,
+purchaseDate:Date.now()-86400000*2
+},
+{
+id:'expired-800-3',
+number:1,
+amount:800,
+value:4000,
+days:1,
+purchaseDate:Date.now()-86400000*1
+}
+];
+
+const defaultWithdrawals=[
+{
+amount:30000,
+holder:'Sk Talib',
+bankName:'SBI',
+account:'44902228027',
+ifsc:'SBIN0012060',
+status:'SUCCESSFUL',
+date:'16 Nov 2026, 02:15 PM'
+},
+{
+amount:12000,
+holder:'Sk Talib',
+bankName:'SBI',
+account:'44902228027',
+ifsc:'SBIN0012060',
+status:'SUCCESSFUL',
+date:'10 Nov 2026, 11:40 AM'
+}
+];
+
+let loggedIn=false;
+let walletBalance=0;
+let withdrawWalletBalance=0;
+let activeItems=[];
+let expiredItems=[];
+let withdrawalItems=[];
+let pendingWithdrawAmount=0;
+
+// LOAD STATE
+function loadState(){
+
+try{
+
+const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+if(saved && Array.isArray(saved.activeItems) && saved.activeItems.length>0){
+activeItems=saved.activeItems;
+}else{
+activeItems=defaultActiveItems;
+}
+
+if(saved && Array.isArray(saved.expiredItems) && saved.expiredItems.length>0){
+expiredItems=saved.expiredItems;
+}else{
+expiredItems=defaultExpiredItems;
+}
+
+if(saved && Array.isArray(saved.withdrawalItems) && saved.withdrawalItems.length>0){
+withdrawalItems=saved.withdrawalItems;
+}else{
+withdrawalItems=defaultWithdrawals;
+}
+
+if(saved && typeof saved.withdrawWalletBalance==='number'){
+withdrawWalletBalance=saved.withdrawWalletBalance;
+}else{
+withdrawWalletBalance=0;
+}
+
+}catch(e){
+
+activeItems=defaultActiveItems;
+expiredItems=defaultExpiredItems;
+withdrawalItems=defaultWithdrawals;
+withdrawWalletBalance=0;
+
+}
+
+walletBalance=0;
+
+}
+
+function saveState(){
+
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify({
+activeItems,
+expiredItems,
+withdrawalItems,
+withdrawWalletBalance
+}));
+}catch(e){}
+
+}
+
+loadState();
+
+// LOGIN
+function login(){
+
+if(document.getElementById('pass').value!==PASSWORD){
+document.getElementById('err').textContent='Incorrect password';
+return;
+}
+
+loggedIn=true;
+document.getElementById('err').textContent='';
+show('home');
+
+}
+
+// NAVIGATION
+function show(id){
+
+const pages=[
+'login','home','packages','qrpage',
+'activePackages','expiredPackages',
+'account','withdrawalHistory','support'
+];
+
+if(!pages.includes(id))return;
+
+if(id!=='login'&&!loggedIn){
+id='login';
+}
+document.body.classList.toggle('logged-out',!loggedIn);
+
+document.querySelectorAll('main > section').forEach(s=>{
+s.classList.toggle('hidden',s.id!==id);
+});
+
+document.querySelectorAll('footer [data-p]').forEach(b=>{
+b.classList.toggle('active',
+b.dataset.p===id ||
+(id==='withdrawalHistory'&&b.dataset.p==='account')
+);
+});
+
+window.scrollTo(0,0);
+
+if(id==='activePackages'||id==='expiredPackages'){
+renderPackages();
+}
+
+if(id==='withdrawalHistory'){
+renderWithdrawals();
+}
+
+if(id==='account'){
+updateBalance();
+}
+
+}
+
+// BUY PACKAGE
+function buyPackage(n){
+
+if(!loggedIn)return;
+
+const p=packageInfo[n];
+if(!p)return;
+
+const message=document.getElementById('walletError'+n);
+
+if(message){
+message.textContent=
+'Insufficient balance. Please add funds to continue.';
+message.classList.remove('hidden');
+}
+
+}
+
+// BALANCE
+function updateBalance(){
+
+document.getElementById('balance').textContent='₹'+walletBalance;
+document.getElementById('withdrawBalance').textContent='₹'+withdrawWalletBalance;
+
+}
+
+// RENDER PACKAGES
+function renderPackages(){
+
+const activeList=document.getElementById('activeList');
+const expiredList=document.getElementById('expiredList');
+
+if(activeItems.length===0){
+
+activeList.innerHTML=
+'<p class="muted">No active packages yet.</p>';
+
+}else{
+
+activeList.innerHTML=activeItems.map(item=>{
+
+const date=new Date(item.purchaseDate || Date.now());
+
+return `
+<div class="packageRecord">
+
+<div class="top">
+<h2>♛ PACKAGE ${item.number}</h2>
+<span class="activeTag">● ACTIVE</span>
+</div>
+
+<p>Pay Amount: ₹${item.amount.toLocaleString('en-IN')}</p>
+
+<p>Package Value: ₹${item.value.toLocaleString('en-IN')}</p>
+
+<p>Duration: ${item.days} Days</p>
+
+<div class="recordTime">
+Activation Date: ${date.toLocaleString('en-IN')}
+</div>
+
+</div>
+`;
+
+}).join('');
+
+}
+
+if(expiredItems.length===0){
+
+expiredList.innerHTML=
+'<p class="muted">No expired packages yet.</p>';
+
+}else{
+
+expiredList.innerHTML=expiredItems.map(item=>{
+
+const date=new Date(item.purchaseDate || Date.now());
+
+return `
+<div class="packageRecord">
+
+<div class="top">
+<h2>♛ PACKAGE ${item.number}</h2>
+<span class="expiredTag">● EXPIRED</span>
+</div>
+
+<p>Pay Amount: ₹${item.amount.toLocaleString('en-IN')}</p>
+
+<p>Package Value: ₹${item.value.toLocaleString('en-IN')}</p>
+
+<p>Duration: ${item.days} Days</p>
+
+<div class="recordTime">
+Activation Date: ${date.toLocaleString('en-IN')}
+</div>
+
+</div>
+`;
+
+}).join('');
+
+}
+
+saveState();
+
+}
+
+// RENDER WITHDRAWALS
+function renderWithdrawals(){
+
+const list=document.getElementById('withdrawalList');
+
+if(withdrawalItems.length===0){
+list.innerHTML='<p class="muted center">No withdrawal records yet.</p>';
+return;
+}
+
+list.innerHTML=withdrawalItems.map(item=>{
+
+const tagClass=item.status==='PROCESSING'?'processingTag':'successfulTag';
+
+return `
+<div class="packageRecord">
+<div class="top">
+<h2>₹${item.amount.toLocaleString('en-IN')}</h2>
+<span class="${tagClass}">● ${item.status}</span>
+</div>
+<p>Account Holder: ${item.holder}</p>
+<p>Bank Name: ${item.bankName}</p>
+<p>Account Number: ${item.account}</p>
+<p>IFSC Code: ${item.ifsc}</p>
+<div class="recordTime">
+Withdrawal Date: ${item.date}
+</div>
+</div>
+`;
+
+}).join('');
+
+}
+
+// SAVE BANK DETAILS
+function saveBankDetails(e){
+
+e.preventDefault();
+
+const bankMsg=document.getElementById('bankMsg');
+bankMsg.classList.remove('hidden');
+bankMsg.style.color='var(--green)';
+bankMsg.textContent='Bank details saved successfully.';
+
+return false;
+
+}
+
+// REQUEST WITHDRAW (OPEN CONFIRMATION NOTIFICATION)
+function requestWithdraw(){
+
+const input=document.getElementById('withdrawAmountInput');
+const msg=document.getElementById('withdrawMsg');
+const amount=Number(input.value);
+
+msg.classList.remove('hidden');
+
+if(!amount || amount<=0){
+msg.style.color='var(--red)';
+msg.textContent='Please enter a valid withdrawal amount.';
+return;
+}
+
+if(amount>withdrawWalletBalance){
+msg.style.color='var(--red)';
+msg.textContent='Amount exceeds your available Withdraw Wallet balance (₹'+withdrawWalletBalance.toLocaleString('en-IN')+').';
+return;
+}
+
+const holder=document.getElementById('holder').value.trim();
+const bankName=document.getElementById('bankName').value.trim();
+const account=document.getElementById('bank').value.trim();
+const ifsc=document.getElementById('ifsc').value.trim();
+
+if(!holder || !bankName || !account || !ifsc){
+msg.style.color='var(--red)';
+msg.textContent='Please fill in all bank details before withdrawing.';
+return;
+}
+
+msg.classList.add('hidden');
+pendingWithdrawAmount=amount;
+
+document.getElementById('modalSummary').innerHTML=
+'Amount: <strong class="gold">₹'+amount.toLocaleString('en-IN')+'</strong><br>'+
+'Bank: <strong>'+bankName+' ('+account+')</strong><br>'+
+'Account Holder: <strong>'+holder+'</strong>';
+
+document.getElementById('withdrawModal').classList.remove('hidden');
+
+}
+
+function closeWithdrawModal(){
+
+pendingWithdrawAmount=0;
+document.getElementById('withdrawModal').classList.add('hidden');
+
+}
+
+function confirmWithdraw(){
+
+if(pendingWithdrawAmount<=0 || pendingWithdrawAmount>withdrawWalletBalance){
+closeWithdrawModal();
+return;
+}
+
+const holder=document.getElementById('holder').value.trim();
+const bankName=document.getElementById('bankName').value.trim();
+const account=document.getElementById('bank').value.trim();
+const ifsc=document.getElementById('ifsc').value.trim();
+
+const amount=pendingWithdrawAmount;
+withdrawWalletBalance-=amount;
+
+withdrawalItems.unshift({
+amount:amount,
+holder:holder,
+bankName:bankName,
+account:account,
+ifsc:ifsc,
+status:'PROCESSING',
+date:new Date().toLocaleString('en-IN')
+});
+
+updateBalance();
+renderWithdrawals();
+saveState();
+
+document.getElementById('withdrawAmountInput').value='';
+closeWithdrawModal();
+
+const msg=document.getElementById('withdrawMsg');
+msg.classList.remove('hidden');
+msg.style.color='var(--orange)';
+msg.textContent='Withdrawal of ₹'+amount.toLocaleString('en-IN')+' is now processing.';
+
+}
+
+// LOGOUT
+function logout(){
+
+loggedIn=false;
+
+document.getElementById('pass').value='';
+document.getElementById('email').value='';
+document.getElementById('err').textContent='';
+
+show('login');
+
+}
+
+// INITIALIZE
+renderPackages();
+renderWithdrawals();
+updateBalance();
+show('login');
+
+</script>
+
+</body>
+  </html>
+  
