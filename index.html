@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AstralLink Gaming Zone</title>
+<title>Astragamingtrade Gaming Zone</title>
 
 <style>
 :root{
@@ -13,6 +13,7 @@
 --green:#24d17e;
 --red:#ff5757;
 --orange:#e5a52b;
+--blue:#4da6ff;
 }
 
 *{box-sizing:border-box}
@@ -65,6 +66,12 @@ grid-template-columns:1fr 1fr;
 gap:10px;
 }
 
+.grid-3{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+}
+
 .stat{
 border:1px solid var(--line);
 border-radius:14px;
@@ -87,6 +94,7 @@ display:flex;
 justify-content:space-between;
 align-items:center;
 gap:10px;
+flex-wrap:wrap;
 }
 
 .pill{
@@ -119,10 +127,27 @@ margin-top:13px;
 cursor:pointer;
 }
 
+.btn:disabled{
+opacity:0.6;
+cursor:not-allowed;
+}
+
 .secondary{
 background:#171717;
 color:var(--g);
 border:1px solid var(--line);
+}
+
+.btn-green{background:var(--green);color:#041e10}
+.btn-blue{background:var(--blue);color:#031a30}
+.btn-red{background:var(--red);color:#fff}
+
+.whatsapp-btn{
+background:linear-gradient(100deg,#25d366,#62f096);
+color:#072310;
+display:block;
+text-align:center;
+text-decoration:none;
 }
 
 .field{margin:15px 0}
@@ -164,13 +189,20 @@ height:auto;
 
 .center{text-align:center}
 
-.activeTag,.successfulTag{
-color:var(--green);
-font-weight:800;
-}
-
-.expiredTag{color:var(--red);font-weight:800}
+.activeTag,.successfulTag{color:var(--green);font-weight:800}
+.expiredTag,.rejectedTag{color:var(--red);font-weight:800}
 .processingTag{color:var(--orange);font-weight:800}
+.acceptedTag{color:var(--blue);font-weight:800}
+
+.notice-box{
+margin-top:10px;
+padding:10px 12px;
+border-radius:10px;
+background:rgba(77,166,255,0.12);
+border:1px solid var(--blue);
+color:#cfe7ff;
+font-size:13px;
+}
 
 .packageRecord{
 border:1px solid var(--line);
@@ -251,7 +283,7 @@ border:0;
 background:none;
 color:#bbb;
 font-weight:bold;
-font-size:12px;
+font-size:11px;
 padding:4px;
 cursor:pointer;
 }
@@ -260,7 +292,7 @@ footer .active{color:var(--g)}
 
 footer span{
 display:block;
-font-size:21px;
+font-size:20px;
 margin-bottom:4px;
 }
 
@@ -269,47 +301,55 @@ margin-bottom:4px;
 .wallet-action{font-size:11px;gap:4px}
 }
 </style>
-</head>
-
-<body class="logged-out">
+  </head>
+  <body class="logged-out">
 
 <header>
-<div class="brand">♛ ASTRALLINK</div>
+<div class="brand">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
 </header>
 
 <main>
 
-<!-- LOGIN -->
+<!-- LOGIN / CREATE NEW ACCOUNT -->
 <section id="login" class="panel">
-<h1>LOGIN</h1>
+<h1 id="authHeading">LOGIN</h1>
 
 <div class="field">
 <label for="email">Email Address</label>
-<input id="email" type="email"
-placeholder="Enter email"
-autocomplete="username">
+<input id="email" type="email" placeholder="Enter email" autocomplete="username">
 </div>
 
 <div class="field">
 <label for="pass">Password</label>
-<input id="pass" type="password"
-placeholder="Enter password"
-autocomplete="current-password">
+<input id="pass" type="password" placeholder="Enter password" autocomplete="current-password">
 </div>
 
-<button class="btn" onclick="login()">LOGIN</button>
+<div class="field hidden" id="confirmPassField">
+<label for="confirmPass">Confirm Password</label>
+<input id="confirmPass" type="password" placeholder="Confirm password" autocomplete="new-password">
+</div>
+
+<button class="btn" id="authSubmitBtn" type="button" onclick="handleAuth()">LOGIN</button>
 <p id="err" class="muted" role="status"></p>
+
+<p class="center muted" style="margin-top:16px;margin-bottom:0">
+<span id="authToggleText">Don't have an account?</span>
+<button type="button" onclick="toggleAuthMode()" style="background:none;border:0;color:var(--g);font-weight:700;cursor:pointer;padding:2px 4px;font-size:13px" id="authToggleBtn">Create New Account</button>
+</p>
 </section>
 
 <!-- HOME -->
 <section id="home" class="panel hidden">
 <h1>HOME</h1>
-
-<p>Welcome to AstralLink Gaming Zone.</p>
+<p>Welcome, <strong class="gold" id="welcomeName">Player</strong> (<span id="welcomeEmail"></span>).</p>
+<p class="muted">Explore packages and manage your wallet in real time.</p>
 
 <button class="btn" onclick="show('packages')">
 VIEW PACKAGES
+</button>
+<button class="btn secondary" onclick="logout()">
+LOGOUT
 </button>
 </section>
 
@@ -453,16 +493,17 @@ EXPIRED PACKAGES
 <button class="btn secondary" onclick="show('packages')">
 ← BACK TO PACKAGES
 </button>
-  </section>
-  <!-- QR PAGE -->
+</section>
+
+<!-- QR PAGE -->
 <section id="qrpage" class="panel hidden">
 <h1>ADD MONEY</h1>
 <p class="muted">
-For payment information, contact support.
+Scan the QR code to pay, then send the payment screenshot with your registered email (<strong class="gold" id="qrUserEmail"></strong>) on WhatsApp.
 </p>
 
 <div class="qr">
-<img src="QR.png.jpg"
+<img id="liveQrImg" src="QR.png.jpg"
 alt="QR code"
 onerror="this.style.display='none';document.getElementById('qrf').classList.remove('hidden')">
 
@@ -470,6 +511,10 @@ onerror="this.style.display='none';document.getElementById('qrf').classList.remo
 QR image not available.
 </div>
 </div>
+
+<a id="whatsappPayBtn" class="btn whatsapp-btn" target="_blank" rel="noopener">
+SEND SCREENSHOT ON WHATSAPP
+</a>
 
 <button class="btn secondary" onclick="show('account')">
 ← BACK TO ACCOUNT
@@ -501,6 +546,8 @@ QR image not available.
 </div>
 
 </div>
+
+<div id="acceptedAlert" class="notice-box hidden"></div>
 
 <p class="muted">
 Please ensure that your bank details are accurate
@@ -576,6 +623,76 @@ astragamingtrade@gmail.com
 </p>
 </section>
 
+<!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
+<section id="admin" class="hidden">
+
+<div id="adminLockBox" class="panel">
+<h1>🖥️ ADMIN PANEL</h1>
+<p class="muted">Enter your secret Admin password to open Management Control.</p>
+<div class="field">
+<label for="adminSecretPass">Admin Password</label>
+<input id="adminSecretPass" type="password" placeholder="Enter admin password">
+</div>
+<button class="btn" type="button" onclick="unlockAdmin()">UNLOCK ADMIN PANEL</button>
+<p id="adminErr" class="muted"></p>
+</div>
+
+<div id="adminDashboard" class="hidden">
+
+<div class="panel">
+<div class="top">
+<div>
+<h1>🖥️ ADMIN CONTROL</h1>
+<p class="muted">Logged in as Admin (<strong class="gold">astragamingtrade@gmail.com</strong>)</p>
+</div>
+<button class="btn secondary" style="width:auto;margin-top:0;padding:10px 14px" onclick="logout()">LOGOUT</button>
+</div>
+
+<div class="grid-3" style="margin-top:12px">
+<button class="btn" id="tabWithdrawBtn" onclick="switchAdminTab('withdraws')">WITHDRAWS</button>
+<button class="btn secondary" id="tabUsersBtn" onclick="switchAdminTab('users')">USERS</button>
+<button class="btn secondary" id="tabQrBtn" onclick="switchAdminTab('qr')">QR CHANGE</button>
+</div>
+</div>
+
+<!-- ADMIN WITHDRAWAL REQUESTS -->
+<div id="adminWithdrawsTab" class="panel">
+<h2>WITHDRAWAL REQUESTS</h2>
+<div class="grid-3" style="margin-bottom:12px">
+<button class="btn secondary" onclick="setAdminFilter('PROCESSING')">PROCESSING</button>
+<button class="btn secondary" onclick="setAdminFilter('ACCEPTED')">ACCEPTED</button>
+<button class="btn secondary" onclick="setAdminFilter('ALL')">ALL</button>
+</div>
+<div id="adminWithdrawList"></div>
+</div>
+
+<!-- ADMIN USERS & WALLETS -->
+<div id="adminUsersTab" class="panel hidden">
+<h2>USERS & WALLETS</h2>
+<div class="field">
+<input id="adminUserSearch" placeholder="Search by email or name..." oninput="renderAdminUsers()">
+</div>
+<div id="adminUsersList"></div>
+</div>
+
+<!-- ADMIN QR CHANGE -->
+<div id="adminQrTab" class="panel hidden">
+<h2>CHANGE ADD MONEY QR</h2>
+<p class="muted">Upload a new QR image here. It will update the Add Money page immediately for all users.</p>
+<div class="field">
+<label for="qrUploadInput">Select QR Image</label>
+<input id="qrUploadInput" type="file" accept="image/*" onchange="handleQrUpload(event)">
+</div>
+<p id="qrUploadMsg" class="muted hidden"></p>
+<div class="qr" style="margin-top:12px">
+<img id="adminQrPreview" src="QR.png.jpg" alt="Current QR">
+</div>
+</div>
+
+</div>
+
+</section>
+
 </main>
 
 <!-- CONFIRM WITHDRAW MODAL -->
@@ -607,415 +724,716 @@ astragamingtrade@gmail.com
 <button data-p="support" onclick="show('support')">
 <span>✉</span>Support
 </button>
-</footer>
 
-<script>
+<button data-p="admin" onclick="show('admin')">
+<span>🖥️</span>Admin
+</button>
+  </footer>
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  addDoc,
+  updateDoc,
+  collection,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-const EMAIL='skabuhasim8398885935904@gmail.com';
-const PASSWORD='754219';
-const STORAGE_KEY='astralink_wallet_fresh_v2';
-
-const packageInfo={
-1:{amount:800,value:4000,days:1},
-2:{amount:3000,value:15000,days:3},
-3:{amount:10000,value:50000,days:7},
-4:{amount:15000,value:75000,days:7},
-5:{amount:20000,value:100000,days:3}
+const firebaseConfig = {
+  apiKey: "AIzaSyAUq__QhVvycpfNZEe5nbgoRyoa7qa6oC0",
+  authDomain: "astragamingtrade-ca5e9.firebaseapp.com",
+  projectId: "astragamingtrade-ca5e9",
+  storageBucket: "astragamingtrade-ca5e9.firebasestorage.app",
+  messagingSenderId: "950698767180",
+  appId: "1:950698767180:web:f6b49e5cbe4a38ba5895e9"
 };
 
-let loggedIn=false;
-let walletBalance=0;
-let withdrawWalletBalance=0;
-let activeItems=[];
-let expiredItems=[];
-let withdrawalItems=[];
-let bankDetails={holder:'',bankName:'',bank:'',ifsc:''};
-let pendingWithdrawAmount=0;
-
-// LOAD STATE
-function loadState(){
-
-try{
-
-const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-activeItems=(saved && Array.isArray(saved.activeItems))?saved.activeItems:[];
-expiredItems=(saved && Array.isArray(saved.expiredItems))?saved.expiredItems:[];
-withdrawalItems=(saved && Array.isArray(saved.withdrawalItems))?saved.withdrawalItems:[];
-withdrawWalletBalance=(saved && typeof saved.withdrawWalletBalance==='number')?saved.withdrawWalletBalance:0;
-bankDetails=(saved && saved.bankDetails)?saved.bankDetails:{holder:'',bankName:'',bank:'',ifsc:''};
-
-}catch(e){
-
-activeItems=[];
-expiredItems=[];
-withdrawalItems=[];
-withdrawWalletBalance=0;
-bankDetails={holder:'',bankName:'',bank:'',ifsc:''};
-
-}
-
-walletBalance=0;
-
-document.getElementById('holder').value=bankDetails.holder||'';
-document.getElementById('bankName').value=bankDetails.bankName||'';
-document.getElementById('bank').value=bankDetails.bank||'';
-document.getElementById('ifsc').value=bankDetails.ifsc||'';
-
-}
-
-function saveState(){
-
-try{
-localStorage.setItem(STORAGE_KEY,JSON.stringify({
-activeItems,
-expiredItems,
-withdrawalItems,
-withdrawWalletBalance,
-bankDetails
-}));
-}catch(e){}
-
-}
-
-loadState();
-
-// LOGIN
-function login(){
-
-const emailInput=document.getElementById('email').value.trim().toLowerCase();
-const passInput=document.getElementById('pass').value;
-
-if(emailInput!==EMAIL || passInput!==PASSWORD){
-document.getElementById('err').textContent='Incorrect email or password';
-return;
-}
-
-loggedIn=true;
-document.getElementById('err').textContent='';
-show('home');
-
-}
-
-// NAVIGATION
-function show(id){
-
-const pages=[
-'login','home','packages','qrpage',
-'activePackages','expiredPackages',
-'account','withdrawalHistory','support'
-];
-
-if(!pages.includes(id))return;
-
-if(id!=='login'&&!loggedIn){
-id='login';
-}
-document.body.classList.toggle('logged-out',!loggedIn);
-
-document.querySelectorAll('main > section').forEach(s=>{
-s.classList.toggle('hidden',s.id!==id);
-});
-
-document.querySelectorAll('footer [data-p]').forEach(b=>{
-b.classList.toggle('active',
-b.dataset.p===id ||
-(id==='withdrawalHistory'&&b.dataset.p==='account')
-);
-});
-
-window.scrollTo(0,0);
-
-if(id==='activePackages'||id==='expiredPackages'){
-renderPackages();
-}
-
-if(id==='withdrawalHistory'){
-renderWithdrawals();
-}
-
-if(id==='account'){
-updateBalance();
-}
-
-}
-
-// BUY PACKAGE
-function buyPackage(n){
-
-if(!loggedIn)return;
-
-const p=packageInfo[n];
-if(!p)return;
-
-const message=document.getElementById('walletError'+n);
-
-if(message){
-message.textContent=
-'Insufficient balance. Please add funds to continue.';
-message.classList.remove('hidden');
-}
-
-}
-
-// BALANCE
-function updateBalance(){
-
-document.getElementById('balance').textContent='₹'+walletBalance;
-document.getElementById('withdrawBalance').textContent='₹'+withdrawWalletBalance;
-
-}
-
-// RENDER PACKAGES
-function renderPackages(){
-
-const activeList=document.getElementById('activeList');
-const expiredList=document.getElementById('expiredList');
-
-if(activeItems.length===0){
-
-activeList.innerHTML=
-'<p class="muted">No active packages yet.</p>';
-
-}else{
-
-activeList.innerHTML=activeItems.map(item=>{
-
-const date=new Date(item.purchaseDate || Date.now());
-
-return `
-<div class="packageRecord">
-
-<div class="top">
-<h2>♛ PACKAGE ${item.number}</h2>
-<span class="activeTag">● ACTIVE</span>
-</div>
-
-<p>Pay Amount: ₹${item.amount.toLocaleString('en-IN')}</p>
-
-<p>Package Value: ₹${item.value.toLocaleString('en-IN')}</p>
-
-<p>Duration: ${item.days} Days</p>
-
-<div class="recordTime">
-Activation Date: ${date.toLocaleString('en-IN')}
-</div>
-
-</div>
-`;
-
-}).join('');
-
-}
-
-if(expiredItems.length===0){
-
-expiredList.innerHTML=
-'<p class="muted">No expired packages yet.</p>';
-
-}else{
-
-expiredList.innerHTML=expiredItems.map(item=>{
-
-const date=new Date(item.purchaseDate || Date.now());
-
-return `
-<div class="packageRecord">
-
-<div class="top">
-<h2>♛ PACKAGE ${item.number}</h2>
-<span class="expiredTag">● EXPIRED</span>
-</div>
-
-<p>Pay Amount: ₹${item.amount.toLocaleString('en-IN')}</p>
-
-<p>Package Value: ₹${item.value.toLocaleString('en-IN')}</p>
-
-<p>Duration: ${item.days} Days</p>
-
-<div class="recordTime">
-Activation Date: ${date.toLocaleString('en-IN')}
-</div>
-
-</div>
-`;
-
-}).join('');
-
-}
-
-saveState();
-
-}
-
-// RENDER WITHDRAWALS
-function renderWithdrawals(){
-
-const list=document.getElementById('withdrawalList');
-
-if(withdrawalItems.length===0){
-list.innerHTML='<p class="muted center">No withdrawal records yet.</p>';
-return;
-}
-
-list.innerHTML=withdrawalItems.map(item=>{
-
-const tagClass=item.status==='PROCESSING'?'processingTag':'successfulTag';
-
-return `
-<div class="packageRecord">
-<div class="top">
-<h2>₹${item.amount.toLocaleString('en-IN')}</h2>
-<span class="${tagClass}">● ${item.status}</span>
-</div>
-<p>Account Holder: ${item.holder}</p>
-<p>Bank Name: ${item.bankName}</p>
-<p>Account Number: ${item.account}</p>
-<p>IFSC Code: ${item.ifsc}</p>
-<div class="recordTime">
-Withdrawal Date: ${item.date}
-</div>
-</div>
-`;
-
-}).join('');
-
-}
-
-// SAVE BANK DETAILS
-function saveBankDetails(e){
-
-e.preventDefault();
-
-bankDetails={
-holder:document.getElementById('holder').value.trim(),
-bankName:document.getElementById('bankName').value.trim(),
-bank:document.getElementById('bank').value.trim(),
-ifsc:document.getElementById('ifsc').value.trim()
+const ADMIN_EMAIL = "astragamingtrade@gmail.com";
+const WHATSAPP_NUMBER = "917735690361";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const packageInfo = {
+  1: { amount: 800, value: 4000, days: 1 },
+  2: { amount: 3000, value: 15000, days: 3 },
+  3: { amount: 10000, value: 50000, days: 7 },
+  4: { amount: 15000, value: 75000, days: 7 },
+  5: { amount: 20000, value: 100000, days: 3 }
 };
 
-saveState();
+let authMode = 'login';
+let currentUser = null;
+let isAdminUser = false;
+let userData = {
+  name: '',
+  email: '',
+  packageWallet: 0,
+  withdrawWallet: 0,
+  bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' }
+};
+let userPackages = [];
+let withdrawalItems = [];
+let pendingWithdrawAmount = 0;
 
-const bankMsg=document.getElementById('bankMsg');
-bankMsg.classList.remove('hidden');
-bankMsg.style.color='var(--green)';
-bankMsg.textContent='Bank details saved successfully.';
+let adminUsers = [];
+let adminWithdrawals = [];
+let adminFilter = 'PROCESSING';
 
-return false;
+let unsubUser = null;
+let unsubPackages = null;
+let unsubWithdrawals = null;
+let unsubQr = null;
+let unsubAdminUsers = null;
+let unsubAdminWithdrawals = null;
 
+window.toggleAuthMode = function() {
+  authMode = authMode === 'login' ? 'signup' : 'login';
+  document.getElementById('err').textContent = '';
+  document.getElementById('confirmPass').value = '';
+  const isSignup = authMode === 'signup';
+  document.getElementById('confirmPassField').classList.toggle('hidden', !isSignup);
+  document.getElementById('authHeading').textContent = isSignup ? 'CREATE NEW ACCOUNT' : 'LOGIN';
+  document.getElementById('authSubmitBtn').textContent = isSignup ? 'CREATE ACCOUNT' : 'LOGIN';
+  document.getElementById('authToggleText').textContent = isSignup ? 'Already have an account?' : "Don't have an account?";
+  document.getElementById('authToggleBtn').textContent = isSignup ? 'Login' : 'Create New Account';
+};
+
+window.handleAuth = async function() {
+  const email = document.getElementById('email').value.trim();
+  const pass = document.getElementById('pass').value;
+  const confirmPass = document.getElementById('confirmPass').value;
+  const errEl = document.getElementById('err');
+  errEl.style.color = 'var(--red)';
+  errEl.textContent = '';
+
+  if (!email || !pass) {
+    errEl.textContent = 'Please enter email and password.';
+    return;
+  }
+
+  try {
+    if (authMode === 'signup') {
+      if (pass.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+      if (pass !== confirmPass) {
+        errEl.textContent = 'Passwords do not match.';
+        return;
+      }
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await setDoc(doc(db, 'users', cred.user.uid), {
+        name: email.split('@')[0],
+        email: email.toLowerCase(),
+        packageWallet: 0,
+        withdrawWallet: 0,
+        bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' },
+        createdAt: serverTimestamp()
+      });
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+  } catch (e) {
+    errEl.textContent = e.message || 'Authentication failed.';
+  }
+};
+
+window.logout = async function() {
+  await signOut(auth);
+};
+
+function startQrListener() {
+  if (unsubQr) unsubQr();
+  unsubQr = onSnapshot(doc(db, 'settings', 'payment'), (snap) => {
+    const data = snap.exists() ? snap.data() : null;
+    const src = (data && data.qrImageDataUrl) ? data.qrImageDataUrl : 'QR.png.jpg';
+    const liveImg = document.getElementById('liveQrImg');
+    const previewImg = document.getElementById('adminQrPreview');
+    if (liveImg) {
+      liveImg.style.display = 'block';
+      document.getElementById('qrf').classList.add('hidden');
+      liveImg.src = src;
+    }
+    if (previewImg) previewImg.src = src;
+  });
 }
 
-// REQUEST WITHDRAW (OPEN CONFIRMATION NOTIFICATION)
-function requestWithdraw(){
+onAuthStateChanged(auth, async (user) => {
+  if (unsubUser) { unsubUser(); unsubUser = null; }
+  if (unsubPackages) { unsubPackages(); unsubPackages = null; }
+  if (unsubWithdrawals) { unsubWithdrawals(); unsubWithdrawals = null; }
+  if (unsubAdminUsers) { unsubAdminUsers(); unsubAdminUsers = null; }
+  if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
 
-const input=document.getElementById('withdrawAmountInput');
-const msg=document.getElementById('withdrawMsg');
-const amount=Number(input.value);
+  currentUser = user;
+  isAdminUser = Boolean(user && (user.email || '').toLowerCase() === ADMIN_EMAIL);
 
-msg.classList.remove('hidden');
+  if (!user) {
+    document.body.classList.add('logged-out');
+    show('login');
+    return;
+  }
 
-if(!amount || amount<=0){
-msg.style.color='var(--red)';
-msg.textContent='Please enter a valid withdrawal amount.';
-return;
-}
+  startQrListener();
 
-if(amount>withdrawWalletBalance){
-msg.style.color='var(--red)';
-msg.textContent='Amount exceeds your available Withdraw Wallet balance (₹'+withdrawWalletBalance.toLocaleString('en-IN')+').';
-return;
-}
+  const userRef = doc(db, 'users', user.uid);
+  const snap = await getDoc(userRef);
+  if (!snap.exists()) {
+    await setDoc(userRef, {
+      name: user.displayName || user.email.split('@')[0],
+      email: (user.email || '').toLowerCase(),
+      packageWallet: 0,
+      withdrawWallet: 0,
+      bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' },
+      createdAt: serverTimestamp()
+    });
+  }
 
-const holder=document.getElementById('holder').value.trim();
-const bankName=document.getElementById('bankName').value.trim();
-const account=document.getElementById('bank').value.trim();
-const ifsc=document.getElementById('ifsc').value.trim();
+  unsubUser = onSnapshot(userRef, (docSnap) => {
+    if (!docSnap.exists()) return;
+    userData = docSnap.data();
+    document.getElementById('welcomeName').textContent = userData.name || 'Player';
+    document.getElementById('welcomeEmail').textContent = userData.email || user.email;
+    document.getElementById('qrUserEmail').textContent = userData.email || user.email;
 
-if(!holder || !bankName || !account || !ifsc){
-msg.style.color='var(--red)';
-msg.textContent='Please fill in all bank details before withdrawing.';
-return;
-}
+    const msgText = encodeURIComponent(
+      `Hello, maine payment kar diya hai.\nRegistered Email: ${userData.email || user.email}\nMain screenshot bhej raha hoon.`
+    );
+    document.getElementById('whatsappPayBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msgText}`;
 
-msg.classList.add('hidden');
-pendingWithdrawAmount=amount;
+    const bd = userData.bankDetails || {};
+    document.getElementById('holder').value = bd.holder || '';
+    document.getElementById('bankName').value = bd.bankName || '';
+    document.getElementById('bank').value = bd.bank || '';
+    document.getElementById('ifsc').value = bd.ifsc || '';
 
-document.getElementById('modalSummary').innerHTML=
-'Amount: <strong class="gold">₹'+amount.toLocaleString('en-IN')+'</strong><br>'+
-'Bank: <strong>'+bankName+' ('+account+')</strong><br>'+
-'Account Holder: <strong>'+holder+'</strong>';
+    updateBalance();
+  });
 
-document.getElementById('withdrawModal').classList.remove('hidden');
+  const pkgQ = query(collection(db, 'users', user.uid, 'packages'), orderBy('purchaseDate', 'desc'));
+  unsubPackages = onSnapshot(pkgQ, (qSnap) => {
+    userPackages = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderPackages();
+  });
 
-}
+  const wQ = query(collection(db, 'withdrawals'), where('uid', '==', user.uid));
+  unsubWithdrawals = onSnapshot(wQ, (qSnap) => {
+    withdrawalItems = qSnap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    renderWithdrawals();
+  });
 
-function closeWithdrawModal(){
+  document.getElementById('adminLockBox').classList.toggle('hidden', isAdminUser);
+  document.getElementById('adminDashboard').classList.toggle('hidden', !isAdminUser);
 
-pendingWithdrawAmount=0;
-document.getElementById('withdrawModal').classList.add('hidden');
+  if (isAdminUser) {
+    unsubAdminUsers = onSnapshot(collection(db, 'users'), (qSnap) => {
+      adminUsers = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAdminUsers();
+    });
+    const awQ = query(collection(db, 'withdrawals'), orderBy('createdAt', 'desc'));
+    unsubAdminWithdrawals = onSnapshot(awQ, (qSnap) => {
+      adminWithdrawals = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAdminWithdrawals();
+    });
+  }
 
-}
-
-function confirmWithdraw(){
-
-if(pendingWithdrawAmount<=0 || pendingWithdrawAmount>withdrawWalletBalance){
-closeWithdrawModal();
-return;
-}
-
-const holder=document.getElementById('holder').value.trim();
-const bankName=document.getElementById('bankName').value.trim();
-const account=document.getElementById('bank').value.trim();
-const ifsc=document.getElementById('ifsc').value.trim();
-
-const amount=pendingWithdrawAmount;
-withdrawWalletBalance-=amount;
-
-withdrawalItems.unshift({
-amount:amount,
-holder:holder,
-bankName:bankName,
-account:account,
-ifsc:ifsc,
-status:'PROCESSING',
-date:new Date().toLocaleString('en-IN')
+  document.body.classList.remove('logged-out');
+  show(isAdminUser ? 'admin' : 'home');
 });
 
-updateBalance();
-renderWithdrawals();
-saveState();
+window.show = function(id) {
+  const pages = [
+    'login', 'home', 'packages', 'qrpage',
+    'activePackages', 'expiredPackages',
+    'account', 'withdrawalHistory', 'support', 'admin'
+  ];
+  if (!pages.includes(id)) return;
+  if (id !== 'login' && !currentUser) id = 'login';
 
-document.getElementById('withdrawAmountInput').value='';
-closeWithdrawModal();
+  document.body.classList.toggle('logged-out', !currentUser);
 
-const msg=document.getElementById('withdrawMsg');
-msg.classList.remove('hidden');
-msg.style.color='var(--orange)';
-msg.textContent='Withdrawal of ₹'+amount.toLocaleString('en-IN')+' is now processing.';
+  document.querySelectorAll('main > section').forEach(s => {
+    s.classList.toggle('hidden', s.id !== id);
+  });
 
+  document.querySelectorAll('footer [data-p]').forEach(b => {
+    b.classList.toggle('active',
+      b.dataset.p === id ||
+      (id === 'withdrawalHistory' && b.dataset.p === 'account')
+    );
+  });
+
+  window.scrollTo(0, 0);
+  if (id === 'activePackages' || id === 'expiredPackages') renderPackages();
+  if (id === 'withdrawalHistory') renderWithdrawals();
+  if (id === 'account') updateBalance();
+};
+
+window.unlockAdmin = async function() {
+  const pass = document.getElementById('adminSecretPass').value;
+  const err = document.getElementById('adminErr');
+  err.style.color = 'var(--red)';
+  err.textContent = '';
+
+  if (!pass) {
+    err.textContent = 'Please enter admin password.';
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, pass);
+    document.getElementById('adminSecretPass').value = '';
+  } catch (e) {
+    err.textContent = 'Incorrect admin password.';
+  }
+};
+
+window.switchAdminTab = function(tab) {
+  document.getElementById('adminWithdrawsTab').classList.toggle('hidden', tab !== 'withdraws');
+  document.getElementById('adminUsersTab').classList.toggle('hidden', tab !== 'users');
+  document.getElementById('adminQrTab').classList.toggle('hidden', tab !== 'qr');
+  document.getElementById('tabWithdrawBtn').className = tab === 'withdraws' ? 'btn' : 'btn secondary';
+  document.getElementById('tabUsersBtn').className = tab === 'users' ? 'btn' : 'btn secondary';
+  document.getElementById('tabQrBtn').className = tab === 'qr' ? 'btn' : 'btn secondary';
+};
+
+window.setAdminFilter = function(f) {
+  adminFilter = f;
+  renderAdminWithdrawals();
+};
+
+function renderAdminWithdrawals() {
+  const box = document.getElementById('adminWithdrawList');
+  const list = adminFilter === 'ALL'
+    ? adminWithdrawals
+    : adminWithdrawals.filter(w => w.status === adminFilter);
+
+  if (list.length === 0) {
+    box.innerHTML = `<p class="muted">No ${adminFilter.toLowerCase()} withdrawal requests.</p>`;
+    return;
+  }
+
+  box.innerHTML = list.map(w => {
+    let tagClass = 'processingTag';
+    if (w.status === 'ACCEPTED') tagClass = 'acceptedTag';
+    else if (w.status === 'SUCCESSFUL') tagClass = 'successfulTag';
+    else if (w.status === 'REJECTED') tagClass = 'rejectedTag';
+
+    const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
+
+    let actions = '';
+    if (w.status === 'PROCESSING') {
+      actions = `
+        <div class="grid" style="margin-top:10px">
+          <button class="btn btn-blue" onclick="acceptWithdrawal('${w.id}')">ACCEPT (CUT BALANCE)</button>
+          <button class="btn btn-red" onclick="rejectWithdrawal('${w.id}')">REJECT</button>
+        </div>
+      `;
+    } else if (w.status === 'ACCEPTED') {
+      actions = `<button class="btn btn-green" onclick="markSuccessful('${w.id}')">MARK SUCCESSFUL</button>`;
+    }
+
+    return `
+      <div class="packageRecord">
+        <div class="top">
+          <h2>₹${Number(w.amount).toLocaleString('en-IN')} — ${w.userName || ''}</h2>
+          <span class="${tagClass}">● ${w.status}</span>
+        </div>
+        <p class="muted">User Email: <strong class="gold">${w.userEmail}</strong></p>
+        <p>Account Holder: <strong>${w.holder}</strong></p>
+        <p>Bank Name: <strong>${w.bankName}</strong></p>
+        <p>Account Number: <strong>${w.account}</strong></p>
+        <p>IFSC Code: <strong>${w.ifsc}</strong></p>
+        <div class="recordTime">Requested: ${dt}</div>
+        ${actions}
+      </div>
+    `;
+  }).join('');
 }
 
-// LOGOUT
-function logout(){
+window.acceptWithdrawal = async function(wId) {
+  const w = adminWithdrawals.find(x => x.id === wId);
+  if (!w) return;
 
-loggedIn=false;
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', w.uid);
+      const wRef = doc(db, 'withdrawals', wId);
+      const uSnap = await tx.get(userRef);
+      const wSnap = await tx.get(wRef);
 
-document.getElementById('pass').value='';
-document.getElementById('email').value='';
-document.getElementById('err').textContent='';
+      if (!uSnap.exists() || !wSnap.exists()) throw new Error('Record not found.');
+      if (wSnap.data().status !== 'PROCESSING') throw new Error('Already processed.');
 
-show('login');
+      const currentBal = Number(uSnap.data().withdrawWallet || 0);
+      const reqAmt = Number(wSnap.data().amount || 0);
+      if (currentBal < reqAmt) throw new Error('User does not have enough Withdraw Wallet balance.');
 
+      tx.update(userRef, { withdrawWallet: currentBal - reqAmt });
+      tx.update(wRef, { status: 'ACCEPTED' });
+    });
+    alert('Accepted! Balance deducted and user notified (48 hours message).');
+  } catch (e) {
+    alert(e.message || 'Error accepting withdrawal.');
+  }
+};
+
+window.markSuccessful = async function(wId) {
+  await updateDoc(doc(db, 'withdrawals', wId), { status: 'SUCCESSFUL' });
+};
+
+window.rejectWithdrawal = async function(wId) {
+  await updateDoc(doc(db, 'withdrawals', wId), { status: 'REJECTED' });
+};
+    window.renderAdminUsers = function() {
+  const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
+  const box = document.getElementById('adminUsersList');
+  const filtered = adminUsers.filter(u =>
+    (u.email || '').toLowerCase().includes(q) ||
+    (u.name || '').toLowerCase().includes(q)
+  );
+
+  if (filtered.length === 0) {
+    box.innerHTML = '<p class="muted">No users found.</p>';
+    return;
+  }
+
+  box.innerHTML = filtered.map(u => `
+    <div class="packageRecord">
+      <div class="top">
+        <h2>${u.name || 'User'}</h2>
+        <span class="gold">${u.email}</span>
+      </div>
+      <div class="grid" style="margin:10px 0">
+        <div>
+          <p class="muted">Package Wallet</p>
+          <p><strong class="gold">₹${Number(u.packageWallet || 0).toLocaleString('en-IN')}</strong></p>
+          <input type="number" id="pkg_${u.id}" value="${Number(u.packageWallet || 0)}">
+        </div>
+        <div>
+          <p class="muted">Withdraw Wallet</p>
+          <p><strong class="gold">₹${Number(u.withdrawWallet || 0).toLocaleString('en-IN')}</strong></p>
+          <input type="number" id="wd_${u.id}" value="${Number(u.withdrawWallet || 0)}">
+        </div>
+      </div>
+      <button class="btn" onclick="saveUserWallets('${u.id}')">UPDATE WALLETS</button>
+    </div>
+  `).join('');
+};
+
+window.saveUserWallets = async function(uid) {
+  const pkgVal = Number(document.getElementById('pkg_' + uid).value);
+  const wdVal = Number(document.getElementById('wd_' + uid).value);
+  if (isNaN(pkgVal) || pkgVal < 0 || isNaN(wdVal) || wdVal < 0) {
+    alert('Please enter valid wallet amounts.');
+    return;
+  }
+  await updateDoc(doc(db, 'users', uid), {
+    packageWallet: pkgVal,
+    withdrawWallet: wdVal
+  });
+  alert('Wallets updated!');
+};
+
+window.handleQrUpload = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const msg = document.getElementById('qrUploadMsg');
+  msg.classList.remove('hidden');
+  msg.style.color = 'var(--g)';
+  msg.textContent = 'Uploading QR...';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = async function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 450;
+      const scale = img.width > maxW ? (maxW / img.width) : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+      await setDoc(doc(db, 'settings', 'payment'), {
+        qrImageDataUrl: dataUrl,
+        updatedAt: serverTimestamp()
+      });
+
+      msg.style.color = 'var(--green)';
+      msg.textContent = 'QR updated! All users will now see this QR on Add Money.';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.buyPackage = async function(n) {
+  if (!currentUser) return;
+  const p = packageInfo[n];
+  if (!p) return;
+
+  const message = document.getElementById('walletError' + n);
+  message.classList.remove('hidden');
+
+  const currentBalance = Number(userData.packageWallet || 0);
+  if (currentBalance < p.amount) {
+    message.style.color = 'var(--red)';
+    message.textContent = 'Insufficient balance. Please add funds to continue.';
+    return;
+  }
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', currentUser.uid);
+      const uSnap = await tx.get(userRef);
+      const latestBal = Number(uSnap.data().packageWallet || 0);
+      if (latestBal < p.amount) {
+        throw new Error('Insufficient balance. Please add funds to continue.');
+      }
+      tx.update(userRef, { packageWallet: latestBal - p.amount });
+      const newPkgRef = doc(collection(db, 'users', currentUser.uid, 'packages'));
+      const now = Date.now();
+      tx.set(newPkgRef, {
+        number: n,
+        amount: p.amount,
+        value: p.value,
+        days: p.days,
+        status: 'ACTIVE',
+        purchaseDate: now,
+        expiresAt: now + p.days * 86400000
+      });
+    });
+    message.style.color = 'var(--green)';
+    message.textContent = `Package ${n} purchased successfully!`;
+  } catch (e) {
+    message.style.color = 'var(--red)';
+    message.textContent = e.message || 'Could not purchase package.';
+  }
+};
+
+function updateBalance() {
+  document.getElementById('balance').textContent = '₹' + Number(userData.packageWallet || 0).toLocaleString('en-IN');
+  document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
 }
 
-// INITIALIZE
-renderPackages();
-renderWithdrawals();
-updateBalance();
-show('login');
+function renderPackages() {
+  const now = Date.now();
+  const activeItems = userPackages.filter(item => item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now));
+  const expiredItems = userPackages.filter(item => item.status === 'EXPIRED' || (item.expiresAt && item.expiresAt <= now));
 
+  const activeList = document.getElementById('activeList');
+  const expiredList = document.getElementById('expiredList');
+
+  if (activeItems.length === 0) {
+    activeList.innerHTML = '<p class="muted">No active packages yet.</p>';
+  } else {
+    activeList.innerHTML = activeItems.map(item => `
+      <div class="packageRecord">
+        <div class="top">
+          <h2>♛ PACKAGE ${item.number}</h2>
+          <span class="activeTag">● ACTIVE</span>
+        </div>
+        <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
+        <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
+        <p>Duration: ${item.days} Days</p>
+        <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
+      </div>
+    `).join('');
+  }
+
+  if (expiredItems.length === 0) {
+    expiredList.innerHTML = '<p class="muted">No expired packages yet.</p>';
+  } else {
+    expiredList.innerHTML = expiredItems.map(item => `
+      <div class="packageRecord">
+        <div class="top">
+          <h2>♛ PACKAGE ${item.number}</h2>
+          <span class="expiredTag">● EXPIRED</span>
+        </div>
+        <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
+        <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
+        <p>Duration: ${item.days} Days</p>
+        <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderWithdrawals() {
+  const list = document.getElementById('withdrawalList');
+  const alertBox = document.getElementById('acceptedAlert');
+  const hasAccepted = withdrawalItems.some(i => i.status === 'ACCEPTED');
+
+  if (hasAccepted) {
+    alertBox.classList.remove('hidden');
+    alertBox.textContent = 'Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within 48 hours.';
+  } else {
+    alertBox.classList.add('hidden');
+  }
+
+  if (withdrawalItems.length === 0) {
+    list.innerHTML = '<p class="muted center">No withdrawal records yet.</p>';
+    return;
+  }
+
+  list.innerHTML = withdrawalItems.map(item => {
+    let tagClass = 'processingTag';
+    let extraNote = '';
+    if (item.status === 'ACCEPTED') {
+      tagClass = 'acceptedTag';
+      extraNote = '<div class="notice-box">Accepted! Amount will be credited to your account within 48 hours.</div>';
+    } else if (item.status === 'SUCCESSFUL') {
+      tagClass = 'successfulTag';
+    } else if (item.status === 'REJECTED') {
+      tagClass = 'rejectedTag';
+    }
+
+    const dt = item.createdAt?.toDate ? item.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
+
+    return `
+      <div class="packageRecord">
+        <div class="top">
+          <h2>₹${Number(item.amount).toLocaleString('en-IN')}</h2>
+          <span class="${tagClass}">● ${item.status}</span>
+        </div>
+        <p>Account Holder: ${item.holder}</p>
+        <p>Bank Name: ${item.bankName}</p>
+        <p>Account Number: ${item.account}</p>
+        <p>IFSC Code: ${item.ifsc}</p>
+        <div class="recordTime">Withdrawal Date: ${dt}</div>
+        ${extraNote}
+      </div>
+    `;
+  }).join('');
+}
+
+window.saveBankDetails = async function(e) {
+  e.preventDefault();
+  if (!currentUser) return false;
+
+  const bankDetails = {
+    holder: document.getElementById('holder').value.trim(),
+    bankName: document.getElementById('bankName').value.trim(),
+    bank: document.getElementById('bank').value.trim(),
+    ifsc: document.getElementById('ifsc').value.trim()
+  };
+
+  await updateDoc(doc(db, 'users', currentUser.uid), { bankDetails });
+
+  const bankMsg = document.getElementById('bankMsg');
+  bankMsg.classList.remove('hidden');
+  bankMsg.style.color = 'var(--green)';
+  bankMsg.textContent = 'Bank details saved successfully.';
+  return false;
+};
+
+window.requestWithdraw = function() {
+  const input = document.getElementById('withdrawAmountInput');
+  const msg = document.getElementById('withdrawMsg');
+  const amount = Number(input.value);
+
+  msg.classList.remove('hidden');
+
+  if (!amount || amount <= 0) {
+    msg.style.color = 'var(--red)';
+    msg.textContent = 'Please enter a valid withdrawal amount.';
+    return;
+  }
+
+  const walletBal = Number(userData.withdrawWallet || 0);
+  const pendingTotal = withdrawalItems
+    .filter(w => w.status === 'PROCESSING')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+
+  if (amount + pendingTotal > walletBal) {
+    msg.style.color = 'var(--red)';
+    msg.textContent = `Amount exceeds your available Withdraw Wallet balance (₹${Math.max(0, walletBal - pendingTotal).toLocaleString('en-IN')} available).`;
+    return;
+  }
+
+  const holder = document.getElementById('holder').value.trim();
+  const bankName = document.getElementById('bankName').value.trim();
+  const account = document.getElementById('bank').value.trim();
+  const ifsc = document.getElementById('ifsc').value.trim();
+
+  if (!holder || !bankName || !account || !ifsc) {
+    msg.style.color = 'var(--red)';
+    msg.textContent = 'Please fill in all bank details before withdrawing.';
+    return;
+  }
+
+  msg.classList.add('hidden');
+  pendingWithdrawAmount = amount;
+
+  document.getElementById('modalSummary').innerHTML =
+    'Amount: <strong class="gold">₹' + amount.toLocaleString('en-IN') + '</strong><br>' +
+    'Bank: <strong>' + bankName + ' (' + account + ')</strong><br>' +
+    'Account Holder: <strong>' + holder + '</strong>';
+
+  document.getElementById('withdrawModal').classList.remove('hidden');
+};
+
+window.closeWithdrawModal = function() {
+  pendingWithdrawAmount = 0;
+  document.getElementById('withdrawModal').classList.add('hidden');
+};
+
+window.confirmWithdraw = async function() {
+  if (!currentUser || pendingWithdrawAmount <= 0) {
+    closeWithdrawModal();
+    return;
+  }
+
+  const holder = document.getElementById('holder').value.trim();
+  const bankName = document.getElementById('bankName').value.trim();
+  const account = document.getElementById('bank').value.trim();
+  const ifsc = document.getElementById('ifsc').value.trim();
+  const amount = pendingWithdrawAmount;
+
+  await addDoc(collection(db, 'withdrawals'), {
+    uid: currentUser.uid,
+    userEmail: userData.email || currentUser.email,
+    userName: userData.name || '',
+    amount,
+    holder,
+    bankName,
+    account,
+    ifsc,
+    status: 'PROCESSING',
+    createdAt: serverTimestamp()
+  });
+
+  document.getElementById('withdrawAmountInput').value = '';
+  closeWithdrawModal();
+
+  const msg = document.getElementById('withdrawMsg');
+  msg.classList.remove('hidden');
+  msg.style.color = 'var(--orange)';
+  msg.textContent = 'Withdrawal of ₹' + amount.toLocaleString('en-IN') + ' is now processing.';
+};
 </script>
 
 </body>
-  </html>
+</html>
   
