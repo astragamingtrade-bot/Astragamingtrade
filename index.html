@@ -301,8 +301,8 @@ margin-bottom:4px;
 .wallet-action{font-size:11px;gap:4px}
 }
 </style>
-  </head>
-  <body class="logged-out">
+</head>
+<body class="logged-out">
 
 <header>
 <div class="brand">♛ ASTRAGAMINGTRADE</div>
@@ -342,14 +342,11 @@ margin-bottom:4px;
 <!-- HOME -->
 <section id="home" class="panel hidden">
 <h1>HOME</h1>
-<p>Welcome, <strong class="gold" id="welcomeName">Player</strong> (<span id="welcomeEmail"></span>).</p>
-<p class="muted">Explore packages and manage your wallet in real time.</p>
+
+<p>Welcome to Astragamingtrade Gaming Zone.</p>
 
 <button class="btn" onclick="show('packages')">
 VIEW PACKAGES
-</button>
-<button class="btn secondary" onclick="logout()">
-LOGOUT
 </button>
 </section>
 
@@ -499,7 +496,7 @@ EXPIRED PACKAGES
 <section id="qrpage" class="panel hidden">
 <h1>ADD MONEY</h1>
 <p class="muted">
-Scan the QR code to pay, then send the payment screenshot with your registered email (<strong class="gold" id="qrUserEmail"></strong>) on WhatsApp.
+Scan the QR code below to pay, then send your payment screenshot on WhatsApp for verification.
 </p>
 
 <div class="qr">
@@ -623,17 +620,16 @@ astragamingtrade@gmail.com
 </p>
 </section>
 
-<!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
+<!-- ADMIN SECTION -->
 <section id="admin" class="hidden">
 
 <div id="adminLockBox" class="panel">
-<h1>🖥️ ADMIN PANEL</h1>
-<p class="muted">Enter your secret Admin password to open Management Control.</p>
+<h1>ADMIN</h1>
 <div class="field">
-<label for="adminSecretPass">Admin Password</label>
-<input id="adminSecretPass" type="password" placeholder="Enter admin password">
+<label for="adminSecretPass">Password</label>
+<input id="adminSecretPass" type="password" placeholder="Enter password">
 </div>
-<button class="btn" type="button" onclick="unlockAdmin()">UNLOCK ADMIN PANEL</button>
+<button class="btn" type="button" onclick="unlockAdmin()">LOGIN</button>
 <p id="adminErr" class="muted"></p>
 </div>
 
@@ -642,7 +638,7 @@ astragamingtrade@gmail.com
 <div class="panel">
 <div class="top">
 <div>
-<h1>🖥️ ADMIN CONTROL</h1>
+<h1>ADMIN CONTROL</h1>
 <p class="muted">Logged in as Admin (<strong class="gold">astragamingtrade@gmail.com</strong>)</p>
 </div>
 <button class="btn secondary" style="width:auto;margin-top:0;padding:10px 14px" onclick="logout()">LOGOUT</button>
@@ -726,7 +722,7 @@ astragamingtrade@gmail.com
 </button>
 
 <button data-p="admin" onclick="show('admin')">
-<span>🖥️</span>Admin
+<span>&#9881;&#xFE0E;</span>Admin
 </button>
   </footer>
   <script type="module">
@@ -820,7 +816,7 @@ window.handleAuth = async function() {
   const pass = document.getElementById('pass').value;
   const confirmPass = document.getElementById('confirmPass').value;
   const errEl = document.getElementById('err');
-  errEl.style.color = 'var(--red)';
+  errEl.style.color = '#c3c3c3';
   errEl.textContent = '';
 
   if (!email || !pass) {
@@ -851,7 +847,18 @@ window.handleAuth = async function() {
       await signInWithEmailAndPassword(auth, email, pass);
     }
   } catch (e) {
-    errEl.textContent = e.message || 'Authentication failed.';
+    const code = e.code || '';
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+      errEl.textContent = 'Incorrect email or password';
+    } else if (code === 'auth/email-already-in-use') {
+      errEl.textContent = 'This email is already registered. Please login.';
+    } else if (code === 'auth/invalid-email') {
+      errEl.textContent = 'Please enter a valid email address.';
+    } else if (code === 'auth/weak-password') {
+      errEl.textContent = 'Password must be at least 6 characters.';
+    } else {
+      errEl.textContent = 'Unable to sign in. Please try again.';
+    }
   }
 };
 
@@ -909,12 +916,9 @@ onAuthStateChanged(auth, async (user) => {
   unsubUser = onSnapshot(userRef, (docSnap) => {
     if (!docSnap.exists()) return;
     userData = docSnap.data();
-    document.getElementById('welcomeName').textContent = userData.name || 'Player';
-    document.getElementById('welcomeEmail').textContent = userData.email || user.email;
-    document.getElementById('qrUserEmail').textContent = userData.email || user.email;
 
     const msgText = encodeURIComponent(
-      `Hello, maine payment kar diya hai.\nRegistered Email: ${userData.email || user.email}\nMain screenshot bhej raha hoon.`
+      `Hello Astragamingtrade Support Team,\n\nI have completed my wallet deposit payment via QR. Please find my payment screenshot attached for verification.\n\nRegistered Email: ${userData.email || user.email}\n\nThank you.`
     );
     document.getElementById('whatsappPayBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msgText}`;
 
@@ -991,11 +995,11 @@ window.show = function(id) {
 window.unlockAdmin = async function() {
   const pass = document.getElementById('adminSecretPass').value;
   const err = document.getElementById('adminErr');
-  err.style.color = 'var(--red)';
+  err.style.color = '#c3c3c3';
   err.textContent = '';
 
   if (!pass) {
-    err.textContent = 'Please enter admin password.';
+    err.textContent = 'Please enter password.';
     return;
   }
 
@@ -1003,7 +1007,7 @@ window.unlockAdmin = async function() {
     await signInWithEmailAndPassword(auth, ADMIN_EMAIL, pass);
     document.getElementById('adminSecretPass').value = '';
   } catch (e) {
-    err.textContent = 'Incorrect admin password.';
+    err.textContent = 'Incorrect password.';
   }
 };
 
@@ -1198,7 +1202,7 @@ window.buyPackage = async function(n) {
 
   const currentBalance = Number(userData.packageWallet || 0);
   if (currentBalance < p.amount) {
-    message.style.color = 'var(--red)';
+    message.style.color = '#c3c3c3';
     message.textContent = 'Insufficient balance. Please add funds to continue.';
     return;
   }
@@ -1227,7 +1231,7 @@ window.buyPackage = async function(n) {
     message.style.color = 'var(--green)';
     message.textContent = `Package ${n} purchased successfully!`;
   } catch (e) {
-    message.style.color = 'var(--red)';
+    message.style.color = '#c3c3c3';
     message.textContent = e.message || 'Could not purchase package.';
   }
 };
@@ -1356,7 +1360,7 @@ window.requestWithdraw = function() {
   msg.classList.remove('hidden');
 
   if (!amount || amount <= 0) {
-    msg.style.color = 'var(--red)';
+    msg.style.color = '#c3c3c3';
     msg.textContent = 'Please enter a valid withdrawal amount.';
     return;
   }
@@ -1367,7 +1371,7 @@ window.requestWithdraw = function() {
     .reduce((sum, w) => sum + Number(w.amount || 0), 0);
 
   if (amount + pendingTotal > walletBal) {
-    msg.style.color = 'var(--red)';
+    msg.style.color = '#c3c3c3';
     msg.textContent = `Amount exceeds your available Withdraw Wallet balance (₹${Math.max(0, walletBal - pendingTotal).toLocaleString('en-IN')} available).`;
     return;
   }
@@ -1378,7 +1382,7 @@ window.requestWithdraw = function() {
   const ifsc = document.getElementById('ifsc').value.trim();
 
   if (!holder || !bankName || !account || !ifsc) {
-    msg.style.color = 'var(--red)';
+    msg.style.color = '#c3c3c3';
     msg.textContent = 'Please fill in all bank details before withdrawing.';
     return;
   }
@@ -1436,4 +1440,3 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
-  
