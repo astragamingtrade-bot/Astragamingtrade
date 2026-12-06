@@ -375,17 +375,17 @@ EXPIRED PACKAGES
 <div class="pkg">
 <div class="top">
 <h2>♛ PACKAGE 1</h2>
-<span class="pill">24 HOURS</span>
+<span class="pill" id="pkgDays1">24 HOURS</span>
 </div>
 <div class="amounts">
 <div>
 <div class="muted">PAY AMOUNT</div>
-<div class="amount">₹800</div>
+<div class="amount" id="pkgAmt1">₹800</div>
 </div>
 <span class="gold">→</span>
 <div class="center">
 <div class="muted">PACKAGE VALUE</div>
-<div class="amount gold">₹4,000</div>
+<div class="amount gold" id="pkgVal1">₹4,000</div>
 </div>
 </div>
 <button class="btn" onclick="buyPackage(1)">BUY PACKAGE →</button>
@@ -395,17 +395,17 @@ EXPIRED PACKAGES
 <div class="pkg">
 <div class="top">
 <h2>♛ PACKAGE 2</h2>
-<span class="pill">3 DAYS</span>
+<span class="pill" id="pkgDays2">3 DAYS</span>
 </div>
 <div class="amounts">
 <div>
 <div class="muted">PAY AMOUNT</div>
-<div class="amount">₹3,000</div>
+<div class="amount" id="pkgAmt2">₹3,000</div>
 </div>
 <span class="gold">→</span>
 <div class="center">
 <div class="muted">PACKAGE VALUE</div>
-<div class="amount gold">₹15,000</div>
+<div class="amount gold" id="pkgVal2">₹15,000</div>
 </div>
 </div>
 <button class="btn" onclick="buyPackage(2)">BUY PACKAGE →</button>
@@ -415,17 +415,17 @@ EXPIRED PACKAGES
 <div class="pkg">
 <div class="top">
 <h2>♛ PACKAGE 3</h2>
-<span class="pill">7 DAYS</span>
+<span class="pill" id="pkgDays3">7 DAYS</span>
 </div>
 <div class="amounts">
 <div>
 <div class="muted">PAY AMOUNT</div>
-<div class="amount">₹10,000</div>
+<div class="amount" id="pkgAmt3">₹10,000</div>
 </div>
 <span class="gold">→</span>
 <div class="center">
 <div class="muted">PACKAGE VALUE</div>
-<div class="amount gold">₹50,000</div>
+<div class="amount gold" id="pkgVal3">₹50,000</div>
 </div>
 </div>
 <button class="btn" onclick="buyPackage(3)">BUY PACKAGE →</button>
@@ -435,17 +435,17 @@ EXPIRED PACKAGES
 <div class="pkg">
 <div class="top">
 <h2>♛ PACKAGE 4</h2>
-<span class="pill">7 DAYS</span>
+<span class="pill" id="pkgDays4">7 DAYS</span>
 </div>
 <div class="amounts">
 <div>
 <div class="muted">PAY AMOUNT</div>
-<div class="amount">₹15,000</div>
+<div class="amount" id="pkgAmt4">₹15,000</div>
 </div>
 <span class="gold">→</span>
 <div class="center">
 <div class="muted">PACKAGE VALUE</div>
-<div class="amount gold">₹75,000</div>
+<div class="amount gold" id="pkgVal4">₹75,000</div>
 </div>
 </div>
 <button class="btn" onclick="buyPackage(4)">BUY PACKAGE →</button>
@@ -455,17 +455,17 @@ EXPIRED PACKAGES
 <div class="pkg">
 <div class="top">
 <h2>♛ PACKAGE 5</h2>
-<span class="pill">3 DAYS</span>
+<span class="pill" id="pkgDays5">3 DAYS</span>
 </div>
 <div class="amounts">
 <div>
 <div class="muted">PAY AMOUNT</div>
-<div class="amount">₹20,000</div>
+<div class="amount" id="pkgAmt5">₹20,000</div>
 </div>
 <span class="gold">→</span>
 <div class="center">
 <div class="muted">PACKAGE VALUE</div>
-<div class="amount gold">₹100,000</div>
+<div class="amount gold" id="pkgVal5">₹100,000</div>
 </div>
 </div>
 <button class="btn" onclick="buyPackage(5)">BUY PACKAGE →</button>
@@ -516,8 +516,8 @@ SEND SCREENSHOT ON WHATSAPP
 <button class="btn secondary" onclick="show('account')">
 ← BACK TO ACCOUNT
 </button>
-</section>
-<!-- ACCOUNT -->
+  </section>
+  <!-- ACCOUNT -->
 <section id="account" class="hidden">
 
 <div class="panel">
@@ -647,10 +647,11 @@ astragamingtrade@gmail.com
 <button class="btn secondary" style="width:auto;margin-top:0;padding:10px 14px" onclick="logout()">LOGOUT</button>
 </div>
 
-<div class="grid-3" style="margin-top:12px">
-<button class="btn" id="tabWithdrawBtn" onclick="switchAdminTab('withdraws')">WITHDRAWS</button>
-<button class="btn secondary" id="tabUsersBtn" onclick="switchAdminTab('users')">USERS</button>
-<button class="btn secondary" id="tabQrBtn" onclick="switchAdminTab('qr')">QR CHANGE</button>
+<div class="grid" style="margin-top:12px">
+<button class="btn" style="margin-top:0" id="tabWithdrawBtn" onclick="switchAdminTab('withdraws')">WITHDRAWS</button>
+<button class="btn secondary" style="margin-top:0" id="tabUsersBtn" onclick="switchAdminTab('users')">USERS</button>
+<button class="btn secondary" style="margin-top:0" id="tabPackagesBtn" onclick="switchAdminTab('packages')">PACKAGES</button>
+<button class="btn secondary" style="margin-top:0" id="tabQrBtn" onclick="switchAdminTab('qr')">QR CHANGE</button>
 </div>
 </div>
 
@@ -672,6 +673,14 @@ astragamingtrade@gmail.com
 <input id="adminUserSearch" placeholder="Search by email or name..." oninput="renderAdminUsers()">
 </div>
 <div id="adminUsersList"></div>
+</div>
+
+<!-- ADMIN PACKAGE PRICES -->
+<div id="adminPackagesTab" class="panel hidden">
+<h2>EDIT PACKAGE PRICES</h2>
+<div id="adminPackagesEditor"></div>
+<button class="btn" type="button" onclick="saveAdminPackages()">SAVE ALL PACKAGES</button>
+<p id="adminPkgMsg" class="muted hidden"></p>
 </div>
 
 <!-- ADMIN QR CHANGE -->
@@ -727,8 +736,8 @@ astragamingtrade@gmail.com
 <button data-p="admin" onclick="show('admin')">
 <span>&#9881;&#xFE0E;</span>Admin
 </button>
-  </footer>
-  <script type="module">
+</footer>
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
   getAuth,
@@ -801,6 +810,7 @@ let unsubUser = null;
 let unsubPackages = null;
 let unsubWithdrawals = null;
 let unsubQr = null;
+let unsubPkgSettings = null;
 let unsubAdminUsers = null;
 let unsubAdminWithdrawals = null;
 let pkgTimerInterval = null;
@@ -877,6 +887,20 @@ window.logout = async function() {
   await signOut(auth);
 };
 
+function applyPackagePricesToUI() {
+  for (let i = 1; i <= 5; i++) {
+    const p = packageInfo[i];
+    if (!p) continue;
+    const dEl = document.getElementById('pkgDays' + i);
+    const aEl = document.getElementById('pkgAmt' + i);
+    const vEl = document.getElementById('pkgVal' + i);
+    if (dEl) dEl.textContent = p.days === 1 ? '24 HOURS' : p.days + ' DAYS';
+    if (aEl) aEl.textContent = '₹' + Number(p.amount).toLocaleString('en-IN');
+    if (vEl) vEl.textContent = '₹' + Number(p.value).toLocaleString('en-IN');
+  }
+  renderAdminPackagesEditor();
+}
+
 function startQrListener() {
   if (unsubQr) unsubQr();
   unsubQr = onSnapshot(doc(db, 'settings', 'payment'), (snap) => {
@@ -890,6 +914,23 @@ function startQrListener() {
       liveImg.src = src;
     }
     if (previewImg) previewImg.src = src;
+  });
+
+  if (unsubPkgSettings) unsubPkgSettings();
+  unsubPkgSettings = onSnapshot(doc(db, 'settings', 'packages'), (snap) => {
+    if (snap.exists()) {
+      const data = snap.data();
+      for (let i = 1; i <= 5; i++) {
+        if (data[String(i)]) {
+          packageInfo[i] = {
+            amount: Number(data[String(i)].amount || packageInfo[i].amount),
+            value: Number(data[String(i)].value || packageInfo[i].value),
+            days: Number(data[String(i)].days || packageInfo[i].days)
+          };
+        }
+      }
+    }
+    applyPackagePricesToUI();
   });
 }
 
@@ -1007,7 +1048,7 @@ window.show = function(id) {
   if (id === 'withdrawalHistory') renderWithdrawals();
   if (id === 'account') updateBalance();
 };
-    window.unlockAdmin = async function() {
+  window.unlockAdmin = async function() {
   const pass = document.getElementById('adminSecretPass').value;
   const err = document.getElementById('adminErr');
   err.style.color = '#c3c3c3';
@@ -1031,10 +1072,63 @@ window.show = function(id) {
 window.switchAdminTab = function(tab) {
   document.getElementById('adminWithdrawsTab').classList.toggle('hidden', tab !== 'withdraws');
   document.getElementById('adminUsersTab').classList.toggle('hidden', tab !== 'users');
+  document.getElementById('adminPackagesTab').classList.toggle('hidden', tab !== 'packages');
   document.getElementById('adminQrTab').classList.toggle('hidden', tab !== 'qr');
   document.getElementById('tabWithdrawBtn').className = tab === 'withdraws' ? 'btn' : 'btn secondary';
   document.getElementById('tabUsersBtn').className = tab === 'users' ? 'btn' : 'btn secondary';
+  document.getElementById('tabPackagesBtn').className = tab === 'packages' ? 'btn' : 'btn secondary';
   document.getElementById('tabQrBtn').className = tab === 'qr' ? 'btn' : 'btn secondary';
+  if (tab === 'packages') renderAdminPackagesEditor();
+};
+
+function renderAdminPackagesEditor() {
+  const box = document.getElementById('adminPackagesEditor');
+  if (!box) return;
+  box.innerHTML = [1, 2, 3, 4, 5].map(i => {
+    const p = packageInfo[i];
+    return `
+      <div class="packageRecord">
+        <h2 style="margin-bottom:10px">♛ PACKAGE ${i}</h2>
+        <div class="grid-3">
+          <div>
+            <p class="muted">Pay (₹)</p>
+            <input type="number" id="editPkgAmt_${i}" value="${p.amount}">
+          </div>
+          <div>
+            <p class="muted">Value (₹)</p>
+            <input type="number" id="editPkgVal_${i}" value="${p.value}">
+          </div>
+          <div>
+            <p class="muted">Days</p>
+            <input type="number" id="editPkgDays_${i}" value="${p.days}">
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.saveAdminPackages = async function() {
+  const updated = {};
+  for (let i = 1; i <= 5; i++) {
+    const amt = Number(document.getElementById('editPkgAmt_' + i).value);
+    const val = Number(document.getElementById('editPkgVal_' + i).value);
+    const days = Number(document.getElementById('editPkgDays_' + i).value);
+    if (!amt || amt <= 0 || !val || val <= 0 || !days || days <= 0) {
+      alert('Please enter valid numbers for Package ' + i);
+      return;
+    }
+    updated[String(i)] = { amount: amt, value: val, days: days };
+  }
+  try {
+    await setDoc(doc(db, 'settings', 'packages'), updated);
+    const msg = document.getElementById('adminPkgMsg');
+    msg.classList.remove('hidden');
+    msg.style.color = 'var(--green)';
+    msg.textContent = 'All package prices updated live!';
+  } catch (e) {
+    alert(e.message || 'Error saving packages.');
+  }
 };
 
 window.setAdminFilter = function(f) {
@@ -1066,11 +1160,23 @@ function renderAdminWithdrawals() {
       actions = `
         <div class="grid" style="margin-top:10px">
           <button class="btn btn-blue" onclick="acceptWithdrawal('${w.id}')">ACCEPT (CUT BALANCE)</button>
-          <button class="btn btn-red" onclick="rejectWithdrawal('${w.id}')">REJECT</button>
+          <button class="btn btn-red" onclick="setWithdrawalStatus('${w.id}','REJECTED')">REJECT</button>
         </div>
       `;
     } else if (w.status === 'ACCEPTED') {
-      actions = `<button class="btn btn-green" onclick="markSuccessful('${w.id}')">MARK SUCCESSFUL</button>`;
+      actions = `
+        <div class="grid" style="margin-top:10px">
+          <button class="btn btn-green" onclick="setWithdrawalStatus('${w.id}','SUCCESSFUL')">MARK SUCCESSFUL</button>
+          <button class="btn secondary" onclick="setWithdrawalStatus('${w.id}','PROCESSING')">SET PROCESSING</button>
+        </div>
+      `;
+    } else {
+      actions = `
+        <div class="grid" style="margin-top:10px">
+          <button class="btn btn-blue" onclick="setWithdrawalStatus('${w.id}','ACCEPTED')">SET ACCEPTED</button>
+          <button class="btn secondary" onclick="setWithdrawalStatus('${w.id}','PROCESSING')">SET PROCESSING</button>
+        </div>
+      `;
     }
 
     return `
@@ -1118,12 +1224,12 @@ window.acceptWithdrawal = async function(wId) {
   }
 };
 
-window.markSuccessful = async function(wId) {
-  await updateDoc(doc(db, 'withdrawals', wId), { status: 'SUCCESSFUL' });
-};
-
-window.rejectWithdrawal = async function(wId) {
-  await updateDoc(doc(db, 'withdrawals', wId), { status: 'REJECTED' });
+window.setWithdrawalStatus = async function(wId, status) {
+  try {
+    await updateDoc(doc(db, 'withdrawals', wId), { status });
+  } catch (e) {
+    alert(e.message || 'Error updating withdrawal status.');
+  }
 };
 
 window.renderAdminUsers = function() {
@@ -1305,7 +1411,7 @@ window.deleteUserAccount = async function(uid, email) {
     alert(e.message || 'Error deleting user.');
   }
 };
-    window.handleQrUpload = function(event) {
+  window.handleQrUpload = function(event) {
   const file = event.target.files[0];
   if (!file) return;
   const msg = document.getElementById('qrUploadMsg');
