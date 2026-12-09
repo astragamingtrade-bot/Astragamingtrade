@@ -320,8 +320,7 @@ margin-bottom:4px;
 </header>
 
 <main>
-
-<!-- LOGIN / CREATE NEW ACCOUNT -->
+  <!-- LOGIN / CREATE NEW ACCOUNT -->
 <section id="login" class="panel">
 <h1 id="authHeading">LOGIN</h1>
 
@@ -620,7 +619,7 @@ and valid before submitting.
 
 <!-- WITHDRAWAL HISTORY -->
 <section id="withdrawalHistory" class="panel hidden">
-  <h1>WITHDRAWAL HISTORY</h1>
+<h1>WITHDRAWAL HISTORY</h1>
 <p class="muted">Your withdrawal transaction records.</p>
 <div id="withdrawalList"></div>
 <button class="btn secondary" onclick="show('account')">
@@ -637,9 +636,8 @@ Email:
 astragamingtrade@gmail.com
 </a>
 </p>
-</section>
-
-<!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
+  </section>
+  <!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
 <section id="admin" class="hidden">
 
 <div id="adminLockBox" class="panel">
@@ -718,6 +716,20 @@ astragamingtrade@gmail.com
 </section>
 
 </main>
+
+<!-- BUY PACKAGE WALLET MODAL -->
+<div id="buyModal" class="modal-overlay hidden">
+<div class="modal-box">
+<h2 id="buyModalTitle">BUY PACKAGE</h2>
+<p id="buyModalSummary" style="margin-bottom:8px"></p>
+<p class="muted" id="buyModalBalances" style="margin-bottom:14px"></p>
+<button class="btn" style="margin-top:0" type="button" onclick="confirmBuyPackage('package')">PACKAGE WALLET</button>
+<button class="btn" style="margin-top:10px" type="button" onclick="confirmBuyPackage('withdraw')">WITHDRAW WALLET</button>
+<button class="btn secondary" style="margin-top:10px" type="button" onclick="confirmBuyPackage('mix')">MIX (PACKAGE + WITHDRAW)</button>
+<p id="buyModalErr" class="muted hidden" style="margin-top:10px;color:#c3c3c3"></p>
+<button class="btn secondary" style="margin-top:14px" type="button" onclick="closeBuyModal()">CANCEL</button>
+</div>
+</div>
 
 <!-- CONFIRM WITHDRAW MODAL -->
 <div id="withdrawModal" class="modal-overlay hidden">
@@ -932,7 +944,7 @@ function updateOfferCountdowns() {
         offerEl.textContent = 'Available for: ' + formatCountdown(rem);
         buyBtn.disabled = false;
         buyBtn.textContent = 'BUY PACKAGE →';
-        } else {
+      } else {
         offerEl.style.color = '#c3c3c3';
         offerEl.textContent = 'Offer ended — Returning soon';
         buyBtn.disabled = true;
@@ -945,8 +957,7 @@ function updateOfferCountdowns() {
     }
   }
 }
-
-function applyPackagePricesToUI() {
+  function applyPackagePricesToUI() {
   for (let i = 1; i <= 5; i++) {
     const p = packageInfo[i];
     if (!p) continue;
@@ -1242,7 +1253,7 @@ function renderAdminWithdrawals() {
     let tagClass = 'processingTag';
     if (w.status === 'ACCEPTED') tagClass = 'acceptedTag';
     else if (w.status === 'SUCCESSFUL') tagClass = 'successfulTag';
-      else if (w.status === 'REJECTED') tagClass = 'rejectedTag';
+    else if (w.status === 'REJECTED') tagClass = 'rejectedTag';
 
     const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
 
@@ -1286,9 +1297,8 @@ function renderAdminWithdrawals() {
       </div>
     `;
   }).join('');
-}
-
-window.acceptWithdrawal = async function(wId) {
+  }
+  window.acceptWithdrawal = async function(wId) {
   const w = adminWithdrawals.find(x => x.id === wId);
   if (!w) return;
 
@@ -1539,37 +1549,78 @@ window.handleQrUpload = function(event) {
 };
 
 // USER PACKAGE PURCHASE
-window.buyPackage = async function(n) {
+let pendingBuyPkgNum = null;
+
+window.buyPackage = function(n) {
   if (!currentUser) return;
   const p = packageInfo[n];
   if (!p) return;
-
-  const message = document.getElementById('walletError' + n);
-  message.classList.remove('hidden');
 
   const pendingTotal = withdrawalItems
     .filter(w => w.status === 'PROCESSING')
     .reduce((sum, w) => sum + Number(w.amount || 0), 0);
   const pkgBal = Number(userData.packageWallet || 0);
   const wdAvail = Math.max(0, Number(userData.withdrawWallet || 0) - pendingTotal);
-    if (pkgBal + wdAvail < p.amount) {
-    message.style.color = '#c3c3c3';
-    message.textContent = 'Insufficient balance. Please add funds to continue.';
-    return;
-  }
+
+  pendingBuyPkgNum = n;
+  document.getElementById('buyModalTitle').textContent = `BUY PACKAGE ${n}`;
+  document.getElementById('buyModalSummary').innerHTML =
+    `Pay: <strong class="gold">₹${Number(p.amount).toLocaleString('en-IN')}</strong> → Value: <strong class="gold">₹${Number(p.value).toLocaleString('en-IN')}</strong>`;
+  document.getElementById('buyModalBalances').textContent =
+    `Package Wallet: ₹${pkgBal.toLocaleString('en-IN')} | Withdraw Wallet: ₹${wdAvail.toLocaleString('en-IN')}`;
+  const errEl = document.getElementById('buyModalErr');
+  errEl.classList.add('hidden');
+  errEl.textContent = '';
+  document.getElementById('buyModal').classList.remove('hidden');
+};
+
+window.closeBuyModal = function() {
+  pendingBuyPkgNum = null;
+  document.getElementById('buyModal').classList.add('hidden');
+};
+
+window.confirmBuyPackage = async function(mode) {
+  const n = pendingBuyPkgNum;
+  if (!currentUser || !n) return;
+  const p = packageInfo[n];
+  if (!p) return;
+
+  const errEl = document.getElementById('buyModalErr');
+  const message = document.getElementById('walletError' + n);
+  errEl.classList.add('hidden');
+
+  const pendingTotal = withdrawalItems
+    .filter(w => w.status === 'PROCESSING')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
 
   try {
     await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', currentUser.uid);
       const uSnap = await tx.get(userRef);
       const latestPkgBal = Number(uSnap.data().packageWallet || 0);
-      const latestWdTotal = Number(uSnap.data().withdrawWallet || 0);
+        const latestWdTotal = Number(uSnap.data().withdrawWallet || 0);
       const latestWdAvail = Math.max(0, latestWdTotal - pendingTotal);
-      if (latestPkgBal + latestWdAvail < p.amount) {
-        throw new Error('Insufficient balance. Please add funds to continue.');
+
+      let useFromPkg = 0;
+      let useFromWd = 0;
+      if (mode === 'package') {
+        if (latestPkgBal < p.amount) {
+          throw new Error('Insufficient Package Wallet balance.');
+        }
+        useFromPkg = p.amount;
+      } else if (mode === 'withdraw') {
+        if (latestWdAvail < p.amount) {
+          throw new Error('Insufficient Withdraw Wallet balance.');
+        }
+        useFromWd = p.amount;
+      } else {
+        if (latestPkgBal + latestWdAvail < p.amount) {
+          throw new Error('Insufficient combined balance. Please add funds to continue.');
+        }
+        useFromPkg = Math.min(latestPkgBal, p.amount);
+        useFromWd = p.amount - useFromPkg;
       }
-      const useFromPkg = Math.min(latestPkgBal, p.amount);
-      const useFromWd = p.amount - useFromPkg;
+
       tx.update(userRef, {
         packageWallet: latestPkgBal - useFromPkg,
         withdrawWallet: latestWdTotal - useFromWd
@@ -1587,11 +1638,14 @@ window.buyPackage = async function(n) {
         expiresAt: now + p.days * 86400000
       });
     });
+    closeBuyModal();
+    message.classList.remove('hidden');
     message.style.color = 'var(--green)';
     message.textContent = `Package ${n} purchased successfully!`;
   } catch (e) {
-    message.style.color = '#c3c3c3';
-    message.textContent = e.message || 'Could not purchase package.';
+    errEl.classList.remove('hidden');
+    errEl.style.color = '#c3c3c3';
+    errEl.textContent = e.message || 'Could not purchase package.';
   }
 };
 
@@ -1863,4 +1917,3 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
-  
