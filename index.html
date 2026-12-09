@@ -320,7 +320,8 @@ margin-bottom:4px;
 </header>
 
 <main>
-  <!-- LOGIN / CREATE NEW ACCOUNT -->
+
+<!-- LOGIN / CREATE NEW ACCOUNT -->
 <section id="login" class="panel">
 <h1 id="authHeading">LOGIN</h1>
 
@@ -636,8 +637,9 @@ Email:
 astragamingtrade@gmail.com
 </a>
 </p>
-  </section>
-  <!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
+</section>
+
+<!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
 <section id="admin" class="hidden">
 
 <div id="adminLockBox" class="panel">
@@ -648,9 +650,8 @@ astragamingtrade@gmail.com
 </div>
 <button class="btn" type="button" onclick="unlockAdmin()">LOGIN</button>
 <p id="adminErr" class="muted"></p>
-</div>
-
-<div id="adminDashboard" class="hidden">
+  </div>
+  <div id="adminDashboard" class="hidden">
 
 <div class="panel">
 <div class="top">
@@ -957,7 +958,8 @@ function updateOfferCountdowns() {
     }
   }
 }
-  function applyPackagePricesToUI() {
+
+function applyPackagePricesToUI() {
   for (let i = 1; i <= 5; i++) {
     const p = packageInfo[i];
     if (!p) continue;
@@ -983,7 +985,7 @@ function startQrListener() {
     const previewImg = document.getElementById('adminQrPreview');
     if (liveImg) {
       liveImg.style.display = 'block';
-      document.getElementById('qrf').classList.add('hidden');
+        document.getElementById('qrf').classList.add('hidden');
       liveImg.src = src;
     }
     if (previewImg) previewImg.src = src;
@@ -1253,7 +1255,7 @@ function renderAdminWithdrawals() {
     let tagClass = 'processingTag';
     if (w.status === 'ACCEPTED') tagClass = 'acceptedTag';
     else if (w.status === 'SUCCESSFUL') tagClass = 'successfulTag';
-    else if (w.status === 'REJECTED') tagClass = 'rejectedTag';
+    else if (w.status === 'REJECTED' || w.status === 'CANCELLED') tagClass = 'rejectedTag';
 
     const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
 
@@ -1297,12 +1299,12 @@ function renderAdminWithdrawals() {
       </div>
     `;
   }).join('');
-  }
-  window.acceptWithdrawal = async function(wId) {
+}
+
+window.acceptWithdrawal = async function(wId) {
   const w = adminWithdrawals.find(x => x.id === wId);
   if (!w) return;
-
-  try {
+    try {
     await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', w.uid);
       const wRef = doc(db, 'withdrawals', wId);
@@ -1598,7 +1600,7 @@ window.confirmBuyPackage = async function(mode) {
       const userRef = doc(db, 'users', currentUser.uid);
       const uSnap = await tx.get(userRef);
       const latestPkgBal = Number(uSnap.data().packageWallet || 0);
-        const latestWdTotal = Number(uSnap.data().withdrawWallet || 0);
+      const latestWdTotal = Number(uSnap.data().withdrawWallet || 0);
       const latestWdAvail = Math.max(0, latestWdTotal - pendingTotal);
 
       let useFromPkg = 0;
@@ -1627,7 +1629,7 @@ window.confirmBuyPackage = async function(mode) {
       });
       const newPkgRef = doc(collection(db, 'users', currentUser.uid, 'packages'));
       const now = Date.now();
-      tx.set(newPkgRef, {
+        tx.set(newPkgRef, {
         number: n,
         amount: p.amount,
         value: p.value,
@@ -1786,9 +1788,14 @@ function renderWithdrawals() {
       extraNote = '<div class="notice-box">Accepted! Amount will be credited to your account within 48 hours.</div>';
     } else if (item.status === 'SUCCESSFUL') {
       tagClass = 'successfulTag';
-    } else if (item.status === 'REJECTED') {
+    } else if (item.status === 'REJECTED' || item.status === 'CANCELLED') {
       tagClass = 'rejectedTag';
     }
+
+    const canCancel = item.status === 'PROCESSING' || item.status === 'ACCEPTED';
+    const cancelBtn = canCancel
+      ? `<button class="btn btn-red" style="margin-top:10px" onclick="cancelWithdrawal('${item.id}')">CANCEL WITHDRAWAL</button>`
+      : '';
 
     const dt = item.createdAt?.toDate ? item.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
 
@@ -1804,6 +1811,7 @@ function renderWithdrawals() {
         <p>IFSC Code: ${item.ifsc}</p>
         <div class="recordTime">Withdrawal Date: ${dt}</div>
         ${extraNote}
+        ${cancelBtn}
       </div>
     `;
   }).join('');
@@ -1875,6 +1883,35 @@ window.requestWithdraw = function() {
   document.getElementById('withdrawModal').classList.remove('hidden');
 };
 
+window.cancelWithdrawal = async function(wId) {
+  if (!currentUser || !wId) return;
+  if (!confirm('Cancel this withdrawal request? The amount will be returned to your Withdraw Wallet.')) {
+    return;
+  }
+  try {
+    await runTransaction(db, async (tx) => {
+      const wRef = doc(db, 'withdrawals', wId);
+      const userRef = doc(db, 'users', currentUser.uid);
+      const wSnap = await tx.get(wRef);
+      const uSnap = await tx.get(userRef);
+      if (!wSnap.exists() || !uSnap.exists()) throw new Error('Record not found.');
+      const wData = wSnap.data();
+      if (wData.uid !== currentUser.uid) throw new Error('Unauthorized.');
+      if (wData.status !== 'PROCESSING' && wData.status !== 'ACCEPTED') {
+        throw new Error('This withdrawal can no longer be cancelled.');
+      }
+      tx.update(wRef, { status: 'CANCELLED' });
+      if (wData.status === 'ACCEPTED') {
+        const curWd = Number(uSnap.data().withdrawWallet || 0);
+        tx.update(userRef, { withdrawWallet: curWd + Number(wData.amount || 0) });
+      }
+    });
+    alert('Withdrawal cancelled! Amount is now available in your Withdraw Wallet.');
+  } catch (e) {
+    alert(e.message || 'Could not cancel withdrawal.');
+  }
+};
+
 window.closeWithdrawModal = function() {
   pendingWithdrawAmount = 0;
   document.getElementById('withdrawModal').classList.add('hidden');
@@ -1917,3 +1954,4 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
+  
