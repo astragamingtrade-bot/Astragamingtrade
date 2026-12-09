@@ -263,6 +263,15 @@ margin-top:18px;
 
 .modal-actions .btn{margin-top:0}
 
+.auth-tabs{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-bottom:18px;
+}
+
+.auth-tabs .btn{margin-top:0}
+
 body.logged-out footer{display:none!important}
 
 footer{
@@ -302,6 +311,7 @@ margin-bottom:4px;
 }
 </style>
 </head>
+
 <body class="logged-out">
 
 <header>
@@ -521,8 +531,9 @@ SEND SCREENSHOT ON WHATSAPP
 <button class="btn secondary" onclick="show('account')">
 ← BACK TO ACCOUNT
 </button>
-  </section>
-  <!-- ACCOUNT -->
+</section>
+
+<!-- ACCOUNT -->
 <section id="account" class="hidden">
 
 <div class="panel">
@@ -609,7 +620,7 @@ and valid before submitting.
 
 <!-- WITHDRAWAL HISTORY -->
 <section id="withdrawalHistory" class="panel hidden">
-<h1>WITHDRAWAL HISTORY</h1>
+  <h1>WITHDRAWAL HISTORY</h1>
 <p class="muted">Your withdrawal transaction records.</p>
 <div id="withdrawalList"></div>
 <button class="btn secondary" onclick="show('account')">
@@ -628,7 +639,7 @@ astragamingtrade@gmail.com
 </p>
 </section>
 
-<!-- ADMIN SECTION -->
+<!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
 <section id="admin" class="hidden">
 
 <div id="adminLockBox" class="panel">
@@ -742,6 +753,7 @@ astragamingtrade@gmail.com
 <span>&#9881;&#xFE0E;</span>Admin
 </button>
 </footer>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
@@ -768,6 +780,9 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
+// ==========================================
+// 1. APNA FIREBASE CONFIG YAHAN PASTE KAREIN
+// ==========================================
 const firebaseConfig = {
   apiKey: "AIzaSyAUq__QhVvycpfNZEe5nbgoRyoa7qa6oC0",
   authDomain: "astragamingtrade-ca5e9.firebaseapp.com",
@@ -778,7 +793,7 @@ const firebaseConfig = {
 };
 
 const ADMIN_EMAIL = "astragamingtrade@gmail.com";
-const WHATSAPP_NUMBER = "917735690361";
+const WHATSAPP_NUMBER = "917735690361"; // Apna WhatsApp number yahan daalein
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -893,6 +908,7 @@ window.logout = async function() {
   await signOut(auth);
 };
 
+// Listen to live QR setting
 function updateOfferCountdowns() {
   const now = Date.now();
   for (let i = 1; i <= 5; i++) {
@@ -916,7 +932,7 @@ function updateOfferCountdowns() {
         offerEl.textContent = 'Available for: ' + formatCountdown(rem);
         buyBtn.disabled = false;
         buyBtn.textContent = 'BUY PACKAGE →';
-      } else {
+        } else {
         offerEl.style.color = '#c3c3c3';
         offerEl.textContent = 'Offer ended — Returning soon';
         buyBtn.disabled = true;
@@ -1051,6 +1067,7 @@ onAuthStateChanged(auth, async (user) => {
     renderWithdrawals();
   });
 
+  // Update Admin UI state
   document.getElementById('adminLockBox').classList.toggle('hidden', isAdminUser);
   document.getElementById('adminDashboard').classList.toggle('hidden', !isAdminUser);
 
@@ -1097,14 +1114,16 @@ window.show = function(id) {
   if (id === 'withdrawalHistory') renderWithdrawals();
   if (id === 'account') updateBalance();
 };
-  window.unlockAdmin = async function() {
+
+// ADMIN UNLOCK (Password only -> signs in astragamingtrade@gmail.com)
+window.unlockAdmin = async function() {
   const pass = document.getElementById('adminSecretPass').value;
   const err = document.getElementById('adminErr');
   err.style.color = '#c3c3c3';
   err.textContent = '';
 
   if (!pass) {
-    err.textContent = 'Please enter password.';
+    err.textContent = 'Please enter admin password.';
     return;
   }
 
@@ -1114,7 +1133,7 @@ window.show = function(id) {
     document.getElementById('adminSecretPass').value = '';
   } catch (e) {
     adminUnlockedThisSession = false;
-    err.textContent = 'Incorrect password.';
+    err.textContent = 'Incorrect admin password.';
   }
 };
 
@@ -1223,7 +1242,7 @@ function renderAdminWithdrawals() {
     let tagClass = 'processingTag';
     if (w.status === 'ACCEPTED') tagClass = 'acceptedTag';
     else if (w.status === 'SUCCESSFUL') tagClass = 'successfulTag';
-    else if (w.status === 'REJECTED') tagClass = 'rejectedTag';
+      else if (w.status === 'REJECTED') tagClass = 'rejectedTag';
 
     const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
 
@@ -1483,7 +1502,9 @@ window.deleteUserAccount = async function(uid, email) {
     alert(e.message || 'Error deleting user.');
   }
 };
-  window.handleQrUpload = function(event) {
+
+// ADMIN QR UPLOAD (compresses image & saves to Firestore settings/payment)
+window.handleQrUpload = function(event) {
   const file = event.target.files[0];
   if (!file) return;
   const msg = document.getElementById('qrUploadMsg');
@@ -1517,6 +1538,7 @@ window.deleteUserAccount = async function(uid, email) {
   reader.readAsDataURL(file);
 };
 
+// USER PACKAGE PURCHASE
 window.buyPackage = async function(n) {
   if (!currentUser) return;
   const p = packageInfo[n];
@@ -1525,8 +1547,12 @@ window.buyPackage = async function(n) {
   const message = document.getElementById('walletError' + n);
   message.classList.remove('hidden');
 
-  const currentBalance = Number(userData.packageWallet || 0);
-  if (currentBalance < p.amount) {
+  const pendingTotal = withdrawalItems
+    .filter(w => w.status === 'PROCESSING')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const pkgBal = Number(userData.packageWallet || 0);
+  const wdAvail = Math.max(0, Number(userData.withdrawWallet || 0) - pendingTotal);
+    if (pkgBal + wdAvail < p.amount) {
     message.style.color = '#c3c3c3';
     message.textContent = 'Insufficient balance. Please add funds to continue.';
     return;
@@ -1536,11 +1562,18 @@ window.buyPackage = async function(n) {
     await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', currentUser.uid);
       const uSnap = await tx.get(userRef);
-      const latestBal = Number(uSnap.data().packageWallet || 0);
-      if (latestBal < p.amount) {
+      const latestPkgBal = Number(uSnap.data().packageWallet || 0);
+      const latestWdTotal = Number(uSnap.data().withdrawWallet || 0);
+      const latestWdAvail = Math.max(0, latestWdTotal - pendingTotal);
+      if (latestPkgBal + latestWdAvail < p.amount) {
         throw new Error('Insufficient balance. Please add funds to continue.');
       }
-      tx.update(userRef, { packageWallet: latestBal - p.amount });
+      const useFromPkg = Math.min(latestPkgBal, p.amount);
+      const useFromWd = p.amount - useFromPkg;
+      tx.update(userRef, {
+        packageWallet: latestPkgBal - useFromPkg,
+        withdrawWallet: latestWdTotal - useFromWd
+      });
       const newPkgRef = doc(collection(db, 'users', currentUser.uid, 'packages'));
       const now = Date.now();
       tx.set(newPkgRef, {
@@ -1830,3 +1863,4 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
+  
