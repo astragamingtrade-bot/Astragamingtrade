@@ -334,6 +334,7 @@ margin-bottom:4px;
 <label for="pass">Password</label>
 <input id="pass" type="password" placeholder="Enter password" autocomplete="current-password">
 </div>
+
 <div class="field hidden" id="confirmPassField">
 <label for="confirmPass">Confirm Password</label>
 <input id="confirmPass" type="password" placeholder="Confirm password" autocomplete="new-password">
@@ -668,8 +669,9 @@ astragamingtrade@gmail.com
 <button class="btn secondary" style="margin-top:0" id="tabPackagesBtn" onclick="switchAdminTab('packages')">PACKAGES</button>
 <button class="btn secondary" style="margin-top:0" id="tabQrBtn" onclick="switchAdminTab('qr')">QR CHANGE</button>
 </div>
-  </div>
-  <!-- ADMIN WITHDRAWAL REQUESTS -->
+</div>
+
+<!-- ADMIN WITHDRAWAL REQUESTS -->
 <div id="adminWithdrawsTab" class="panel">
 <h2>WITHDRAWAL REQUESTS</h2>
 <div class="grid" style="margin-bottom:12px">
@@ -677,8 +679,8 @@ astragamingtrade@gmail.com
 <button class="btn secondary" style="margin-top:0" onclick="setAdminFilter('ACCEPTED')">ACCEPTED</button>
 <button class="btn secondary" style="margin-top:0" onclick="setAdminFilter('CANCEL REQUESTED')">CANCEL REQ</button>
 <button class="btn secondary" style="margin-top:0" onclick="setAdminFilter('ALL')">ALL</button>
-</div>
-<div id="adminWithdrawList"></div>
+  </div>
+  <div id="adminWithdrawList"></div>
 </div>
 
 <!-- ADMIN USERS & WALLETS -->
@@ -1011,10 +1013,11 @@ function startQrListener() {
     applyPackagePricesToUI();
   });
 }
-  onAuthStateChanged(auth, async (user) => {
+
+onAuthStateChanged(auth, async (user) => {
   if (unsubUser) { unsubUser(); unsubUser = null; }
   if (unsubPackages) { unsubPackages(); unsubPackages = null; }
-  if (unsubWithdrawals) { unsubWithdrawals(); unsubWithdrawals = null; }
+    if (unsubWithdrawals) { unsubWithdrawals(); unsubWithdrawals = null; }
   if (unsubAdminUsers) { unsubAdminUsers(); unsubAdminUsers = null; }
   if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
 
@@ -1344,7 +1347,8 @@ window.approveCancelWithdrawal = async function(wId) {
       const wRef = doc(db, 'withdrawals', wId);
       const uSnap = await tx.get(userRef);
       const wSnap = await tx.get(wRef);
-        if (!uSnap.exists() || !wSnap.exists()) throw new Error('Record not found.');
+
+      if (!uSnap.exists() || !wSnap.exists()) throw new Error('Record not found.');
       if (wSnap.data().status !== 'CANCEL REQUESTED') throw new Error('Cancel request already processed.');
 
       const currentBal = Number(uSnap.data().withdrawWallet || 0);
@@ -1365,8 +1369,7 @@ window.setWithdrawalStatus = async function(wId, status) {
     alert(e.message || 'Error updating withdrawal status.');
   }
 };
-
-window.renderAdminUsers = function() {
+  window.renderAdminUsers = function() {
   const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
   const box = document.getElementById('adminUsersList');
   const filtered = adminUsers.filter(u =>
@@ -1674,7 +1677,7 @@ window.confirmBuyPackage = async function(mode) {
       });
       const newPkgRef = doc(collection(db, 'users', currentUser.uid, 'packages'));
       const now = Date.now();
-        tx.set(newPkgRef, {
+      tx.set(newPkgRef, {
         number: n,
         amount: p.amount,
         value: p.value,
@@ -1709,9 +1712,8 @@ function formatCountdown(ms) {
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
   return (d > 0 ? d + 'd ' : '') + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 's';
-}
-
-async function autoExpirePackage(item) {
+  }
+  async function autoExpirePackage(item) {
   if (!currentUser || !item.id || expiringLock.has(item.id)) return;
   expiringLock.add(item.id);
   try {
@@ -1900,6 +1902,46 @@ window.requestWithdraw = function() {
     return;
   }
 
+  const MAX_WITHDRAW_LIMIT = 100000;
+  if (amount > MAX_WITHDRAW_LIMIT) {
+    msg.style.color = '#c3c3c3';
+    msg.textContent = 'Maximum withdrawal limit is ₹1,00,000 per day.';
+    return;
+  }
+
+  const activeUnsettledTotal = withdrawalItems
+    .filter(w => w.status === 'PROCESSING' || w.status === 'ACCEPTED' || w.status === 'CANCEL REQUESTED')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+
+  if (activeUnsettledTotal >= MAX_WITHDRAW_LIMIT) {
+    msg.style.color = '#c3c3c3';
+    msg.textContent = 'You already have ₹1,00,000 in pending/accepted withdrawals. Please wait until it is credited to your bank account before placing a new request.';
+    return;
+  }
+
+  if (amount + activeUnsettledTotal > MAX_WITHDRAW_LIMIT) {
+    msg.style.color = '#c3c3c3';
+    msg.textContent = `Maximum withdrawal limit is ₹1,00,000. You can withdraw up to ₹${Math.max(0, MAX_WITHDRAW_LIMIT - activeUnsettledTotal).toLocaleString('en-IN')} right now.`;
+    return;
+  }
+
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const todayStartMs = todayStart.getTime();
+  const todayTotal = withdrawalItems
+    .filter(w => {
+      if (w.status === 'CANCELLED' || w.status === 'REJECTED') return false;
+      const ms = w.createdAt?.toMillis ? w.createdAt.toMillis() : Date.now();
+      return ms >= todayStartMs;
+    })
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+
+  if (amount + todayTotal > MAX_WITHDRAW_LIMIT) {
+    msg.style.color = '#c3c3c3';
+    msg.textContent = `Maximum withdrawal limit is ₹1,00,000 per day (₹${Math.max(0, MAX_WITHDRAW_LIMIT - todayTotal).toLocaleString('en-IN')} remaining today).`;
+    return;
+  }
+
   const walletBal = Number(userData.withdrawWallet || 0);
   const pendingTotal = withdrawalItems
     .filter(w => w.status === 'PROCESSING')
@@ -2011,3 +2053,4 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
+  
