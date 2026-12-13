@@ -313,8 +313,7 @@ margin-bottom:4px;
 </head>
 
 <body class="logged-out">
-
-<header>
+  <header>
 <div class="brand">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
 </header>
@@ -385,7 +384,7 @@ EXPIRED PACKAGES
 <div class="pkg" id="pkgCard1">
 <div class="top">
 <h2>♛ PACKAGE 1</h2>
-  <span class="pill" id="pkgDays1">24 HOURS</span>
+<span class="pill" id="pkgDays1">24 HOURS</span>
 </div>
 <div class="amounts">
 <div>
@@ -630,7 +629,7 @@ and valid before submitting.
 
 <div class="panel">
 <button class="btn secondary" style="margin-top:0" type="button" onclick="logout()">LOGOUT</button>
-</div>
+  </div>
 
 </section>
 
@@ -680,6 +679,25 @@ astragamingtrade@gmail.com
 </div>
 
 <div class="grid" style="margin-top:12px">
+<div class="stat" style="padding:10px;cursor:pointer" onclick="switchAdminTab('users')">
+<div class="muted" style="font-size:11px">TOTAL USERS</div>
+<div class="value" id="statTotalUsers" style="font-size:20px;margin-top:4px">0</div>
+</div>
+<div class="stat" style="padding:10px;cursor:pointer" onclick="switchAdminTab('withdraws');setAdminFilter('PROCESSING')">
+<div class="muted" style="font-size:11px">PENDING WITHDRAWS</div>
+<div class="value" id="statPendingWd" style="font-size:20px;margin-top:4px;color:var(--orange)">0</div>
+</div>
+<div class="stat" style="padding:10px;cursor:pointer" onclick="switchAdminTab('withdraws');setAdminFilter('ACCEPTED')">
+<div class="muted" style="font-size:11px">ACCEPTED (TO PAY)</div>
+<div class="value" id="statAcceptedWd" style="font-size:20px;margin-top:4px;color:var(--blue)">0</div>
+</div>
+<div class="stat" style="padding:10px;cursor:pointer" onclick="switchAdminTab('withdraws');setAdminFilter('CANCEL REQUESTED')">
+<div class="muted" style="font-size:11px">CANCEL REQUESTS</div>
+<div class="value" id="statCancelReq" style="font-size:20px;margin-top:4px;color:var(--red)">0</div>
+</div>
+</div>
+
+<div class="grid" style="margin-top:12px">
 <button class="btn" style="margin-top:0" id="tabWithdrawBtn" onclick="switchAdminTab('withdraws')">WITHDRAWS</button>
 <button class="btn secondary" style="margin-top:0" id="tabUsersBtn" onclick="switchAdminTab('users')">USERS</button>
 <button class="btn secondary" style="margin-top:0" id="tabPackagesBtn" onclick="switchAdminTab('packages')">PACKAGES</button>
@@ -690,11 +708,14 @@ astragamingtrade@gmail.com
 <!-- ADMIN WITHDRAWAL REQUESTS -->
 <div id="adminWithdrawsTab" class="panel">
 <h2>WITHDRAWAL REQUESTS</h2>
+<div class="field" style="margin-top:0;margin-bottom:10px">
+<input id="adminWithdrawSearch" placeholder="Search by email, name, or amount..." oninput="renderAdminWithdrawals()">
+</div>
 <div class="grid" style="margin-bottom:12px">
-<button class="btn secondary" style="margin-top:0" onclick="setAdminFilter('PROCESSING')">PROCESSING</button>
-<button class="btn secondary" style="margin-top:0" onclick="setAdminFilter('ACCEPTED')">ACCEPTED</button>
-<button class="btn secondary" style="margin-top:0" onclick="setAdminFilter('CANCEL REQUESTED')">CANCEL REQ</button>
-<button class="btn secondary" style="margin-top:0" onclick="setAdminFilter('ALL')">ALL</button>
+<button class="btn" id="fltBtn_PROCESSING" style="margin-top:0" onclick="setAdminFilter('PROCESSING')">PROCESSING</button>
+<button class="btn secondary" id="fltBtn_ACCEPTED" style="margin-top:0" onclick="setAdminFilter('ACCEPTED')">ACCEPTED</button>
+<button class="btn secondary" id="fltBtn_CANCEL" style="margin-top:0" onclick="setAdminFilter('CANCEL REQUESTED')">CANCEL REQ</button>
+<button class="btn secondary" id="fltBtn_ALL" style="margin-top:0" onclick="setAdminFilter('ALL')">ALL</button>
 </div>
 <div id="adminWithdrawList"></div>
 </div>
@@ -771,8 +792,8 @@ astragamingtrade@gmail.com
 
 <button data-p="packages" onclick="show('packages')">
 <span>♛</span>Packages
-  </button>
-  
+</button>
+
 <button data-p="account" onclick="show('account')">
 <span>♙</span>Account
 </button>
@@ -924,7 +945,7 @@ window.handleAuth = async function() {
       await signInWithEmailAndPassword(auth, email, pass);
     }
   } catch (e) {
-    const code = e.code || '';
+      const code = e.code || '';
     if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
       errEl.textContent = 'Incorrect email or password';
     } else if (code === 'auth/email-already-in-use') {
@@ -1159,7 +1180,7 @@ window.show = function(id) {
   if (id === 'activePackages' || id === 'expiredPackages') renderPackages();
   if (id === 'withdrawalHistory') renderWithdrawals();
   if (id === 'account') updateBalance();
-  };
+};
 
 // ADMIN UNLOCK (Password only -> signs in astragamingtrade@gmail.com)
 window.unlockAdmin = async function() {
@@ -1240,7 +1261,7 @@ function renderAdminPackagesEditor() {
               <option value="off" ${p.enabled === false ? 'selected' : ''}>OFF (Normal)</option>
             </select>
           </div>
-          <div>
+            <div>
             <p class="muted">Buy Limit / User (0 = Unlimited)</p>
             <input type="number" id="editPkgMax_${i}" value="${p.maxBuy || 0}" min="0">
           </div>
@@ -1316,16 +1337,62 @@ window.saveAdminPackages = async function() {
   }
 };
 
+window.updateAdminDashboardStats = function() {
+  const uEl = document.getElementById('statTotalUsers');
+  if (uEl) uEl.textContent = String(adminUsers.length);
+
+  const proc = adminWithdrawals.filter(w => w.status === 'PROCESSING');
+  const acc = adminWithdrawals.filter(w => w.status === 'ACCEPTED');
+  const creq = adminWithdrawals.filter(w => w.status === 'CANCEL REQUESTED');
+
+  const pEl = document.getElementById('statPendingWd');
+  if (pEl) pEl.textContent = proc.length + ' (₹' + proc.reduce((s, w) => s + Number(w.amount || 0), 0).toLocaleString('en-IN') + ')';
+  const aEl = document.getElementById('statAcceptedWd');
+  if (aEl) aEl.textContent = acc.length + ' (₹' + acc.reduce((s, w) => s + Number(w.amount || 0), 0).toLocaleString('en-IN') + ')';
+  const cEl = document.getElementById('statCancelReq');
+  if (cEl) cEl.textContent = String(creq.length);
+
+  const fp = document.getElementById('fltBtn_PROCESSING');
+  const fa = document.getElementById('fltBtn_ACCEPTED');
+  const fc = document.getElementById('fltBtn_CANCEL');
+  if (fp) fp.textContent = `PROCESSING (${proc.length})`;
+  if (fa) fa.textContent = `ACCEPTED (${acc.length})`;
+  if (fc) fc.textContent = `CANCEL REQ (${creq.length})`;
+};
+
 window.setAdminFilter = function(f) {
   adminFilter = f;
+  const map = {
+    'PROCESSING': 'fltBtn_PROCESSING',
+    'ACCEPTED': 'fltBtn_ACCEPTED',
+    'CANCEL REQUESTED': 'fltBtn_CANCEL',
+    'ALL': 'fltBtn_ALL'
+  };
+  Object.entries(map).forEach(([k, id]) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.className = (k === f) ? 'btn' : 'btn secondary';
+  });
   renderAdminWithdrawals();
 };
 
-function renderAdminWithdrawals() {
+window.renderAdminWithdrawals = function() {
+  updateAdminDashboardStats();
   const box = document.getElementById('adminWithdrawList');
-  const list = adminFilter === 'ALL'
+  const qEl = document.getElementById('adminWithdrawSearch');
+  const q = (qEl ? qEl.value : '').trim().toLowerCase();
+
+  let list = adminFilter === 'ALL'
     ? adminWithdrawals
     : adminWithdrawals.filter(w => w.status === adminFilter);
+
+  if (q) {
+    list = list.filter(w =>
+      (w.userEmail || '').toLowerCase().includes(q) ||
+      (w.userName || '').toLowerCase().includes(q) ||
+      (w.holder || '').toLowerCase().includes(q) ||
+      String(w.amount || '').includes(q)
+    );
+  }
 
   if (list.length === 0) {
     box.innerHTML = `<p class="muted">No ${adminFilter.toLowerCase()} withdrawal requests.</p>`;
@@ -1363,12 +1430,13 @@ function renderAdminWithdrawals() {
           <button class="btn btn-red" onclick="rejectAndRefundWithdrawal('${w.id}','REJECTED')">REJECT &amp; REFUND</button>
         </div>
       `;
+    } else if (w.status === 'SUCCESSFUL') {
+      actions = `
+        <button class="btn secondary" style="margin-top:10px" onclick="setWithdrawalStatus('${w.id}','ACCEPTED')">↺ UNDO TO ACCEPTED</button>
+      `;
     } else {
       actions = `
-        <div class="grid" style="margin-top:10px">
-          <button class="btn btn-blue" onclick="setWithdrawalStatus('${w.id}','ACCEPTED')">SET ACCEPTED</button>
-          <button class="btn secondary" onclick="setWithdrawalStatus('${w.id}','PROCESSING')">SET PROCESSING</button>
-        </div>
+        <button class="btn secondary" style="margin-top:10px" onclick="setWithdrawalStatus('${w.id}','PROCESSING')">↺ RECOVER TO PROCESSING</button>
       `;
     }
 
@@ -1398,6 +1466,7 @@ function renderAdminWithdrawals() {
 window.acceptWithdrawal = async function(wId) {
   const w = adminWithdrawals.find(x => x.id === wId);
   if (!w) return;
+  if (!confirm(`Confirm: ACCEPT ₹${Number(w.amount || 0).toLocaleString('en-IN')} withdrawal for ${w.userEmail || w.userName} and cut balance?`)) return;
 
   try {
     await runTransaction(db, async (tx) => {
@@ -1426,6 +1495,7 @@ window.acceptWithdrawal = async function(wId) {
 window.approveCancelWithdrawal = async function(wId) {
   const w = adminWithdrawals.find(x => x.id === wId);
   if (!w) return;
+  if (!confirm(`Confirm: APPROVE CANCEL and refund ₹${Number(w.amount || 0).toLocaleString('en-IN')} to user wallet?`)) return;
 
   try {
     await runTransaction(db, async (tx) => {
@@ -1480,6 +1550,9 @@ window.rejectAndRefundWithdrawal = async function(wId, targetStatus) {
 };
 
 window.setWithdrawalStatus = async function(wId, status) {
+  const w = adminWithdrawals.find(x => x.id === wId);
+  const amtText = w ? ('₹' + Number(w.amount || 0).toLocaleString('en-IN')) : '';
+  if (!confirm(`Confirm: Change withdrawal ${amtText} status to ${status}?`)) return;
   try {
     await updateDoc(doc(db, 'withdrawals', wId), { status });
   } catch (e) {
@@ -1487,7 +1560,24 @@ window.setWithdrawalStatus = async function(wId, status) {
   }
 };
 
-window.renderAdminUsers = function() {
+let openAdminWalletUid = null;
+let openAdminPkgUid = null;
+
+window.toggleAdminUserSection = function(uid, section) {
+  if (section === 'wallet') {
+    openAdminWalletUid = (openAdminWalletUid === uid) ? null : uid;
+    if (openAdminWalletUid === uid) openAdminPkgUid = null;
+  } else if (section === 'pkg') {
+    openAdminPkgUid = (openAdminPkgUid === uid) ? null : uid;
+    if (openAdminPkgUid === uid) openAdminWalletUid = null;
+  }
+  renderAdminUsers();
+  if (openAdminPkgUid === uid) {
+    adminLoadUserPackages(uid);
+  }
+};
+  window.renderAdminUsers = function() {
+  if (typeof updateAdminDashboardStats === 'function') updateAdminDashboardStats();
   const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
   const box = document.getElementById('adminUsersList');
   const filtered = adminUsers.filter(u =>
@@ -1500,64 +1590,132 @@ window.renderAdminUsers = function() {
     return;
   }
 
-  box.innerHTML = filtered.map(u => `
+  const pkgOptionsHtml = [1, 2, 3, 4, 5].map(num => {
+    const p = packageInfo[num];
+    return `<option value="${num}">Package ${num} (₹${Number(p.amount).toLocaleString('en-IN')} → ₹${Number(p.value).toLocaleString('en-IN')} / ${p.days}d)</option>`;
+  }).join('');
+
+  box.innerHTML = filtered.map(u => {
+    const wOpen = openAdminWalletUid === u.id;
+    const pOpen = openAdminPkgUid === u.id;
+    return `
     <div class="packageRecord">
       <div class="top">
         <h2>${u.name || 'User'}</h2>
-        <span class="gold">${u.email}</span>
+        <span class="gold" style="font-size:12px;word-break:break-all">${u.email}</span>
       </div>
-      <div class="grid" style="margin:10px 0">
-        <div>
-          <p class="muted">Package Wallet</p>
-          <p><strong class="gold">₹${Number(u.packageWallet || 0).toLocaleString('en-IN')}</strong></p>
-          <input type="number" id="pkg_${u.id}" value="${Number(u.packageWallet || 0)}">
-        </div>
-        <div>
-          <p class="muted">Withdraw Wallet</p>
-          <p><strong class="gold">₹${Number(u.withdrawWallet || 0).toLocaleString('en-IN')}</strong></p>
-          <input type="number" id="wd_${u.id}" value="${Number(u.withdrawWallet || 0)}">
-        </div>
-        <div style="grid-column:1 / -1">
-          <p class="muted">⚡ Fast Withdrawal Wallet (Special Offers &amp; Rewards)</p>
-          <p><strong class="gold">₹${Number(u.fastWithdrawWallet || 0).toLocaleString('en-IN')}</strong></p>
-          <input type="number" id="fwd_${u.id}" value="${Number(u.fastWithdrawWallet || 0)}">
-        </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px">
+        <span style="background:#101010;border:1px solid var(--line);padding:5px 8px;border-radius:8px">Pkg: <strong class="gold">₹${Number(u.packageWallet || 0).toLocaleString('en-IN')}</strong></span>
+        <span style="background:#101010;border:1px solid var(--line);padding:5px 8px;border-radius:8px">Wd: <strong class="gold">₹${Number(u.withdrawWallet || 0).toLocaleString('en-IN')}</strong></span>
+        <span style="background:#101010;border:1px solid var(--line);padding:5px 8px;border-radius:8px">⚡ Fast: <strong class="gold">₹${Number(u.fastWithdrawWallet || 0).toLocaleString('en-IN')}</strong></span>
       </div>
+
       <div class="grid" style="margin-top:8px">
-        <button class="btn" style="margin-top:0" onclick="saveUserWallets('${u.id}')">UPDATE WALLETS</button>
-        <button class="btn btn-red" style="margin-top:0" onclick="deleteUserAccount('${u.id}','${(u.email || '').replace(/'/g, '')}')">DELETE USER</button>
+        <button class="btn ${wOpen ? '' : 'secondary'}" style="margin-top:0;padding:10px" onclick="toggleAdminUserSection('${u.id}','wallet')">${wOpen ? '▲ HIDE WALLETS' : '💳 MANAGE WALLETS'}</button>
+        <button class="btn ${pOpen ? '' : 'secondary'}" style="margin-top:0;padding:10px" onclick="toggleAdminUserSection('${u.id}','pkg')">${pOpen ? '▲ HIDE PACKAGES' : '📦 MANAGE PACKAGES'}</button>
       </div>
-      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
-        <p class="muted" style="margin-bottom:6px"><strong class="gold">⚡ SEND REWARD (TO FAST WITHDRAWAL WALLET)</strong></p>
-        <div class="grid">
-          <input type="number" id="rewardAmt_${u.id}" placeholder="Reward ₹">
-          <button class="btn btn-green" style="margin-top:0" onclick="adminAddReward('${u.id}')">+ ADD REWARD</button>
+
+      <div class="${wOpen ? '' : 'hidden'}" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+        <p class="muted" style="margin-bottom:6px"><strong class="gold">QUICK + / - WALLET ADJUST</strong></p>
+        <div class="grid" style="margin-bottom:6px">
+          <select id="adjWalletType_${u.id}" style="width:100%;padding:10px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
+            <option value="packageWallet">Package Wallet</option>
+            <option value="withdrawWallet">Withdraw Wallet</option>
+            <option value="fastWithdrawWallet">⚡ Fast Withdrawal</option>
+          </select>
+          <input type="number" id="adjWalletAmt_${u.id}" placeholder="Amount ₹">
+        </div>
+        <div class="grid" style="margin-bottom:12px">
+          <button class="btn btn-green" style="margin-top:0;padding:10px" onclick="adminAdjustWallet('${u.id}', 1)">+ ADD TO WALLET</button>
+          <button class="btn btn-red" style="margin-top:0;padding:10px" onclick="adminAdjustWallet('${u.id}', -1)">- DEDUCT FROM WALLET</button>
+        </div>
+
+        <p class="muted" style="margin-bottom:6px"><strong class="gold">DIRECT EDIT BALANCES</strong></p>
+        <div class="grid" style="margin:6px 0">
+          <div>
+            <p class="muted">Package Wallet</p>
+            <input type="number" id="pkg_${u.id}" value="${Number(u.packageWallet || 0)}">
+          </div>
+          <div>
+            <p class="muted">Withdraw Wallet</p>
+            <input type="number" id="wd_${u.id}" value="${Number(u.withdrawWallet || 0)}">
+          </div>
+          <div style="grid-column:1 / -1">
+            <p class="muted">⚡ Fast Withdrawal Wallet</p>
+            <input type="number" id="fwd_${u.id}" value="${Number(u.fastWithdrawWallet || 0)}">
+          </div>
+        </div>
+        <div class="grid" style="margin-top:8px">
+          <button class="btn" style="margin-top:0" onclick="saveUserWallets('${u.id}')">SAVE EXACT WALLETS</button>
+          <button class="btn btn-red" style="margin-top:0" onclick="deleteUserAccount('${u.id}','${(u.email || '').replace(/'/g, '')}')">DELETE USER</button>
+        </div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+          <p class="muted" style="margin-bottom:6px"><strong class="gold">⚡ SEND REWARD (TO FAST WITHDRAWAL WALLET)</strong></p>
+          <div class="grid">
+            <input type="number" id="rewardAmt_${u.id}" placeholder="Reward ₹">
+            <button class="btn btn-green" style="margin-top:0" onclick="adminAddReward('${u.id}')">+ SEND REWARD</button>
+          </div>
         </div>
       </div>
 
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+      <div class="${pOpen ? '' : 'hidden'}" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
         <p class="muted" style="margin-bottom:8px"><strong class="gold">ADD PACKAGE FOR USER</strong></p>
         <div class="grid">
           <select id="addPkgNum_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
-            <option value="1">Package 1 (₹800 → ₹4,000 / 1d)</option>
-            <option value="2">Package 2 (₹3,000 → ₹15,000 / 3d)</option>
-            <option value="3">Package 3 (₹10,000 → ₹50,000 / 7d)</option>
-            <option value="4">Package 4 (₹15,000 → ₹75,000 / 7d)</option>
-            <option value="5">Package 5 (₹20,000 → ₹100,000 / 3d)</option>
+            ${pkgOptionsHtml}
           </select>
           <select id="addPkgStatus_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
-              <option value="ACTIVE">ACTIVE</option>
+            <option value="ACTIVE">ACTIVE</option>
             <option value="EXPIRED">EXPIRED</option>
           </select>
         </div>
-        <div class="grid" style="margin-top:8px">
-          <button class="btn secondary" style="margin-top:0" onclick="adminAddUserPackage('${u.id}')">+ ADD PACKAGE</button>
-          <button class="btn secondary" style="margin-top:0" onclick="adminLoadUserPackages('${u.id}')">VIEW PACKAGES</button>
-        </div>
+        <button class="btn" style="margin-top:8px" onclick="adminAddUserPackage('${u.id}')">+ ADD PACKAGE</button>
         <div id="adminUserPkgs_${u.id}" style="margin-top:10px"></div>
       </div>
     </div>
-  `).join('');
+    `;
+  }).join('');
+
+  if (openAdminPkgUid) {
+    const activeBox = document.getElementById('adminUserPkgs_' + openAdminPkgUid);
+    if (activeBox && !activeBox.innerHTML) {
+      adminLoadUserPackages(openAdminPkgUid);
+    }
+  }
+};
+
+window.adminAdjustWallet = async function(uid, sign) {
+  const field = document.getElementById('adjWalletType_' + uid).value;
+  const amtInput = document.getElementById('adjWalletAmt_' + uid);
+  const amt = Number(amtInput ? amtInput.value : 0);
+  if (!amt || amt <= 0) {
+    alert('Please enter a valid amount.');
+    return;
+  }
+  const labelMap = {
+    packageWallet: 'Package Wallet',
+    withdrawWallet: 'Withdraw Wallet',
+    fastWithdrawWallet: 'Fast Withdrawal Wallet'
+  };
+  const actionWord = sign > 0 ? 'ADD' : 'DEDUCT';
+  if (!confirm(`${actionWord} ₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'to' : 'from'} ${labelMap[field]}?`)) return;
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', uid);
+      const uSnap = await tx.get(userRef);
+      if (!uSnap.exists()) throw new Error('User not found.');
+      const cur = Number(uSnap.data()[field] || 0);
+      const next = cur + (sign * amt);
+      if (next < 0) throw new Error('Insufficient balance in ' + labelMap[field] + '.');
+      tx.update(userRef, { [field]: next });
+    });
+    if (amtInput) amtInput.value = '';
+    alert(`${labelMap[field]} updated!`);
+  } catch (e) {
+    alert(e.message || 'Error updating wallet.');
+  }
 };
 
 window.adminAddUserPackage = async function(uid) {
@@ -1565,6 +1723,8 @@ window.adminAddUserPackage = async function(uid) {
   const status = document.getElementById('addPkgStatus_' + uid).value;
   const p = packageInfo[num];
   if (!p) return;
+
+  if (!confirm(`Add Package ${num} (${status}) to this user?`)) return;
 
   try {
     const now = Date.now();
@@ -1598,6 +1758,7 @@ window.adminLoadUserPackages = function(uid) {
     box.innerHTML = snap.docs.map(d => {
       const item = d.data();
       const isAct = item.status === 'ACTIVE';
+      const isExp = item.status === 'EXPIRED';
       return `
         <div class="packageRecord" style="padding:10px;margin:6px 0">
           <div class="top">
@@ -1607,15 +1768,52 @@ window.adminLoadUserPackages = function(uid) {
           <p class="muted" style="margin:4px 0">${item.days} Days | ${new Date(item.purchaseDate).toLocaleString('en-IN')}</p>
           ${isAct ? `
             <div class="grid" style="margin-top:6px">
-              <button class="btn btn-blue" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',true)">EXPIRE + CREDIT ₹${Number(item.value).toLocaleString('en-IN')}</button>
-              <button class="btn secondary" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',false)">EXPIRE ONLY</button>
+              <button class="btn btn-blue" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',true,${Number(item.value)})">EXPIRE + CREDIT ₹${Number(item.value).toLocaleString('en-IN')}</button>
+              <button class="btn secondary" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',false,${Number(item.value)})">EXPIRE ONLY</button>
               <button class="btn btn-red" style="grid-column:1 / -1;margin-top:0;padding:8px" onclick="adminCancelPackage('${uid}','${d.id}')">CANCEL &amp; REFUND TO SOURCE WALLET</button>
             </div>
+          ` : ''}
+          ${isExp ? `
+            <button class="btn btn-green" style="margin-top:6px;padding:8px" onclick="adminRecoverPackage('${uid}','${d.id}')">↺ RECOVER TO ACTIVE</button>
           ` : ''}
         </div>
       `;
     }).join('');
   });
+};
+
+window.adminRecoverPackage = async function(uid, pkgId) {
+  if (!confirm('Recover this expired package back to ACTIVE? If its value was credited to wallet, it will be deducted back.')) return;
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', uid);
+      const pkgRef = doc(db, 'users', uid, 'packages', pkgId);
+      const uSnap = await tx.get(userRef);
+      const pSnap = await tx.get(pkgRef);
+      if (!uSnap.exists() || !pSnap.exists()) throw new Error('Record not found.');
+      const pData = pSnap.data();
+      if (pData.status !== 'EXPIRED') throw new Error('Only EXPIRED packages can be recovered.');
+
+      if (pData.credited) {
+        const targetField = pData.payoutWallet === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
+        const curBal = Number(uSnap.data()[targetField] || 0);
+        tx.update(userRef, { [targetField]: Math.max(0, curBal - Number(pData.value || 0)) });
+      }
+
+      const now = Date.now();
+      const origExp = Number(pData.purchaseDate || now) + (Number(pData.days || 1) * 86400000);
+      const newExp = origExp > now ? origExp : (now + (Number(pData.days || 1) * 86400000));
+
+      tx.update(pkgRef, {
+        status: 'ACTIVE',
+        credited: false,
+        expiresAt: newExp
+      });
+    });
+    alert('Package recovered back to ACTIVE!');
+  } catch (e) {
+    alert(e.message || 'Error recovering package.');
+  }
 };
 
 window.adminCancelPackage = async function(uid, pkgId) {
@@ -1657,7 +1855,11 @@ window.adminCancelPackage = async function(uid, pkgId) {
   }
 };
 
-window.adminExpirePackage = async function(uid, pkgId, creditWallet) {
+window.adminExpirePackage = async function(uid, pkgId, creditWallet, val) {
+  const msg = creditWallet
+    ? `Confirm: EXPIRE this package and CREDIT ₹${Number(val || 0).toLocaleString('en-IN')} to user wallet?`
+    : 'Confirm: EXPIRE this package WITHOUT crediting wallet?';
+  if (!confirm(msg)) return;
   try {
     await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', uid);
@@ -1690,10 +1892,11 @@ window.saveUserWallets = async function(uid) {
   const pkgVal = Number(document.getElementById('pkg_' + uid).value);
   const wdVal = Number(document.getElementById('wd_' + uid).value);
   const fwdVal = Number(document.getElementById('fwd_' + uid).value);
-  if (isNaN(pkgVal) || pkgVal < 0 || isNaN(wdVal) || wdVal < 0 || isNaN(fwdVal) || fwdVal < 0) {
+    if (isNaN(pkgVal) || pkgVal < 0 || isNaN(wdVal) || wdVal < 0 || isNaN(fwdVal) || fwdVal < 0) {
     alert('Please enter valid wallet amounts.');
     return;
   }
+  if (!confirm(`Save exact wallets?\nPackage: ₹${pkgVal.toLocaleString('en-IN')}\nWithdraw: ₹${wdVal.toLocaleString('en-IN')}\nFast: ₹${fwdVal.toLocaleString('en-IN')}`)) return;
   try {
     await updateDoc(doc(db, 'users', uid), {
       packageWallet: pkgVal,
@@ -1713,6 +1916,7 @@ window.adminAddReward = async function(uid) {
     alert('Please enter a valid reward amount.');
     return;
   }
+  if (!confirm(`Send reward of ₹${amt.toLocaleString('en-IN')} to Fast Withdrawal Wallet?`)) return;
   try {
     await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', uid);
@@ -1932,7 +2136,8 @@ window.confirmBuyPackage = async function(mode) {
     errEl.textContent = e.message || 'Could not purchase package.';
   }
 };
-  function updateBalance() {
+
+function updateBalance() {
   document.getElementById('balance').textContent = '₹' + Number(userData.packageWallet || 0).toLocaleString('en-IN');
   document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
   const fwdEl = document.getElementById('fastWithdrawBalance');
@@ -2003,7 +2208,7 @@ function renderPackages() {
   const now = Date.now();
   const activeItems = userPackages.filter(item => item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now));
   const expiredItems = userPackages.filter(item => item.status === 'EXPIRED' || item.status === 'CANCELLED' || (item.status === 'ACTIVE' && item.expiresAt && item.expiresAt <= now));
-
+  
   userPackages.forEach(item => {
     if (item.status === 'ACTIVE' && item.expiresAt && item.expiresAt <= now) {
       autoExpirePackage(item);
@@ -2318,3 +2523,4 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
+  
