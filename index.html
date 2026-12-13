@@ -298,8 +298,7 @@ cursor:pointer;
 }
 
 footer .active{color:var(--g)}
-
-footer span{
+  footer span{
 display:block;
 font-size:20px;
 margin-bottom:4px;
@@ -313,7 +312,8 @@ margin-bottom:4px;
 </head>
 
 <body class="logged-out">
-  <header>
+
+<header>
 <div class="brand">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
 </header>
@@ -342,7 +342,11 @@ margin-bottom:4px;
 <button class="btn" id="authSubmitBtn" type="button" onclick="handleAuth()">LOGIN</button>
 <p id="err" class="muted" role="status"></p>
 
-<p class="center muted" style="margin-top:16px;margin-bottom:0">
+<p class="center muted" style="margin-top:12px;margin-bottom:0">
+<button type="button" onclick="forgotPassword()" style="background:none;border:0;color:#bbb;text-decoration:underline;cursor:pointer;font-size:12px">Forgot Password?</button>
+</p>
+
+<p class="center muted" style="margin-top:12px;margin-bottom:0">
 <span id="authToggleText">Don't have an account?</span>
 <button type="button" onclick="toggleAuthMode()" style="background:none;border:0;color:var(--g);font-weight:700;cursor:pointer;padding:2px 4px;font-size:13px" id="authToggleBtn">Create New Account</button>
 </p>
@@ -352,7 +356,25 @@ margin-bottom:4px;
 <section id="home" class="panel hidden">
 <h1>HOME</h1>
 
+<div id="userNoticeBanner" class="notice-box hidden" style="margin-bottom:14px;border-color:var(--g);background:rgba(255,211,61,0.12);color:#fff2bd"></div>
+<div id="userBlockedBanner" class="notice-box hidden" style="margin-bottom:14px;border-color:var(--red);background:rgba(255,87,87,0.14);color:#ffd4d4">Your account is currently restricted by Admin. Please contact Support.</div>
+
 <p>Welcome to Astragamingtrade Gaming Zone.</p>
+
+<div class="grid-3" style="margin:14px 0">
+<div class="stat" style="padding:10px">
+<div class="muted" style="font-size:11px">ACTIVE PKGS</div>
+<div class="value" id="homeActiveCount" style="font-size:20px;margin-top:4px">0</div>
+</div>
+<div class="stat" style="padding:10px">
+<div class="muted" style="font-size:11px">UPCOMING PAYOUT</div>
+<div class="value" id="homeUpcomingPayout" style="font-size:18px;margin-top:4px;color:var(--green)">₹0</div>
+</div>
+<div class="stat" style="padding:10px">
+<div class="muted" style="font-size:11px">TOTAL WITHDRAWN</div>
+<div class="value" id="homeTotalWithdrawn" style="font-size:18px;margin-top:4px">₹0</div>
+</div>
+</div>
 
 <button class="btn" onclick="show('packages')">
 VIEW PACKAGES
@@ -575,6 +597,16 @@ and valid before submitting.
 </div>
 
 <div class="panel">
+<h1>🎁 REDEEM AWARD CODE</h1>
+<p class="muted">Enter a gift/award code from Admin to get instant balance in your <strong class="gold">⚡ Fast Withdrawal Wallet</strong>.</p>
+  <div class="grid">
+<input id="userRedeemInput" placeholder="Enter code (e.g. ASTRA500)" style="text-transform:uppercase">
+<button class="btn" style="margin-top:0" type="button" onclick="redeemAwardCode()">REDEEM</button>
+</div>
+<p class="muted hidden" id="userRedeemMsg" style="margin-top:10px"></p>
+</div>
+
+<div class="panel">
 <h1>BANK DETAILS</h1>
 
 <form onsubmit="return saveBankDetails(event)">
@@ -629,7 +661,7 @@ and valid before submitting.
 
 <div class="panel">
 <button class="btn secondary" style="margin-top:0" type="button" onclick="logout()">LOGOUT</button>
-  </div>
+</div>
 
 </section>
 
@@ -646,12 +678,16 @@ and valid before submitting.
 <!-- SUPPORT -->
 <section id="support" class="panel hidden">
 <h1>SUPPORT</h1>
+<p>Need help with deposits, packages, or withdrawals? Contact our support team anytime.</p>
 <p>
 Email:
 <a style="color:var(--g)" href="mailto:astragamingtrade@gmail.com">
 astragamingtrade@gmail.com
 </a>
 </p>
+<a id="supportWhatsappBtn" class="btn whatsapp-btn" target="_blank" rel="noopener">
+💬 CHAT ON WHATSAPP SUPPORT
+</a>
 </section>
 
 <!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
@@ -701,7 +737,8 @@ astragamingtrade@gmail.com
 <button class="btn" style="margin-top:0" id="tabWithdrawBtn" onclick="switchAdminTab('withdraws')">WITHDRAWS</button>
 <button class="btn secondary" style="margin-top:0" id="tabUsersBtn" onclick="switchAdminTab('users')">USERS</button>
 <button class="btn secondary" style="margin-top:0" id="tabPackagesBtn" onclick="switchAdminTab('packages')">PACKAGES</button>
-<button class="btn secondary" style="margin-top:0" id="tabQrBtn" onclick="switchAdminTab('qr')">QR CHANGE</button>
+<button class="btn secondary" style="margin-top:0" id="tabQrBtn" onclick="switchAdminTab('qr')">GIFT / NOTICE / QR</button>
+<button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabLogsBtn" onclick="switchAdminTab('logs')">📜 RECENT ADMIN LOGS</button>
 </div>
 </div>
 
@@ -723,8 +760,13 @@ astragamingtrade@gmail.com
 <!-- ADMIN USERS & WALLETS -->
 <div id="adminUsersTab" class="panel hidden">
 <h2>USERS & WALLETS</h2>
-<div class="field">
+<div class="field" style="margin-bottom:10px">
 <input id="adminUserSearch" placeholder="Search by email or name..." oninput="renderAdminUsers()">
+</div>
+<div class="grid-3" style="margin-bottom:12px">
+<button class="btn" id="uFlt_ALL" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('ALL')">ALL</button>
+<button class="btn secondary" id="uFlt_BAL" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BAL')">HAS ₹</button>
+<button class="btn secondary" id="uFlt_BLK" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BLK')">BLOCKED</button>
 </div>
 <div id="adminUsersList"></div>
 </div>
@@ -737,9 +779,60 @@ astragamingtrade@gmail.com
 <p id="adminPkgMsg" class="muted hidden"></p>
 </div>
 
-<!-- ADMIN QR CHANGE -->
+<!-- ADMIN NOTICE, MAINTENANCE & QR -->
 <div id="adminQrTab" class="panel hidden">
-<h2>CHANGE ADD MONEY QR</h2>
+<h2>🎁 AWARD / REDEEM CODE GENERATOR</h2>
+<p class="muted">Create a timed reward code. Users who redeem it before time expires get the amount in their <strong class="gold">⚡ Fast Withdrawal Wallet</strong>.</p>
+<div class="grid">
+<div>
+<label for="adminRedeemCodeInput">Redeem Code</label>
+<input id="adminRedeemCodeInput" placeholder="e.g. BONUS500" style="text-transform:uppercase">
+</div>
+<div>
+<label for="adminRedeemAmtInput">Amount (₹)</label>
+<input id="adminRedeemAmtInput" type="number" placeholder="e.g. 500">
+</div>
+<div>
+<label for="adminRedeemHoursInput">Valid Hours</label>
+<input id="adminRedeemHoursInput" type="number" value="0" min="0">
+</div>
+<div>
+<label for="adminRedeemMinsInput">Valid Minutes</label>
+<input id="adminRedeemMinsInput" type="number" value="30" min="0">
+</div>
+</div>
+<div class="grid" style="margin-top:10px">
+<button class="btn secondary" style="margin-top:0" type="button" onclick="generateRandomRedeemCode()">🎲 RANDOM CODE</button>
+<button class="btn" style="margin-top:0" type="button" onclick="createAdminRedeemCode()">CREATE CODE</button>
+</div>
+<p id="adminRedeemMsg" class="muted hidden"></p>
+<div id="adminRedeemList" style="margin-top:12px"></div>
+
+<h2 style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)">📢 LIVE NOTICE &amp; MAINTENANCE</h2>
+<div class="field">
+<label for="adminNoticeText">Announcement Banner (shown to all users)</label>
+<input id="adminNoticeText" placeholder="e.g. Sunday Withdrawal Closed / New Offer Live!">
+</div>
+<div class="grid">
+<div>
+<label for="adminNoticeEnabled">Show Banner</label>
+<select id="adminNoticeEnabled" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
+<option value="off">OFF</option>
+<option value="on">ON (Show to Users)</option>
+</select>
+</div>
+<div>
+<label for="adminMaintMode">Maintenance Mode</label>
+<select id="adminMaintMode" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
+<option value="off">OFF (Site Live)</option>
+<option value="on">ON (Pause Users)</option>
+</select>
+</div>
+</div>
+<button class="btn" type="button" onclick="saveSiteNoticeSettings()">SAVE NOTICE &amp; MAINTENANCE</button>
+<p id="adminNoticeMsg" class="muted hidden"></p>
+
+<h2 style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)">CHANGE ADD MONEY QR</h2>
 <p class="muted">Upload a new QR image here. It will update the Add Money page immediately for all users.</p>
 <div class="field">
 <label for="qrUploadInput">Select QR Image</label>
@@ -749,6 +842,15 @@ astragamingtrade@gmail.com
 <div class="qr" style="margin-top:12px">
 <img id="adminQrPreview" src="QR.png.jpg" alt="Current QR">
 </div>
+</div>
+
+<!-- ADMIN RECENT LOGS -->
+<div id="adminLogsTab" class="panel hidden">
+<div class="top" style="margin-bottom:12px">
+<h2 style="margin:0">📜 RECENT ADMIN LOGS</h2>
+<button class="btn btn-red" style="width:auto;margin-top:0;padding:8px 12px" onclick="clearAdminLogs()">CLEAR</button>
+</div>
+<div id="adminLogsList"><p class="muted">No recent logs.</p></div>
 </div>
 
 </div>
@@ -785,11 +887,20 @@ astragamingtrade@gmail.com
 </div>
 </div>
 
+<!-- MAINTENANCE OVERLAY (USERS ONLY) -->
+<div id="maintenanceOverlay" class="modal-overlay hidden" style="z-index:30">
+<div class="modal-box center">
+<h2>🔧 UNDER MAINTENANCE</h2>
+<p>We are upgrading the system to serve you better. Please check back in a few minutes.</p>
+<button class="btn secondary" type="button" onclick="logout()">LOGOUT</button>
+</div>
+</div>
+
 <footer>
 <button data-p="home" onclick="show('home')">
 <span>⌂</span>Home
-</button>
-
+  </button>
+  
 <button data-p="packages" onclick="show('packages')">
 <span>♛</span>Packages
 </button>
@@ -813,6 +924,7 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
@@ -888,10 +1000,46 @@ let unsubPackages = null;
 let unsubWithdrawals = null;
 let unsubQr = null;
 let unsubPkgSettings = null;
+let unsubNotice = null;
+let unsubAdminLogs = null;
 let unsubAdminUsers = null;
 let unsubAdminWithdrawals = null;
 let pkgTimerInterval = null;
 const expiringLock = new Set();
+let adminUserFilter = 'ALL';
+let adminLogs = [];
+let siteNotice = { text: '', enabled: false, maintenance: false };
+let redeemCodesList = [];
+let unsubRedeemCodes = null;
+
+window.forgotPassword = async function() {
+  const email = document.getElementById('email').value.trim();
+  const errEl = document.getElementById('err');
+  if (!email) {
+    errEl.style.color = '#c3c3c3';
+    errEl.textContent = 'Please enter your email address first, then tap Forgot Password.';
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    errEl.style.color = 'var(--green)';
+    errEl.textContent = 'Password reset link sent to ' + email + '. Check your Inbox or Spam folder.';
+  } catch (e) {
+    errEl.style.color = '#c3c3c3';
+    errEl.textContent = e.message || 'Could not send reset email.';
+  }
+};
+
+async function logAdminAction(msg) {
+  if (!isAdminUser) return;
+  try {
+    const entry = { msg, time: Date.now() };
+    const nextLogs = [entry, ...adminLogs].slice(0, 30);
+    await setDoc(doc(db, 'settings', 'logs'), { items: nextLogs });
+  } catch (e) {
+    console.error('Log error:', e);
+  }
+}
 
 window.toggleAuthMode = function() {
   authMode = authMode === 'login' ? 'signup' : 'login';
@@ -945,7 +1093,7 @@ window.handleAuth = async function() {
       await signInWithEmailAndPassword(auth, email, pass);
     }
   } catch (e) {
-      const code = e.code || '';
+    const code = e.code || '';
     if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
       errEl.textContent = 'Incorrect email or password';
     } else if (code === 'auth/email-already-in-use') {
@@ -1053,7 +1201,7 @@ function startQrListener() {
             maxBuy: data[String(i)].maxBuy !== undefined ? Number(data[String(i)].maxBuy) : (packageInfo[i].maxBuy || 0),
             allowedWallets: data[String(i)].allowedWallets ? {
               package: data[String(i)].allowedWallets.package !== false,
-              withdraw: data[String(i)].allowedWallets.withdraw !== false,
+                withdraw: data[String(i)].allowedWallets.withdraw !== false,
               fast: Boolean(data[String(i)].allowedWallets.fast),
               mix: data[String(i)].allowedWallets.mix !== false
             } : defaultAllowedWallets()
@@ -1063,6 +1211,45 @@ function startQrListener() {
     }
     applyPackagePricesToUI();
   });
+
+  if (unsubNotice) unsubNotice();
+  unsubNotice = onSnapshot(doc(db, 'settings', 'notice'), (snap) => {
+    const d = snap.exists() ? snap.data() : {};
+    siteNotice = {
+      text: d.text || '',
+      enabled: Boolean(d.enabled),
+      maintenance: Boolean(d.maintenance)
+    };
+    const banner = document.getElementById('userNoticeBanner');
+    if (banner) {
+      banner.classList.toggle('hidden', !siteNotice.enabled || !siteNotice.text);
+      banner.textContent = '📢 ' + siteNotice.text;
+    }
+    const maintEl = document.getElementById('maintenanceOverlay');
+    if (maintEl) {
+      maintEl.classList.toggle('hidden', !(siteNotice.maintenance && currentUser && !isAdminUser));
+    }
+    const nTxt = document.getElementById('adminNoticeText');
+    const nEn = document.getElementById('adminNoticeEnabled');
+    const nMt = document.getElementById('adminMaintMode');
+    if (nTxt && document.activeElement !== nTxt) nTxt.value = siteNotice.text;
+    if (nEn) nEn.value = siteNotice.enabled ? 'on' : 'off';
+    if (nMt) nMt.value = siteNotice.maintenance ? 'on' : 'off';
+  });
+
+  if (unsubRedeemCodes) unsubRedeemCodes();
+  unsubRedeemCodes = onSnapshot(doc(db, 'settings', 'redeemCodes'), (snap) => {
+    redeemCodesList = (snap.exists() && Array.isArray(snap.data().items)) ? snap.data().items : [];
+    renderAdminRedeemCodes();
+  });
+
+  if (isAdminUser) {
+    if (unsubAdminLogs) unsubAdminLogs();
+    unsubAdminLogs = onSnapshot(doc(db, 'settings', 'logs'), (snap) => {
+      adminLogs = (snap.exists() && Array.isArray(snap.data().items)) ? snap.data().items : [];
+      renderAdminLogs();
+    });
+  }
 }
 
 onAuthStateChanged(auth, async (user) => {
@@ -1110,6 +1297,17 @@ onAuthStateChanged(auth, async (user) => {
       `Hello Astragamingtrade Support Team,\n\nI have completed my wallet deposit payment via QR. Please find my payment screenshot attached for verification.\n\nRegistered Email: ${userData.email || user.email}\n\nThank you.`
     );
     document.getElementById('whatsappPayBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msgText}`;
+    const supMsg = encodeURIComponent(`Hello Astragamingtrade Support,
+
+I need assistance with my account (${userData.email || user.email}).`);
+    const supBtn = document.getElementById('supportWhatsappBtn');
+    if (supBtn) supBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${supMsg}`;
+
+    const blkEl = document.getElementById('userBlockedBanner');
+    if (blkEl) blkEl.classList.toggle('hidden', !userData.blocked);
+
+    const maintEl = document.getElementById('maintenanceOverlay');
+    if (maintEl) maintEl.classList.toggle('hidden', !(siteNotice.maintenance && !isAdminUser));
 
     const bd = userData.bankDetails || {};
     document.getElementById('holder').value = bd.holder || '';
@@ -1209,11 +1407,207 @@ window.switchAdminTab = function(tab) {
   document.getElementById('adminUsersTab').classList.toggle('hidden', tab !== 'users');
   document.getElementById('adminPackagesTab').classList.toggle('hidden', tab !== 'packages');
   document.getElementById('adminQrTab').classList.toggle('hidden', tab !== 'qr');
+  document.getElementById('adminLogsTab').classList.toggle('hidden', tab !== 'logs');
   document.getElementById('tabWithdrawBtn').className = tab === 'withdraws' ? 'btn' : 'btn secondary';
   document.getElementById('tabUsersBtn').className = tab === 'users' ? 'btn' : 'btn secondary';
   document.getElementById('tabPackagesBtn').className = tab === 'packages' ? 'btn' : 'btn secondary';
   document.getElementById('tabQrBtn').className = tab === 'qr' ? 'btn' : 'btn secondary';
+  document.getElementById('tabLogsBtn').className = tab === 'logs' ? 'btn' : 'btn secondary';
   if (tab === 'packages') renderAdminPackagesEditor();
+  if (tab === 'logs') renderAdminLogs();
+};
+
+window.saveSiteNoticeSettings = async function() {
+  const txt = (document.getElementById('adminNoticeText').value || '').trim();
+  const enabled = document.getElementById('adminNoticeEnabled').value === 'on';
+  const maintenance = document.getElementById('adminMaintMode').value === 'on';
+  if (!confirm(`Save site settings?\nNotice Banner: ${enabled ? 'ON' : 'OFF'}\nMaintenance Mode: ${maintenance ? 'ON' : 'OFF'}`)) return;
+  try {
+    await setDoc(doc(db, 'settings', 'notice'), { text: txt, enabled, maintenance, updatedAt: serverTimestamp() });
+    const msg = document.getElementById('adminNoticeMsg');
+    msg.classList.remove('hidden');
+    msg.style.color = 'var(--green)';
+    msg.textContent = 'Notice & Maintenance settings saved!';
+    logAdminAction(`Updated Notice (${enabled ? 'ON' : 'OFF'}) & Maintenance (${maintenance ? 'ON' : 'OFF'})`);
+  } catch (e) {
+    alert(e.message || 'Error saving settings.');
+  }
+};
+
+function renderAdminLogs() {
+  const box = document.getElementById('adminLogsList');
+  if (!box) return;
+  if (!adminLogs.length) {
+    box.innerHTML = '<p class="muted">No recent admin logs.</p>';
+    return;
+  }
+  box.innerHTML = adminLogs.map(l => `
+    <div class="packageRecord" style="padding:10px;margin:6px 0">
+      <p style="margin:0;color:#fff">${l.msg}</p>
+      <p class="muted" style="margin:4px 0 0;font-size:11px">${new Date(l.time).toLocaleString('en-IN')}</p>
+    </div>
+  `).join('');
+}
+
+window.clearAdminLogs = async function() {
+  if (!confirm('Clear all recent admin logs?')) return;
+  try {
+    await setDoc(doc(db, 'settings', 'logs'), { items: [] });
+  } catch (e) {
+    alert(e.message || 'Error clearing logs.');
+  }
+};
+
+window.generateRandomRedeemCode = function() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = 'ASTRA';
+  for (let i = 0; i < 4; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  const inp = document.getElementById('adminRedeemCodeInput');
+  if (inp) inp.value = code;
+};
+
+window.createAdminRedeemCode = async function() {
+  const code = (document.getElementById('adminRedeemCodeInput').value || '').trim().toUpperCase();
+  const amt = Number(document.getElementById('adminRedeemAmtInput').value || 0);
+  const hrs = Number(document.getElementById('adminRedeemHoursInput').value || 0);
+  const mins = Number(document.getElementById('adminRedeemMinsInput').value || 0);
+  const msgEl = document.getElementById('adminRedeemMsg');
+
+  if (!code || code.length < 3) {
+    alert('Please enter a valid code (at least 3 characters).');
+    return;
+  }
+  if (!amt || amt <= 0) {
+    alert('Please enter a valid reward amount.');
+    return;
+  }
+  const totalMs = (hrs * 60 + mins) * 60000;
+  if (totalMs <= 0) {
+    alert('Please set valid hours or minutes (greater than 0).');
+    return;
+  }
+  if (!confirm(`Create Redeem Code "${code}" for ₹${amt.toLocaleString('en-IN')} valid for ${hrs}h ${mins}m?`)) return;
+
+  try {
+    const now = Date.now();
+    const filtered = redeemCodesList.filter(c => c.code !== code);
+    const nextList = [{
+      code,
+      amount: amt,
+      createdAt: now,
+      expiresAt: now + totalMs
+    }, ...filtered].slice(0, 20);
+    await setDoc(doc(db, 'settings', 'redeemCodes'), { items: nextList });
+    logAdminAction(`Created Redeem Code ${code} (₹${amt.toLocaleString('en-IN')}, ${hrs}h ${mins}m)`);
+    document.getElementById('adminRedeemCodeInput').value = '';
+      document.getElementById('adminRedeemAmtInput').value = '';
+    msgEl.classList.remove('hidden');
+    msgEl.style.color = 'var(--green)';
+    msgEl.textContent = `Code "${code}" created! Share it with users.`;
+  } catch (e) {
+    alert(e.message || 'Error creating redeem code.');
+  }
+};
+
+window.deleteAdminRedeemCode = async function(code) {
+  if (!confirm(`Delete redeem code "${code}"?`)) return;
+  try {
+    const nextList = redeemCodesList.filter(c => c.code !== code);
+    await setDoc(doc(db, 'settings', 'redeemCodes'), { items: nextList });
+  } catch (e) {
+    alert(e.message || 'Error deleting code.');
+  }
+};
+
+window.copyRedeemCode = async function(code) {
+  try {
+    await navigator.clipboard.writeText(code);
+    alert(`Code "${code}" copied!`);
+  } catch (e) {
+    prompt('Copy code:', code);
+  }
+};
+
+function renderAdminRedeemCodes() {
+  const box = document.getElementById('adminRedeemList');
+  if (!box) return;
+  if (!redeemCodesList.length) {
+    box.innerHTML = '<p class="muted">No redeem codes created yet.</p>';
+    return;
+  }
+  const now = Date.now();
+  box.innerHTML = redeemCodesList.map(c => {
+    const active = now < c.expiresAt;
+    return `
+      <div class="packageRecord" style="padding:10px;margin:6px 0">
+        <div class="top">
+          <strong class="gold" style="font-size:16px">${c.code} — ₹${Number(c.amount).toLocaleString('en-IN')}</strong>
+          <span class="${active ? 'activeTag' : 'expiredTag'}">● ${active ? 'ACTIVE' : 'EXPIRED'}</span>
+        </div>
+        <p class="muted" style="margin:4px 0">${active ? 'Expires: ' + new Date(c.expiresAt).toLocaleString('en-IN') : 'Expired on: ' + new Date(c.expiresAt).toLocaleString('en-IN')}</p>
+        <div class="grid" style="margin-top:6px">
+          <button class="btn secondary" style="margin-top:0;padding:8px" onclick="copyRedeemCode('${c.code}')">📋 COPY CODE</button>
+          <button class="btn btn-red" style="margin-top:0;padding:8px" onclick="deleteAdminRedeemCode('${c.code}')">DELETE</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.redeemAwardCode = async function() {
+  if (!currentUser) return;
+  if (userData.blocked) {
+    alert('Your account is restricted. Please contact Support.');
+    return;
+  }
+  const inp = document.getElementById('userRedeemInput');
+  const msgEl = document.getElementById('userRedeemMsg');
+  const code = (inp ? inp.value : '').trim().toUpperCase();
+  msgEl.classList.remove('hidden');
+
+  if (!code) {
+    msgEl.style.color = '#c3c3c3';
+    msgEl.textContent = 'Please enter a redeem code.';
+    return;
+  }
+
+  const found = redeemCodesList.find(c => (c.code || '').toUpperCase() === code);
+  if (!found) {
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = 'Invalid redeem code.';
+    return;
+  }
+  if (Date.now() >= Number(found.expiresAt || 0)) {
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = 'This redeem code has expired!';
+    return;
+  }
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', currentUser.uid);
+      const uSnap = await tx.get(userRef);
+      if (!uSnap.exists()) throw new Error('User record not found.');
+      const data = uSnap.data();
+      const used = Array.isArray(data.redeemedCodes) ? data.redeemedCodes : [];
+      if (used.includes(code)) {
+        throw new Error('You have already redeemed this code.');
+      }
+      const curFast = Number(data.fastWithdrawWallet || 0);
+      tx.update(userRef, {
+        fastWithdrawWallet: curFast + Number(found.amount || 0),
+        redeemedCodes: [...used, code]
+      });
+    });
+    if (inp) inp.value = '';
+    msgEl.style.color = 'var(--green)';
+    msgEl.textContent = `🎉 Code "${code}" redeemed! ₹${Number(found.amount).toLocaleString('en-IN')} added to your ⚡ Fast Withdrawal Wallet!`;
+  } catch (e) {
+    msgEl.style.color = '#c3c3c3';
+    msgEl.textContent = e.message || 'Could not redeem code.';
+  }
 };
 
 function renderAdminPackagesEditor() {
@@ -1261,7 +1655,7 @@ function renderAdminPackagesEditor() {
               <option value="off" ${p.enabled === false ? 'selected' : ''}>OFF (Normal)</option>
             </select>
           </div>
-            <div>
+          <div>
             <p class="muted">Buy Limit / User (0 = Unlimited)</p>
             <input type="number" id="editPkgMax_${i}" value="${p.maxBuy || 0}" min="0">
           </div>
@@ -1358,6 +1752,21 @@ window.updateAdminDashboardStats = function() {
   if (fp) fp.textContent = `PROCESSING (${proc.length})`;
   if (fa) fa.textContent = `ACCEPTED (${acc.length})`;
   if (fc) fc.textContent = `CANCEL REQ (${creq.length})`;
+
+  const tw = document.getElementById('tabWithdrawBtn');
+  if (tw) tw.textContent = proc.length > 0 ? `WITHDRAWS (${proc.length})` : 'WITHDRAWS';
+};
+
+window.copyBankDetails = async function(wId) {
+  const w = adminWithdrawals.find(x => x.id === wId);
+  if (!w) return;
+  const txt = `Amount: ₹${Number(w.amount || 0).toLocaleString('en-IN')}\nName: ${w.holder}\nBank: ${w.bankName}\nA/C: ${w.account}\nIFSC: ${w.ifsc}`;
+  try {
+    await navigator.clipboard.writeText(txt);
+    alert('Bank details copied! Paste directly in your payment app.');
+  } catch (e) {
+    prompt('Copy bank details:', txt);
+  }
 };
 
 window.setAdminFilter = function(f) {
@@ -1393,8 +1802,7 @@ window.renderAdminWithdrawals = function() {
       String(w.amount || '').includes(q)
     );
   }
-
-  if (list.length === 0) {
+    if (list.length === 0) {
     box.innerHTML = `<p class="muted">No ${adminFilter.toLowerCase()} withdrawal requests.</p>`;
     return;
   }
@@ -1457,6 +1865,7 @@ window.renderAdminWithdrawals = function() {
         <p>Account Number: <strong>${w.account}</strong></p>
         <p>IFSC Code: <strong>${w.ifsc}</strong></p>
         <div class="recordTime">Requested: ${dt}</div>
+        <button class="btn secondary" style="margin-top:8px;padding:8px;font-size:12px" onclick="copyBankDetails('${w.id}')">📋 COPY BANK DETAILS</button>
         ${actions}
       </div>
     `;
@@ -1486,7 +1895,8 @@ window.acceptWithdrawal = async function(wId) {
       tx.update(userRef, { [walletField]: currentBal - reqAmt });
       tx.update(wRef, { status: 'ACCEPTED' });
     });
-    alert('Accepted! Balance deducted and user notified (48 hours message).');
+    logAdminAction(`Accepted ₹${Number(w.amount || 0).toLocaleString('en-IN')} withdrawal (${w.userEmail || w.uid})`);
+    alert('Accepted! Balance deducted and user notified (72 hours message).');
   } catch (e) {
     alert(e.message || 'Error accepting withdrawal.');
   }
@@ -1513,6 +1923,7 @@ window.approveCancelWithdrawal = async function(wId) {
       tx.update(userRef, { [walletField]: currentBal + reqAmt });
       tx.update(wRef, { status: 'CANCELLED' });
     });
+    logAdminAction(`Approved cancel & refunded ₹${Number(w.amount || 0).toLocaleString('en-IN')} (${w.userEmail || w.uid})`);
     alert('Cancel approved! Amount refunded to user wallet.');
   } catch (e) {
     alert(e.message || 'Error approving cancel request.');
@@ -1543,6 +1954,7 @@ window.rejectAndRefundWithdrawal = async function(wId, targetStatus) {
       tx.update(userRef, { [walletField]: currentBal + reqAmt });
       tx.update(wRef, { status: targetStatus || 'REJECTED' });
     });
+    logAdminAction(`Rejected & refunded ₹${Number(w.amount || 0).toLocaleString('en-IN')} (${w.userEmail || w.uid})`);
     alert('Rejected and amount refunded to user wallet!');
   } catch (e) {
     alert(e.message || 'Error rejecting and refunding withdrawal.');
@@ -1555,6 +1967,7 @@ window.setWithdrawalStatus = async function(wId, status) {
   if (!confirm(`Confirm: Change withdrawal ${amtText} status to ${status}?`)) return;
   try {
     await updateDoc(doc(db, 'withdrawals', wId), { status });
+    logAdminAction(`Changed withdrawal ${amtText} to ${status}`);
   } catch (e) {
     alert(e.message || 'Error updating withdrawal status.');
   }
@@ -1576,14 +1989,47 @@ window.toggleAdminUserSection = function(uid, section) {
     adminLoadUserPackages(uid);
   }
 };
-  window.renderAdminUsers = function() {
+
+window.setAdminUserFilter = function(f) {
+  adminUserFilter = f;
+  ['ALL', 'BAL', 'BLK'].forEach(k => {
+    const b = document.getElementById('uFlt_' + k);
+    if (b) b.className = (k === f) ? 'btn' : 'btn secondary';
+  });
+  renderAdminUsers();
+};
+
+window.toggleBlockUser = async function(uid, shouldBlock, email) {
+  if ((email || '').toLowerCase() === ADMIN_EMAIL) {
+    alert('Admin cannot be blocked.');
+    return;
+  }
+  const word = shouldBlock ? 'BLOCK' : 'UNBLOCK';
+  if (!confirm(`${word} user ${email || uid}?`)) return;
+  try {
+    await updateDoc(doc(db, 'users', uid), { blocked: Boolean(shouldBlock) });
+    logAdminAction(`${word}ED user ${email || uid}`);
+    alert(`User ${word.toLowerCase()}ed!`);
+  } catch (e) {
+    alert(e.message || 'Error updating user.');
+  }
+};
+
+window.renderAdminUsers = function() {
   if (typeof updateAdminDashboardStats === 'function') updateAdminDashboardStats();
   const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
   const box = document.getElementById('adminUsersList');
-  const filtered = adminUsers.filter(u =>
-    (u.email || '').toLowerCase().includes(q) ||
-    (u.name || '').toLowerCase().includes(q)
-  );
+  const filtered = adminUsers.filter(u => {
+    const matchText = (u.email || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q);
+    if (!matchText) return false;
+    if (adminUserFilter === 'BAL') {
+      return Number(u.packageWallet || 0) > 0 || Number(u.withdrawWallet || 0) > 0 || Number(u.fastWithdrawWallet || 0) > 0;
+    }
+    if (adminUserFilter === 'BLK') {
+      return Boolean(u.blocked);
+    }
+    return true;
+  });
 
   if (filtered.length === 0) {
     box.innerHTML = '<p class="muted">No users found.</p>';
@@ -1601,7 +2047,7 @@ window.toggleAdminUserSection = function(uid, section) {
     return `
     <div class="packageRecord">
       <div class="top">
-        <h2>${u.name || 'User'}</h2>
+        <h2>${u.name || 'User'} ${u.blocked ? '<span class="rejectedTag" style="font-size:12px">[BLOCKED]</span>' : ''}</h2>
         <span class="gold" style="font-size:12px;word-break:break-all">${u.email}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px">
@@ -1647,7 +2093,8 @@ window.toggleAdminUserSection = function(uid, section) {
         </div>
         <div class="grid" style="margin-top:8px">
           <button class="btn" style="margin-top:0" onclick="saveUserWallets('${u.id}')">SAVE EXACT WALLETS</button>
-          <button class="btn btn-red" style="margin-top:0" onclick="deleteUserAccount('${u.id}','${(u.email || '').replace(/'/g, '')}')">DELETE USER</button>
+          <button class="btn ${u.blocked ? 'btn-green' : 'secondary'}" style="margin-top:0" onclick="toggleBlockUser('${u.id}', ${!u.blocked}, '${(u.email || '').replace(/'/g, '')}')">${u.blocked ? '🔓 UNBLOCK USER' : '🔒 BLOCK USER'}</button>
+          <button class="btn btn-red" style="grid-column:1 / -1;margin-top:0" onclick="deleteUserAccount('${u.id}','${(u.email || '').replace(/'/g, '')}')">DELETE USER</button>
         </div>
 
         <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
@@ -1656,7 +2103,7 @@ window.toggleAdminUserSection = function(uid, section) {
             <input type="number" id="rewardAmt_${u.id}" placeholder="Reward ₹">
             <button class="btn btn-green" style="margin-top:0" onclick="adminAddReward('${u.id}')">+ SEND REWARD</button>
           </div>
-        </div>
+          </div>
       </div>
 
       <div class="${pOpen ? '' : 'hidden'}" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
@@ -1712,6 +2159,7 @@ window.adminAdjustWallet = async function(uid, sign) {
       tx.update(userRef, { [field]: next });
     });
     if (amtInput) amtInput.value = '';
+    logAdminAction(`${actionWord} ₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'to' : 'from'} ${labelMap[field]} (${uid})`);
     alert(`${labelMap[field]} updated!`);
   } catch (e) {
     alert(e.message || 'Error updating wallet.');
@@ -1755,10 +2203,12 @@ window.adminLoadUserPackages = function(uid) {
       box.innerHTML = '<p class="muted">No packages for this user.</p>';
       return;
     }
+    const now = Date.now();
     box.innerHTML = snap.docs.map(d => {
       const item = d.data();
       const isAct = item.status === 'ACTIVE';
-      const isExp = item.status === 'EXPIRED';
+      const origExp = Number(item.purchaseDate || 0) + (Number(item.days || 1) * 86400000);
+      const canRecover = item.status === 'EXPIRED' && now < origExp;
       return `
         <div class="packageRecord" style="padding:10px;margin:6px 0">
           <div class="top">
@@ -1773,7 +2223,7 @@ window.adminLoadUserPackages = function(uid) {
               <button class="btn btn-red" style="grid-column:1 / -1;margin-top:0;padding:8px" onclick="adminCancelPackage('${uid}','${d.id}')">CANCEL &amp; REFUND TO SOURCE WALLET</button>
             </div>
           ` : ''}
-          ${isExp ? `
+          ${canRecover ? `
             <button class="btn btn-green" style="margin-top:6px;padding:8px" onclick="adminRecoverPackage('${uid}','${d.id}')">↺ RECOVER TO ACTIVE</button>
           ` : ''}
         </div>
@@ -1783,7 +2233,7 @@ window.adminLoadUserPackages = function(uid) {
 };
 
 window.adminRecoverPackage = async function(uid, pkgId) {
-  if (!confirm('Recover this expired package back to ACTIVE? If its value was credited to wallet, it will be deducted back.')) return;
+  if (!confirm('Recover this early-expired package back to ACTIVE? If its value was credited to wallet, it will be deducted back.')) return;
   try {
     await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', uid);
@@ -1794,22 +2244,25 @@ window.adminRecoverPackage = async function(uid, pkgId) {
       const pData = pSnap.data();
       if (pData.status !== 'EXPIRED') throw new Error('Only EXPIRED packages can be recovered.');
 
+      const now = Date.now();
+      const origExp = Number(pData.purchaseDate || 0) + (Number(pData.days || 1) * 86400000);
+      if (now >= origExp) {
+        throw new Error('This package timer has already completed and cannot be recovered.');
+      }
+
       if (pData.credited) {
         const targetField = pData.payoutWallet === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
         const curBal = Number(uSnap.data()[targetField] || 0);
         tx.update(userRef, { [targetField]: Math.max(0, curBal - Number(pData.value || 0)) });
       }
 
-      const now = Date.now();
-      const origExp = Number(pData.purchaseDate || now) + (Number(pData.days || 1) * 86400000);
-      const newExp = origExp > now ? origExp : (now + (Number(pData.days || 1) * 86400000));
-
       tx.update(pkgRef, {
         status: 'ACTIVE',
         credited: false,
-        expiresAt: newExp
+        expiresAt: origExp
       });
     });
+    logAdminAction(`Recovered expired package ${pkgId} to ACTIVE (${uid})`);
     alert('Package recovered back to ACTIVE!');
   } catch (e) {
     alert(e.message || 'Error recovering package.');
@@ -1849,6 +2302,7 @@ window.adminCancelPackage = async function(uid, pkgId) {
         cancelledAt: Date.now()
       });
     });
+    logAdminAction(`Cancelled package ${pkgId} & refunded to source wallet (${uid})`);
     alert('Package cancelled and amount refunded to source wallet(s)!');
   } catch (e) {
     alert(e.message || 'Error cancelling package.');
@@ -1892,7 +2346,7 @@ window.saveUserWallets = async function(uid) {
   const pkgVal = Number(document.getElementById('pkg_' + uid).value);
   const wdVal = Number(document.getElementById('wd_' + uid).value);
   const fwdVal = Number(document.getElementById('fwd_' + uid).value);
-    if (isNaN(pkgVal) || pkgVal < 0 || isNaN(wdVal) || wdVal < 0 || isNaN(fwdVal) || fwdVal < 0) {
+  if (isNaN(pkgVal) || pkgVal < 0 || isNaN(wdVal) || wdVal < 0 || isNaN(fwdVal) || fwdVal < 0) {
     alert('Please enter valid wallet amounts.');
     return;
   }
@@ -1926,6 +2380,7 @@ window.adminAddReward = async function(uid) {
       tx.update(userRef, { fastWithdrawWallet: curFwd + amt });
     });
     if (input) input.value = '';
+    logAdminAction(`Sent ₹${amt.toLocaleString('en-IN')} reward to Fast Wallet (${uid})`);
     alert('Reward of ₹' + amt.toLocaleString('en-IN') + ' added to Fast Withdrawal Wallet!');
   } catch (e) {
     alert(e.message || 'Error adding reward.');
@@ -1949,7 +2404,7 @@ window.deleteUserAccount = async function(uid, email) {
 };
 
 // ADMIN QR UPLOAD (compresses image & saves to Firestore settings/payment)
-window.handleQrUpload = function(event) {
+  window.handleQrUpload = function(event) {
   const file = event.target.files[0];
   if (!file) return;
   const msg = document.getElementById('qrUploadMsg');
@@ -1988,6 +2443,10 @@ let pendingBuyPkgNum = null;
 
 window.buyPackage = function(n) {
   if (!currentUser) return;
+  if (userData.blocked) {
+    alert('Your account is restricted. Please contact Support.');
+    return;
+  }
   const p = packageInfo[n];
   if (!p) return;
 
@@ -2208,12 +2667,20 @@ function renderPackages() {
   const now = Date.now();
   const activeItems = userPackages.filter(item => item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now));
   const expiredItems = userPackages.filter(item => item.status === 'EXPIRED' || item.status === 'CANCELLED' || (item.status === 'ACTIVE' && item.expiresAt && item.expiresAt <= now));
-  
+
   userPackages.forEach(item => {
     if (item.status === 'ACTIVE' && item.expiresAt && item.expiresAt <= now) {
       autoExpirePackage(item);
     }
   });
+
+  const hAct = document.getElementById('homeActiveCount');
+  const hPay = document.getElementById('homeUpcomingPayout');
+  if (hAct) hAct.textContent = String(activeItems.length);
+  if (hPay) {
+    const totalPay = activeItems.reduce((s, it) => s + Number(it.value || 0), 0);
+    hPay.textContent = '₹' + totalPay.toLocaleString('en-IN');
+  }
 
   const activeList = document.getElementById('activeList');
   const expiredList = document.getElementById('expiredList');
@@ -2233,11 +2700,12 @@ function renderPackages() {
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
         <p>Duration: ${item.days} Days</p>
         <p>Time Remaining: <strong class="gold" id="timer_${item.id}">${formatCountdown(rem)}</strong></p>
+        <p class="muted" style="margin:4px 0">Credits on: <strong style="color:#fff">${new Date(item.expiresAt || (item.purchaseDate + item.days * 86400000)).toLocaleString('en-IN')}</strong></p>
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
       </div>
       `;
     }).join('');
-  }
+    }
 
   if (expiredItems.length === 0) {
     expiredList.innerHTML = '<p class="muted">No expired packages yet.</p>';
@@ -2263,13 +2731,20 @@ function renderPackages() {
 }
 
 function renderWithdrawals() {
+  const hWd = document.getElementById('homeTotalWithdrawn');
+  if (hWd) {
+    const paidSum = withdrawalItems
+      .filter(w => w.status === 'SUCCESSFUL')
+      .reduce((s, w) => s + Number(w.amount || 0), 0);
+    hWd.textContent = '₹' + paidSum.toLocaleString('en-IN');
+  }
   const list = document.getElementById('withdrawalList');
   const alertBox = document.getElementById('acceptedAlert');
   const hasAccepted = withdrawalItems.some(i => i.status === 'ACCEPTED');
 
   if (hasAccepted) {
     alertBox.classList.remove('hidden');
-    alertBox.textContent = 'Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within 48 hours.';
+    alertBox.textContent = 'Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within 72 hours.';
   } else {
     alertBox.classList.add('hidden');
   }
@@ -2284,7 +2759,7 @@ function renderWithdrawals() {
     let extraNote = '';
     if (item.status === 'ACCEPTED') {
       tagClass = 'acceptedTag';
-      extraNote = '<div class="notice-box">Accepted! Amount will be credited to your account within 48 hours.</div>';
+      extraNote = '<div class="notice-box">Accepted! Amount will be credited to your account within 72 hours.</div>';
     } else if (item.status === 'CANCEL REQUESTED') {
       tagClass = 'processingTag';
       extraNote = '<div class="notice-box">Cancel request sent to Admin for approval.</div>';
@@ -2346,6 +2821,10 @@ window.saveBankDetails = async function(e) {
 };
 
 window.requestWithdraw = function() {
+  if (userData.blocked) {
+    alert('Your account is restricted. Please contact Support.');
+    return;
+  }
   const input = document.getElementById('withdrawAmountInput');
   const msg = document.getElementById('withdrawMsg');
   const typeSel = document.getElementById('withdrawWalletType');
