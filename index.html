@@ -362,7 +362,8 @@ VIEW PACKAGES
 
 <!-- PACKAGES -->
 <section id="packages" class="hidden">
-  <div class="panel">
+
+<div class="panel">
 <h1>PACKAGES</h1>
 
 <p class="muted">
@@ -384,7 +385,7 @@ EXPIRED PACKAGES
 <div class="pkg" id="pkgCard1">
 <div class="top">
 <h2>♛ PACKAGE 1</h2>
-<span class="pill" id="pkgDays1">24 HOURS</span>
+  <span class="pill" id="pkgDays1">24 HOURS</span>
 </div>
 <div class="amounts">
 <div>
@@ -726,8 +727,8 @@ astragamingtrade@gmail.com
 <p id="qrUploadMsg" class="muted hidden"></p>
 <div class="qr" style="margin-top:12px">
 <img id="adminQrPreview" src="QR.png.jpg" alt="Current QR">
-  </div>
-   </div>
+</div>
+</div>
 
 </div>
 
@@ -741,9 +742,10 @@ astragamingtrade@gmail.com
 <h2 id="buyModalTitle">BUY PACKAGE</h2>
 <p id="buyModalSummary" style="margin-bottom:8px"></p>
 <p class="muted" id="buyModalBalances" style="margin-bottom:14px"></p>
-<button class="btn" style="margin-top:0" type="button" onclick="confirmBuyPackage('package')">PACKAGE WALLET</button>
-<button class="btn" style="margin-top:10px" type="button" onclick="confirmBuyPackage('withdraw')">WITHDRAW WALLET</button>
-<button class="btn secondary" style="margin-top:10px" type="button" onclick="confirmBuyPackage('mix')">MIX (PACKAGE + WITHDRAW)</button>
+<button class="btn" id="buyBtnPkg" style="margin-top:0" type="button" onclick="confirmBuyPackage('package')">PACKAGE WALLET</button>
+<button class="btn" id="buyBtnWd" style="margin-top:10px" type="button" onclick="confirmBuyPackage('withdraw')">WITHDRAW WALLET</button>
+<button class="btn" id="buyBtnFast" style="margin-top:10px" type="button" onclick="confirmBuyPackage('fast')">⚡ FAST WITHDRAWAL WALLET</button>
+<button class="btn secondary" id="buyBtnMix" style="margin-top:10px" type="button" onclick="confirmBuyPackage('mix')">MIX (PACKAGE + WITHDRAW)</button>
 <p id="buyModalErr" class="muted hidden" style="margin-top:10px;color:#c3c3c3"></p>
 <button class="btn secondary" style="margin-top:14px" type="button" onclick="closeBuyModal()">CANCEL</button>
 </div>
@@ -769,8 +771,8 @@ astragamingtrade@gmail.com
 
 <button data-p="packages" onclick="show('packages')">
 <span>♛</span>Packages
-</button>
-
+  </button>
+  
 <button data-p="account" onclick="show('account')">
 <span>♙</span>Account
 </button>
@@ -829,12 +831,13 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+const defaultAllowedWallets = () => ({ package: true, withdraw: true, fast: false, mix: true });
 const packageInfo = {
-  1: { amount: 800, value: 4000, days: 1, offerDays: 0, offerEndsAt: 0, enabled: true },
-  2: { amount: 3000, value: 15000, days: 3, offerDays: 0, offerEndsAt: 0, enabled: true },
-  3: { amount: 10000, value: 50000, days: 7, offerDays: 0, offerEndsAt: 0, enabled: true },
-  4: { amount: 15000, value: 75000, days: 7, offerDays: 0, offerEndsAt: 0, enabled: true },
-  5: { amount: 20000, value: 100000, days: 3, offerDays: 0, offerEndsAt: 0, enabled: true }
+  1: { amount: 800, value: 4000, days: 1, offerDays: 0, offerHours: 0, offerMinutes: 0, offerEndsAt: 0, enabled: true, maxBuy: 1, allowedWallets: defaultAllowedWallets() },
+  2: { amount: 3000, value: 15000, days: 3, offerDays: 0, offerHours: 0, offerMinutes: 0, offerEndsAt: 0, enabled: true, maxBuy: 0, allowedWallets: defaultAllowedWallets() },
+  3: { amount: 10000, value: 50000, days: 7, offerDays: 0, offerHours: 0, offerMinutes: 0, offerEndsAt: 0, enabled: true, maxBuy: 0, allowedWallets: defaultAllowedWallets() },
+  4: { amount: 15000, value: 75000, days: 7, offerDays: 0, offerHours: 0, offerMinutes: 0, offerEndsAt: 0, enabled: true, maxBuy: 0, allowedWallets: defaultAllowedWallets() },
+  5: { amount: 20000, value: 100000, days: 3, offerDays: 0, offerHours: 0, offerMinutes: 0, offerEndsAt: 0, enabled: true, maxBuy: 0, allowedWallets: defaultAllowedWallets() }
 };
 let offerTimerInterval = null;
 
@@ -1022,8 +1025,17 @@ function startQrListener() {
             value: Number(data[String(i)].value || packageInfo[i].value),
             days: Number(data[String(i)].days || packageInfo[i].days),
             offerDays: Number(data[String(i)].offerDays || 0),
+            offerHours: Number(data[String(i)].offerHours || 0),
+            offerMinutes: Number(data[String(i)].offerMinutes || 0),
             offerEndsAt: Number(data[String(i)].offerEndsAt || 0),
-            enabled: data[String(i)].enabled !== false
+            enabled: data[String(i)].enabled !== false,
+            maxBuy: data[String(i)].maxBuy !== undefined ? Number(data[String(i)].maxBuy) : (packageInfo[i].maxBuy || 0),
+            allowedWallets: data[String(i)].allowedWallets ? {
+              package: data[String(i)].allowedWallets.package !== false,
+              withdraw: data[String(i)].allowedWallets.withdraw !== false,
+              fast: Boolean(data[String(i)].allowedWallets.fast),
+              mix: data[String(i)].allowedWallets.mix !== false
+            } : defaultAllowedWallets()
           };
         }
       }
@@ -1092,7 +1104,8 @@ onAuthStateChanged(auth, async (user) => {
     userPackages = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderPackages();
   });
-    const wQ = query(collection(db, 'withdrawals'), where('uid', '==', user.uid));
+
+  const wQ = query(collection(db, 'withdrawals'), where('uid', '==', user.uid));
   unsubWithdrawals = onSnapshot(wQ, (qSnap) => {
     withdrawalItems = qSnap.docs
       .map(d => ({ id: d.id, ...d.data() }))
@@ -1146,7 +1159,7 @@ window.show = function(id) {
   if (id === 'activePackages' || id === 'expiredPackages') renderPackages();
   if (id === 'withdrawalHistory') renderWithdrawals();
   if (id === 'account') updateBalance();
-};
+  };
 
 // ADMIN UNLOCK (Password only -> signs in astragamingtrade@gmail.com)
 window.unlockAdmin = async function() {
@@ -1204,17 +1217,49 @@ function renderAdminPackagesEditor() {
             <input type="number" id="editPkgDays_${i}" value="${p.days}">
           </div>
         </div>
-        <div class="grid" style="margin-top:8px">
+        <p class="muted" style="margin-top:10px;margin-bottom:4px"><strong class="gold">OFFER TIME (0 ALL = ALWAYS)</strong></p>
+        <div class="grid-3">
           <div>
-            <p class="muted">Offer Time (Days, 0 = Always)</p>
-            <input type="number" id="editPkgOffer_${i}" value="${p.offerDays || 0}">
+            <p class="muted">Days</p>
+            <input type="number" id="editPkgOfferDays_${i}" value="${p.offerDays || 0}" min="0">
           </div>
+          <div>
+            <p class="muted">Hours</p>
+            <input type="number" id="editPkgOfferHours_${i}" value="${p.offerHours || 0}" min="0">
+          </div>
+          <div>
+            <p class="muted">Minutes</p>
+            <input type="number" id="editPkgOfferMins_${i}" value="${p.offerMinutes || 0}" min="0">
+          </div>
+        </div>
+        <div class="grid" style="margin-top:8px">
           <div>
             <p class="muted">Offer Timer</p>
             <select id="editPkgEnabled_${i}" style="width:100%;padding:14px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff;font-size:16px">
               <option value="on" ${p.enabled !== false ? 'selected' : ''}>ON (Show Timer)</option>
               <option value="off" ${p.enabled === false ? 'selected' : ''}>OFF (Normal)</option>
             </select>
+          </div>
+          <div>
+            <p class="muted">Buy Limit / User (0 = Unlimited)</p>
+            <input type="number" id="editPkgMax_${i}" value="${p.maxBuy || 0}" min="0">
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+          <p class="muted" style="margin-bottom:6px"><strong class="gold">ALLOWED WALLETS TO BUY</strong></p>
+          <div class="grid">
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="editPkgW_pkg_${i}" style="width:18px;height:18px" ${(p.allowedWallets?.package !== false) ? 'checked' : ''}> Package Wallet
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="editPkgW_wd_${i}" style="width:18px;height:18px" ${(p.allowedWallets?.withdraw !== false) ? 'checked' : ''}> Withdraw Wallet
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="editPkgW_fast_${i}" style="width:18px;height:18px" ${p.allowedWallets?.fast ? 'checked' : ''}> ⚡ Fast Withdrawal
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="editPkgW_mix_${i}" style="width:18px;height:18px" ${(p.allowedWallets?.mix !== false) ? 'checked' : ''}> Mix (Pkg + Wd)
+            </label>
           </div>
         </div>
       </div>
@@ -1229,19 +1274,35 @@ window.saveAdminPackages = async function() {
     const amt = Number(document.getElementById('editPkgAmt_' + i).value);
     const val = Number(document.getElementById('editPkgVal_' + i).value);
     const days = Number(document.getElementById('editPkgDays_' + i).value);
-    const offerDays = Number(document.getElementById('editPkgOffer_' + i).value || 0);
+    const offerDays = Number(document.getElementById('editPkgOfferDays_' + i).value || 0);
+    const offerHours = Number(document.getElementById('editPkgOfferHours_' + i).value || 0);
+    const offerMinutes = Number(document.getElementById('editPkgOfferMins_' + i).value || 0);
     const enabled = document.getElementById('editPkgEnabled_' + i).value === 'on';
-    if (!amt || amt <= 0 || !val || val <= 0 || !days || days <= 0 || offerDays < 0) {
+    const maxBuy = Number(document.getElementById('editPkgMax_' + i).value || 0);
+    const wPkg = document.getElementById('editPkgW_pkg_' + i).checked;
+    const wWd = document.getElementById('editPkgW_wd_' + i).checked;
+    const wFast = document.getElementById('editPkgW_fast_' + i).checked;
+    const wMix = document.getElementById('editPkgW_mix_' + i).checked;
+    if (!amt || amt <= 0 || !val || val <= 0 || !days || days <= 0 || offerDays < 0 || offerHours < 0 || offerMinutes < 0 || maxBuy < 0) {
       alert('Please enter valid numbers for Package ' + i);
       return;
     }
+    if (!wPkg && !wWd && !wFast && !wMix) {
+      alert('Please select at least 1 allowed wallet for Package ' + i);
+      return;
+    }
+    const offerMs = ((offerDays * 24 + offerHours) * 60 + offerMinutes) * 60000;
     updated[String(i)] = {
       amount: amt,
       value: val,
       days: days,
       offerDays: offerDays,
-      offerEndsAt: offerDays > 0 ? (now + offerDays * 86400000) : 0,
-      enabled: enabled
+      offerHours: offerHours,
+      offerMinutes: offerMinutes,
+      offerEndsAt: offerMs > 0 ? (now + offerMs) : 0,
+      enabled: enabled,
+      maxBuy: maxBuy,
+      allowedWallets: { package: wPkg, withdraw: wWd, fast: wFast, mix: wMix }
     };
   }
   try {
@@ -1456,7 +1517,7 @@ window.renderAdminUsers = function() {
           <p><strong class="gold">₹${Number(u.withdrawWallet || 0).toLocaleString('en-IN')}</strong></p>
           <input type="number" id="wd_${u.id}" value="${Number(u.withdrawWallet || 0)}">
         </div>
-          <div style="grid-column:1 / -1">
+        <div style="grid-column:1 / -1">
           <p class="muted">⚡ Fast Withdrawal Wallet (Special Offers &amp; Rewards)</p>
           <p><strong class="gold">₹${Number(u.fastWithdrawWallet || 0).toLocaleString('en-IN')}</strong></p>
           <input type="number" id="fwd_${u.id}" value="${Number(u.fastWithdrawWallet || 0)}">
@@ -1485,7 +1546,7 @@ window.renderAdminUsers = function() {
             <option value="5">Package 5 (₹20,000 → ₹100,000 / 3d)</option>
           </select>
           <select id="addPkgStatus_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
-            <option value="ACTIVE">ACTIVE</option>
+              <option value="ACTIVE">ACTIVE</option>
             <option value="EXPIRED">EXPIRED</option>
           </select>
         </div>
@@ -1547,13 +1608,53 @@ window.adminLoadUserPackages = function(uid) {
           ${isAct ? `
             <div class="grid" style="margin-top:6px">
               <button class="btn btn-blue" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',true)">EXPIRE + CREDIT ₹${Number(item.value).toLocaleString('en-IN')}</button>
-              <button class="btn btn-red" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',false)">EXPIRE ONLY</button>
+              <button class="btn secondary" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',false)">EXPIRE ONLY</button>
+              <button class="btn btn-red" style="grid-column:1 / -1;margin-top:0;padding:8px" onclick="adminCancelPackage('${uid}','${d.id}')">CANCEL &amp; REFUND TO SOURCE WALLET</button>
             </div>
           ` : ''}
         </div>
       `;
     }).join('');
   });
+};
+
+window.adminCancelPackage = async function(uid, pkgId) {
+  if (!confirm('Cancel this active package and refund the paid amount back to the user source wallet(s)?')) return;
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', uid);
+      const pkgRef = doc(db, 'users', uid, 'packages', pkgId);
+      const uSnap = await tx.get(userRef);
+      const pSnap = await tx.get(pkgRef);
+      if (!uSnap.exists() || !pSnap.exists()) throw new Error('Record not found.');
+      const pData = pSnap.data();
+      if (pData.status !== 'ACTIVE') throw new Error('Only ACTIVE packages can be cancelled.');
+
+      let fromPkg = Number(pData.paidFromPkg || 0);
+      let fromWd = Number(pData.paidFromWd || 0);
+      let fromFast = Number(pData.paidFromFast || 0);
+      if (fromPkg === 0 && fromWd === 0 && fromFast === 0) {
+        fromPkg = Number(pData.amount || 0);
+      }
+
+      const curPkgBal = Number(uSnap.data().packageWallet || 0);
+      const curWdBal = Number(uSnap.data().withdrawWallet || 0);
+      const curFastBal = Number(uSnap.data().fastWithdrawWallet || 0);
+      tx.update(userRef, {
+        packageWallet: curPkgBal + fromPkg,
+        withdrawWallet: curWdBal + fromWd,
+        fastWithdrawWallet: curFastBal + fromFast
+      });
+      tx.update(pkgRef, {
+        status: 'CANCELLED',
+        credited: false,
+        cancelledAt: Date.now()
+      });
+    });
+    alert('Package cancelled and amount refunded to source wallet(s)!');
+  } catch (e) {
+    alert(e.message || 'Error cancelling package.');
+  }
 };
 
 window.adminExpirePackage = async function(uid, pkgId, creditWallet) {
@@ -1687,31 +1788,45 @@ window.buyPackage = function(n) {
   if (!p) return;
 
   const message = document.getElementById('walletError' + n);
-  if (n === 1) {
+  const maxBuy = Number(p.maxBuy || 0);
+  if (maxBuy > 0) {
     const now = Date.now();
-    const hasActivePkg1 = userPackages.some(item =>
-      Number(item.number) === 1 && item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now)
-    );
-    if (hasActivePkg1) {
+    const activeCount = userPackages.filter(item =>
+      Number(item.number) === n && item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now)
+    ).length;
+    if (activeCount >= maxBuy) {
       message.classList.remove('hidden');
       message.style.color = '#c3c3c3';
-      message.textContent = 'You already have an active Package 1. You can buy it again after it expires.';
+      message.textContent = maxBuy === 1
+        ? `You already have an active Package ${n}. You can buy it again after it expires.`
+        : `You can only have ${maxBuy} active Package ${n} at a time.`;
       return;
     }
   }
 
-  const pendingTotal = withdrawalItems
+  const pendingNormal = withdrawalItems
     .filter(w => w.status === 'PROCESSING' && (w.walletType || 'normal') === 'normal')
     .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const pendingFast = withdrawalItems
+    .filter(w => w.status === 'PROCESSING' && w.walletType === 'fast')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
   const pkgBal = Number(userData.packageWallet || 0);
-  const wdAvail = Math.max(0, Number(userData.withdrawWallet || 0) - pendingTotal);
+  const wdAvail = Math.max(0, Number(userData.withdrawWallet || 0) - pendingNormal);
+  const fastAvail = Math.max(0, Number(userData.fastWithdrawWallet || 0) - pendingFast);
+
+  const allowed = p.allowedWallets || defaultAllowedWallets();
+  document.getElementById('buyBtnPkg').classList.toggle('hidden', !allowed.package);
+  document.getElementById('buyBtnWd').classList.toggle('hidden', !allowed.withdraw);
+  document.getElementById('buyBtnFast').classList.toggle('hidden', !allowed.fast);
+  document.getElementById('buyBtnMix').classList.toggle('hidden', !allowed.mix);
 
   pendingBuyPkgNum = n;
   document.getElementById('buyModalTitle').textContent = `BUY PACKAGE ${n}`;
   document.getElementById('buyModalSummary').innerHTML =
     `Pay: <strong class="gold">₹${Number(p.amount).toLocaleString('en-IN')}</strong> → Value: <strong class="gold">₹${Number(p.value).toLocaleString('en-IN')}</strong>`;
-  document.getElementById('buyModalBalances').textContent =
-    `Package Wallet: ₹${pkgBal.toLocaleString('en-IN')} | Withdraw Wallet: ₹${wdAvail.toLocaleString('en-IN')}`;
+  let balText = `Package: ₹${pkgBal.toLocaleString('en-IN')} | Withdraw: ₹${wdAvail.toLocaleString('en-IN')}`;
+  if (allowed.fast) balText += ` | Fast: ₹${fastAvail.toLocaleString('en-IN')}`;
+  document.getElementById('buyModalBalances').textContent = balText;
   const errEl = document.getElementById('buyModalErr');
   errEl.classList.add('hidden');
   errEl.textContent = '';
@@ -1733,8 +1848,19 @@ window.confirmBuyPackage = async function(mode) {
   const message = document.getElementById('walletError' + n);
   errEl.classList.add('hidden');
 
-  const pendingTotal = withdrawalItems
+  const allowed = p.allowedWallets || defaultAllowedWallets();
+  if (!allowed[mode]) {
+    errEl.classList.remove('hidden');
+    errEl.style.color = '#c3c3c3';
+    errEl.textContent = 'This wallet option is not enabled for this package.';
+    return;
+  }
+
+  const pendingNormal = withdrawalItems
     .filter(w => w.status === 'PROCESSING' && (w.walletType || 'normal') === 'normal')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const pendingFast = withdrawalItems
+    .filter(w => w.status === 'PROCESSING' && w.walletType === 'fast')
     .reduce((sum, w) => sum + Number(w.amount || 0), 0);
 
   try {
@@ -1743,10 +1869,13 @@ window.confirmBuyPackage = async function(mode) {
       const uSnap = await tx.get(userRef);
       const latestPkgBal = Number(uSnap.data().packageWallet || 0);
       const latestWdTotal = Number(uSnap.data().withdrawWallet || 0);
-      const latestWdAvail = Math.max(0, latestWdTotal - pendingTotal);
+      const latestWdAvail = Math.max(0, latestWdTotal - pendingNormal);
+      const latestFastTotal = Number(uSnap.data().fastWithdrawWallet || 0);
+      const latestFastAvail = Math.max(0, latestFastTotal - pendingFast);
 
       let useFromPkg = 0;
       let useFromWd = 0;
+      let useFromFast = 0;
       if (mode === 'package') {
         if (latestPkgBal < p.amount) {
           throw new Error('Insufficient Package Wallet balance.');
@@ -1757,9 +1886,14 @@ window.confirmBuyPackage = async function(mode) {
           throw new Error('Insufficient Withdraw Wallet balance.');
         }
         useFromWd = p.amount;
+      } else if (mode === 'fast') {
+        if (latestFastAvail < p.amount) {
+          throw new Error('Insufficient Fast Withdrawal Wallet balance.');
+        }
+        useFromFast = p.amount;
       } else {
         if (latestPkgBal + latestWdAvail < p.amount) {
-          throw new Error('Insufficient combined balance. Please add funds to continue.');
+          throw new Error('Insufficient combined balance (Package + Withdraw). Please add funds to continue.');
         }
         useFromPkg = Math.min(latestPkgBal, p.amount);
         useFromWd = p.amount - useFromPkg;
@@ -1767,16 +1901,20 @@ window.confirmBuyPackage = async function(mode) {
 
       tx.update(userRef, {
         packageWallet: latestPkgBal - useFromPkg,
-        withdrawWallet: latestWdTotal - useFromWd
+        withdrawWallet: latestWdTotal - useFromWd,
+        fastWithdrawWallet: latestFastTotal - useFromFast
       });
       const newPkgRef = doc(collection(db, 'users', currentUser.uid, 'packages'));
       const now = Date.now();
-      const isSpecialOffer = Number(p.offerDays || 0) > 0 && Number(p.offerEndsAt || 0) > now;
+      const isSpecialOffer = Number(p.offerEndsAt || 0) > now;
       tx.set(newPkgRef, {
         number: n,
         amount: p.amount,
         value: p.value,
         days: p.days,
+        paidFromPkg: useFromPkg,
+        paidFromWd: useFromWd,
+        paidFromFast: useFromFast,
         payoutWallet: isSpecialOffer ? 'fast' : 'normal',
         status: 'ACTIVE',
         credited: false,
@@ -1794,8 +1932,7 @@ window.confirmBuyPackage = async function(mode) {
     errEl.textContent = e.message || 'Could not purchase package.';
   }
 };
-
-function updateBalance() {
+  function updateBalance() {
   document.getElementById('balance').textContent = '₹' + Number(userData.packageWallet || 0).toLocaleString('en-IN');
   document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
   const fwdEl = document.getElementById('fastWithdrawBalance');
@@ -1820,8 +1957,9 @@ function formatCountdown(ms) {
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
   return (d > 0 ? d + 'd ' : '') + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 's';
-  }
-  async function autoExpirePackage(item) {
+}
+
+async function autoExpirePackage(item) {
   if (!currentUser || !item.id || expiringLock.has(item.id)) return;
   expiringLock.add(item.id);
   try {
@@ -1864,7 +2002,7 @@ function updatePackageTimers() {
 function renderPackages() {
   const now = Date.now();
   const activeItems = userPackages.filter(item => item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now));
-  const expiredItems = userPackages.filter(item => item.status === 'EXPIRED' || (item.expiresAt && item.expiresAt <= now));
+  const expiredItems = userPackages.filter(item => item.status === 'EXPIRED' || item.status === 'CANCELLED' || (item.status === 'ACTIVE' && item.expiresAt && item.expiresAt <= now));
 
   userPackages.forEach(item => {
     if (item.status === 'ACTIVE' && item.expiresAt && item.expiresAt <= now) {
@@ -1903,7 +2041,7 @@ function renderPackages() {
       <div class="packageRecord">
         <div class="top">
           <h2>♛ PACKAGE ${item.number}</h2>
-          <span class="expiredTag">● EXPIRED</span>
+          <span class="expiredTag">● ${item.status === 'CANCELLED' ? 'CANCELLED' : 'EXPIRED'}</span>
         </div>
         <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
