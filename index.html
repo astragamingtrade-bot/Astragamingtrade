@@ -298,7 +298,8 @@ cursor:pointer;
 }
 
 footer .active{color:var(--g)}
-  footer span{
+  
+footer span{
 display:block;
 font-size:20px;
 margin-bottom:4px;
@@ -360,10 +361,12 @@ margin-bottom:4px;
 <div id="userBlockedBanner" class="notice-box hidden" style="margin-bottom:14px;border-color:var(--red);background:rgba(255,87,87,0.14);color:#ffd4d4">Your account is currently restricted by Admin. Please contact Support.</div>
 
 <p>Welcome to Astragamingtrade Gaming Zone.</p>
+
 <button class="btn" onclick="show('packages')">
 VIEW PACKAGES
 </button>
 </section>
+
 <!-- PACKAGES -->
 <section id="packages" class="hidden">
 
@@ -582,8 +585,7 @@ and valid before submitting.
 <div class="panel">
 <h1>🎁 REDEEM AWARD CODE</h1>
 <p class="muted">Enter your gift/award code to get instant balance in your <strong class="gold">⚡ Fast Withdrawal Wallet</strong>.</p>
-  
-  <div class="grid">
+<div class="grid">
 <input id="userRedeemInput" placeholder="Enter code (e.g. ASTRA500)" style="text-transform:uppercase">
 <button class="btn" style="margin-top:0" type="button" onclick="redeemAwardCode()">REDEEM</button>
 </div>
@@ -596,7 +598,7 @@ and valid before submitting.
 <form onsubmit="return saveBankDetails(event)">
 
 <div class="field">
-<label for="holder">Account Holder Name</label>
+ <label for="holder">Account Holder Name</label>
 <input id="holder" placeholder="Enter account holder name" required>
 </div>
 
@@ -883,8 +885,8 @@ astragamingtrade@gmail.com
 <footer>
 <button data-p="home" onclick="show('home')">
 <span>⌂</span>Home
-  </button>
-  
+</button>
+
 <button data-p="packages" onclick="show('packages')">
 <span>♛</span>Packages
 </button>
@@ -895,8 +897,8 @@ astragamingtrade@gmail.com
 
 <button data-p="support" onclick="show('support')">
 <span>✉</span>Support
-</button>
-
+  </button>
+  
 <button data-p="admin" onclick="show('admin')">
 <span>&#9881;&#xFE0E;</span>Admin
 </button>
@@ -1094,6 +1096,7 @@ window.handleAuth = async function() {
 
 window.logout = async function() {
   adminUnlockedThisSession = false;
+  document.getElementById('maintenanceOverlay')?.classList.add('hidden');
   await signOut(auth);
 };
 
@@ -1185,7 +1188,7 @@ function startQrListener() {
             maxBuy: data[String(i)].maxBuy !== undefined ? Number(data[String(i)].maxBuy) : (packageInfo[i].maxBuy || 0),
             allowedWallets: data[String(i)].allowedWallets ? {
               package: data[String(i)].allowedWallets.package !== false,
-                withdraw: data[String(i)].allowedWallets.withdraw !== false,
+              withdraw: data[String(i)].allowedWallets.withdraw !== false,
               fast: Boolean(data[String(i)].allowedWallets.fast),
               mix: data[String(i)].allowedWallets.mix !== false
             } : defaultAllowedWallets()
@@ -1195,7 +1198,7 @@ function startQrListener() {
     }
     applyPackagePricesToUI();
   });
-
+  
   if (unsubNotice) unsubNotice();
   unsubNotice = onSnapshot(doc(db, 'settings', 'notice'), (snap) => {
     const d = snap.exists() ? snap.data() : {};
@@ -1486,7 +1489,7 @@ window.createAdminRedeemCode = async function() {
     await setDoc(doc(db, 'settings', 'redeemCodes'), { items: nextList });
     logAdminAction(`Created Redeem Code ${code} (₹${amt.toLocaleString('en-IN')}, ${hrs}h ${mins}m)`);
     document.getElementById('adminRedeemCodeInput').value = '';
-      document.getElementById('adminRedeemAmtInput').value = '';
+    document.getElementById('adminRedeemAmtInput').value = '';
     msgEl.classList.remove('hidden');
     msgEl.style.color = 'var(--green)';
     msgEl.textContent = `Code "${code}" created! Share it with users.`;
@@ -1494,8 +1497,7 @@ window.createAdminRedeemCode = async function() {
     alert(e.message || 'Error creating redeem code.');
   }
 };
-
-window.deleteAdminRedeemCode = async function(code) {
+  window.deleteAdminRedeemCode = async function(code) {
   if (!confirm(`Delete redeem code "${code}"?`)) return;
   try {
     const nextList = redeemCodesList.filter(c => c.code !== code);
@@ -1786,7 +1788,8 @@ window.renderAdminWithdrawals = function() {
       String(w.amount || '').includes(q)
     );
   }
-    if (list.length === 0) {
+
+  if (list.length === 0) {
     box.innerHTML = `<p class="muted">No ${adminFilter.toLowerCase()} withdrawal requests.</p>`;
     return;
   }
@@ -1794,7 +1797,7 @@ window.renderAdminWithdrawals = function() {
   box.innerHTML = list.map(w => {
     let tagClass = 'processingTag';
     if (w.status === 'ACCEPTED') tagClass = 'acceptedTag';
-    else if (w.status === 'SUCCESSFUL') tagClass = 'successfulTag';
+      else if (w.status === 'SUCCESSFUL') tagClass = 'successfulTag';
     else if (w.status === 'REJECTED' || w.status === 'CANCELLED') tagClass = 'rejectedTag';
 
     const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
@@ -2087,14 +2090,14 @@ window.renderAdminUsers = function() {
             <input type="number" id="rewardAmt_${u.id}" placeholder="Reward ₹">
             <button class="btn btn-green" style="margin-top:0" onclick="adminAddReward('${u.id}')">+ SEND REWARD</button>
           </div>
-          </div>
+        </div>
       </div>
 
       <div class="${pOpen ? '' : 'hidden'}" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
         <p class="muted" style="margin-bottom:8px"><strong class="gold">ADD PACKAGE FOR USER</strong></p>
         <div class="grid">
           <select id="addPkgNum_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
-            ${pkgOptionsHtml}
+              ${pkgOptionsHtml}
           </select>
           <select id="addPkgStatus_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
             <option value="ACTIVE">ACTIVE</option>
@@ -2388,13 +2391,13 @@ window.deleteUserAccount = async function(uid, email) {
 };
 
 // ADMIN QR UPLOAD (compresses image & saves to Firestore settings/payment)
-  window.handleQrUpload = function(event) {
+window.handleQrUpload = function(event) {
   const file = event.target.files[0];
   if (!file) return;
   const msg = document.getElementById('qrUploadMsg');
   msg.classList.remove('hidden');
   msg.style.color = 'var(--g)';
-  msg.textContent = 'Uploading QR...';
+    msg.textContent = 'Uploading QR...';
 
   const reader = new FileReader();
   reader.onload = function(e) {
@@ -2689,12 +2692,12 @@ function renderPackages() {
       </div>
       `;
     }).join('');
-    }
+  }
 
   if (expiredItems.length === 0) {
     expiredList.innerHTML = '<p class="muted">No expired packages yet.</p>';
   } else {
-    expiredList.innerHTML = expiredItems.map(item => `
+      expiredList.innerHTML = expiredItems.map(item => `
       <div class="packageRecord">
         <div class="top">
           <h2>♛ PACKAGE ${item.number}</h2>
@@ -2724,11 +2727,19 @@ function renderWithdrawals() {
   }
   const list = document.getElementById('withdrawalList');
   const alertBox = document.getElementById('acceptedAlert');
-  const hasAccepted = withdrawalItems.some(i => i.status === 'ACCEPTED');
+  const acceptedItems = withdrawalItems.filter(i => i.status === 'ACCEPTED');
+  const hasAcceptedNormal = acceptedItems.some(i => (i.walletType || 'normal') !== 'fast');
+  const hasAcceptedFast = acceptedItems.some(i => i.walletType === 'fast');
 
-  if (hasAccepted) {
+  if (acceptedItems.length > 0) {
     alertBox.classList.remove('hidden');
-    alertBox.textContent = 'Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within 72 hours.';
+    if (hasAcceptedFast && !hasAcceptedNormal) {
+      alertBox.textContent = '⚡ Your Fast Withdrawal request has been ACCEPTED. Priority payout will be credited to your bank account shortly.';
+    } else if (hasAcceptedFast && hasAcceptedNormal) {
+      alertBox.textContent = '⚡ Fast Withdrawal accepted (priority payout shortly) & Normal Withdrawal accepted (within 72 hours).';
+    } else {
+      alertBox.textContent = 'Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within 72 hours.';
+    }
   } else {
     alertBox.classList.add('hidden');
   }
@@ -2743,7 +2754,9 @@ function renderWithdrawals() {
     let extraNote = '';
     if (item.status === 'ACCEPTED') {
       tagClass = 'acceptedTag';
-      extraNote = '<div class="notice-box">Accepted! Amount will be credited to your account within 72 hours.</div>';
+      extraNote = item.walletType === 'fast'
+        ? '<div class="notice-box">⚡ Fast Withdrawal Accepted! Priority payout — will be credited to your account shortly.</div>'
+        : '<div class="notice-box">Accepted! Amount will be credited to your account within 72 hours.</div>';
     } else if (item.status === 'CANCEL REQUESTED') {
       tagClass = 'processingTag';
       extraNote = '<div class="notice-box">Cancel request sent to Admin for approval.</div>';
@@ -2986,4 +2999,3 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
-  
