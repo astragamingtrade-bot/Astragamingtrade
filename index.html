@@ -7,6 +7,7 @@
 
 <style>
 :root{
+color-scheme:dark;
 --g:#ffd33d;
 --bg:#050505;
 --line:#705919;
@@ -309,6 +310,19 @@ margin-bottom:4px;
 .stat{padding:10px}
 .wallet-action{font-size:11px;gap:4px}
 }
+
+select, option{background:#101010;color:#fff;color-scheme:dark}
+.speed-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.speed-opt{
+  background:#101010;border:1px solid #444;border-radius:12px;padding:12px 10px;
+  color:#ddd;text-align:center;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;
+}
+.speed-opt.active{
+  border-color:var(--g);background:rgba(255,211,61,0.12);color:var(--g);
+  box-shadow:0 0 12px rgba(255,211,61,0.18);
+}
+.speed-opt small{display:block;margin-top:4px;font-size:11px;font-weight:400;color:#aaa}
+.speed-opt.active small{color:#f5df8c}
 </style>
 </head>
 
@@ -571,14 +585,6 @@ SEND SCREENSHOT ON WHATSAPP
 </button>
 </div>
 
-<div class="stat" style="grid-column:1 / -1;border-color:rgba(255,211,61,0.55)">
-<div class="muted">⚡ FAST WITHDRAWAL WALLET <span style="color:var(--g)">(SPECIAL OFFERS &amp; REWARDS)</span></div>
-<div class="value" id="fastWithdrawBalance">₹0</div>
-<button class="wallet-action" onclick="selectFastWithdraw()">
-⚡ FAST WITHDRAW ›
-</button>
-</div>
-
 </div>
 
 <div id="acceptedAlert" class="notice-box hidden"></div>
@@ -641,7 +647,7 @@ and valid before submitting.
 
 <div class="panel">
 <h1>🎁 REDEEM AWARD CODE</h1>
-<p class="muted">Enter your gift/award code to get instant balance in your <strong class="gold">⚡ Fast Withdrawal Wallet</strong>.</p>
+<p class="muted">Enter your gift/award code to get instant balance in your <strong class="gold">Withdraw Wallet</strong>.</p>
 <div class="grid">
 <input id="userRedeemInput" placeholder="Enter code (e.g. ASTRA500)" style="text-transform:uppercase">
 <button class="btn" style="margin-top:0" type="button" onclick="redeemAwardCode()">REDEEM</button>
@@ -656,11 +662,11 @@ and valid before submitting.
 
 <div class="field">
 <label for="holder">Account Holder Name</label>
-  <input id="holder" placeholder="Enter account holder name" required>
+<input id="holder" placeholder="Enter account holder name" required>
 </div>
 
 <div class="field">
-<label for="bankName">Bank Name</label>
+  <label for="bankName">Bank Name</label>
 <input id="bankName" placeholder="Enter bank name" required>
 </div>
 
@@ -685,11 +691,19 @@ and valid before submitting.
 <h1>WITHDRAW FUNDS</h1>
 
 <div class="field">
-<label for="withdrawWalletType">Withdraw From</label>
-<select id="withdrawWalletType" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
-<option value="normal">Withdraw Wallet (Normal)</option>
-<option value="fast">⚡ Fast Withdrawal Wallet (Special Offers &amp; Rewards)</option>
-</select>
+<label>Withdrawal Speed (From Withdraw Wallet)</label>
+<input type="hidden" id="withdrawWalletType" value="normal">
+<div class="speed-grid">
+  <button type="button" id="wdSpeedNormalBtn" class="speed-opt active" onclick="selectWithdrawSpeed('normal')">
+    Normal Withdrawal
+    <small>Standard Processing</small>
+  </button>
+  <button type="button" id="wdSpeedFastBtn" class="speed-opt" onclick="selectWithdrawSpeed('fast')">
+    <span id="fastWithdrawOption">🔒 ⚡ Fast Withdrawal</span>
+    <small id="fastWithdrawSub">₹1,000 Premium Only</small>
+  </button>
+</div>
+<p class="muted hidden" id="fastLockNotice" style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(255,211,61,0.08);border:1px solid rgba(255,211,61,0.35);color:var(--g);font-size:13px"></p>
 </div>
 
 <div class="field">
@@ -985,8 +999,8 @@ import {
   where,
   orderBy,
   onSnapshot,
-    runTransaction,
-  serverTimestamp
+  runTransaction,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // ==========================================
@@ -1161,7 +1175,7 @@ async function logAdminAction(msg) {
   } catch (e) {
     console.error('Log error:', e);
   }
-}
+};
 
 window.toggleAuthMode = function() {
   authMode = authMode === 'login' ? 'signup' : 'login';
@@ -1314,13 +1328,13 @@ function startQrListener() {
   unsubPkgSettings = onSnapshot(doc(db, 'settings', 'packages'), (snap) => {
     if (snap.exists()) {
       const data = snap.data();
-        for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= 5; i++) {
         if (data[String(i)]) {
           packageInfo[i] = {
             amount: Number(data[String(i)].amount || packageInfo[i].amount),
             value: Number(data[String(i)].value || packageInfo[i].value),
             days: Number(data[String(i)].days || packageInfo[i].days),
-            offerDays: Number(data[String(i)].offerDays || 0),
+              offerDays: Number(data[String(i)].offerDays || 0),
             offerHours: Number(data[String(i)].offerHours || 0),
             offerMinutes: Number(data[String(i)].offerMinutes || 0),
             offerEndsAt: Number(data[String(i)].offerEndsAt || 0),
@@ -1643,7 +1657,7 @@ window.createAdminRedeemCode = async function() {
     const now = Date.now();
     const filtered = redeemCodesList.filter(c => c.code !== code);
     const nextList = [{
-        code,
+      code,
       amount: amt,
       createdAt: now,
       expiresAt: now + totalMs
@@ -1654,7 +1668,7 @@ window.createAdminRedeemCode = async function() {
     document.getElementById('adminRedeemAmtInput').value = '';
     msgEl.classList.remove('hidden');
     msgEl.style.color = 'var(--green)';
-    msgEl.textContent = `Code "${code}" created! Share it with users.`;
+      msgEl.textContent = `Code "${code}" created! Share it with users.`;
   } catch (e) {
     alert(e.message || 'Error creating redeem code.');
   }
@@ -1751,15 +1765,15 @@ window.redeemAwardCode = async function() {
       if (used.includes(code)) {
         throw new Error('You have already redeemed this code.');
       }
-      const curFast = Number(data.fastWithdrawWallet || 0);
+      const curWd = Number(data.withdrawWallet || 0);
       tx.update(userRef, {
-        fastWithdrawWallet: curFast + Number(found.amount || 0),
+        withdrawWallet: curWd + Number(found.amount || 0),
         redeemedCodes: [...used, code]
       });
     });
     if (inp) inp.value = '';
     msgEl.style.color = 'var(--green)';
-    msgEl.textContent = `🎉 Code "${code}" redeemed! ₹${Number(found.amount).toLocaleString('en-IN')} added to your ⚡ Fast Withdrawal Wallet!`;
+    msgEl.textContent = `🎉 Code "${code}" redeemed! ₹${Number(found.amount).toLocaleString('en-IN')} added to your Withdraw Wallet!`;
   } catch (e) {
     msgEl.style.color = '#c3c3c3';
     msgEl.textContent = e.message || 'Could not redeem code.';
@@ -1971,7 +1985,8 @@ window.renderAdminWithdrawals = function() {
     else if (w.status === 'REJECTED' || w.status === 'CANCELLED') tagClass = 'rejectedTag';
 
     const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
-      let actions = '';
+
+    let actions = '';
     if (w.status === 'PROCESSING') {
       actions = `
         <div class="grid" style="margin-top:10px">
@@ -1987,7 +2002,7 @@ window.renderAdminWithdrawals = function() {
           <button class="btn btn-red" style="grid-column:1 / -1" onclick="rejectAndRefundWithdrawal('${w.id}','REJECTED')">REJECT &amp; REFUND TO WALLET</button>
         </div>
       `;
-    } else if (w.status === 'ACCEPTED') {
+      } else if (w.status === 'ACCEPTED') {
       actions = `
         <div class="grid" style="margin-top:10px">
           <button class="btn btn-green" onclick="setWithdrawalStatus('${w.id}','SUCCESSFUL')">MARK SUCCESSFUL</button>
@@ -2043,7 +2058,7 @@ window.acceptWithdrawal = async function(wId) {
       if (!uSnap.exists() || !wSnap.exists()) throw new Error('Record not found.');
       if (wSnap.data().status !== 'PROCESSING') throw new Error('Already processed.');
 
-      const walletField = wSnap.data().walletType === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
+      const walletField = 'withdrawWallet';
       const currentBal = Number(uSnap.data()[walletField] || 0);
       const reqAmt = Number(wSnap.data().amount || 0);
       if (currentBal < reqAmt) throw new Error('User does not have enough wallet balance.');
@@ -2052,7 +2067,7 @@ window.acceptWithdrawal = async function(wId) {
       tx.update(wRef, { status: 'ACCEPTED' });
     });
     logAdminAction(`Accepted ₹${Number(w.amount || 0).toLocaleString('en-IN')} withdrawal (${w.userEmail || w.uid})`);
-    alert('Accepted! Balance deducted and user notified (72 hours message).');
+    alert('Accepted! Balance deducted and user notified (24 hours message).');
   } catch (e) {
     alert(e.message || 'Error accepting withdrawal.');
   }
@@ -2073,7 +2088,7 @@ window.approveCancelWithdrawal = async function(wId) {
       if (!uSnap.exists() || !wSnap.exists()) throw new Error('Record not found.');
       if (wSnap.data().status !== 'CANCEL REQUESTED') throw new Error('Cancel request already processed.');
 
-      const walletField = wSnap.data().walletType === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
+      const walletField = 'withdrawWallet';
       const currentBal = Number(uSnap.data()[walletField] || 0);
       const reqAmt = Number(wSnap.data().amount || 0);
       tx.update(userRef, { [walletField]: currentBal + reqAmt });
@@ -2104,7 +2119,7 @@ window.rejectAndRefundWithdrawal = async function(wId, targetStatus) {
         throw new Error('Only ACCEPTED or CANCEL REQUESTED withdrawals can be refunded here.');
       }
 
-      const walletField = wSnap.data().walletType === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
+      const walletField = 'withdrawWallet';
       const currentBal = Number(uSnap.data()[walletField] || 0);
       const reqAmt = Number(wSnap.data().amount || 0);
       tx.update(userRef, { [walletField]: currentBal + reqAmt });
@@ -2300,7 +2315,7 @@ window.renderAdminUsers = function() {
     const activeBox = document.getElementById('adminUserPkgs_' + openAdminPkgUid);
     if (activeBox && !activeBox.innerHTML) {
       adminLoadUserPackages(openAdminPkgUid);
-      }
+    }
   }
 };
 
@@ -2321,7 +2336,7 @@ window.adminAdjustWallet = async function(uid, sign) {
   if (!confirm(`${actionWord} ₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'to' : 'from'} ${labelMap[field]}?`)) return;
 
   try {
-    await runTransaction(db, async (tx) => {
+      await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', uid);
       const uSnap = await tx.get(userRef);
       if (!uSnap.exists()) throw new Error('User not found.');
@@ -2629,7 +2644,8 @@ window.handleQrUpload = function(event) {
   };
   reader.readAsDataURL(file);
 };
-  // USER PACKAGE PURCHASE
+
+// USER PACKAGE PURCHASE
 let pendingBuyPkgNum = null;
 
 window.buyPackage = function(n) {
@@ -2654,7 +2670,7 @@ window.buyPackage = function(n) {
       message.textContent = maxBuy === 1
         ? `You already have an active Package ${n}. You can buy it again after it expires.`
         : `You can only have ${maxBuy} active Package ${n} at a time.`;
-      return;
+        return;
     }
   }
 
@@ -2823,8 +2839,19 @@ function updateUserSummary() {
 function updateBalance() {
   document.getElementById('balance').textContent = '₹' + Number(userData.packageWallet || 0).toLocaleString('en-IN');
   document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
-  const fwdEl = document.getElementById('fastWithdrawBalance');
-  if (fwdEl) fwdEl.textContent = '₹' + Number(userData.fastWithdrawWallet || 0).toLocaleString('en-IN');
+  const fastOpt = document.getElementById('fastWithdrawOption');
+  const fastSub = document.getElementById('fastWithdrawSub');
+  if (fastOpt) {
+    fastOpt.textContent = getUserTier() === 'premium'
+      ? '⚡ Fast Withdrawal'
+      : '🔒 ⚡ Fast Withdrawal';
+  }
+  if (fastSub) {
+    fastSub.textContent = getUserTier() === 'premium'
+      ? 'Unlocked — Priority Payout'
+      : '₹1,000 Premium Only';
+  }
+  if (typeof window.onWithdrawModeChange === 'function') window.onWithdrawModeChange();
 
   const idEl = document.getElementById('userUniqueId');
   if (idEl) idEl.textContent = userData.userCode || '----------';
@@ -2957,7 +2984,7 @@ function renderPackages() {
         </div>
         <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
-          <p>Duration: ${item.days} Days</p>
+        <p>Duration: ${item.days} Days</p>
         <p>Time Remaining: <strong class="gold" id="timer_${item.id}">${formatCountdown(rem)}</strong></p>
         <p class="muted" style="margin:4px 0">Credits on: <strong style="color:#fff">${new Date(item.expiresAt || (item.purchaseDate + item.days * 86400000)).toLocaleString('en-IN')}</strong></p>
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
@@ -2977,7 +3004,7 @@ function renderPackages() {
         </div>
         <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
-        <p>Duration: ${item.days} Days</p>
+          <p>Duration: ${item.days} Days</p>
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
       </div>
     `).join('');
@@ -3009,9 +3036,9 @@ function renderWithdrawals() {
     if (hasAcceptedFast && !hasAcceptedNormal) {
       alertBox.textContent = '⚡ Your Fast Withdrawal request has been ACCEPTED. Priority payout will be credited to your bank account shortly.';
     } else if (hasAcceptedFast && hasAcceptedNormal) {
-      alertBox.textContent = '⚡ Fast Withdrawal accepted (priority payout shortly) & Normal Withdrawal accepted (within 72 hours).';
+      alertBox.textContent = '⚡ Fast Withdrawal accepted (priority payout shortly) & Normal Withdrawal accepted (within 24 hours).';
     } else {
-      alertBox.textContent = 'Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within 72 hours.';
+      alertBox.textContent = 'Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within 24 hours.';
     }
   } else {
     alertBox.classList.add('hidden');
@@ -3029,7 +3056,7 @@ function renderWithdrawals() {
       tagClass = 'acceptedTag';
       extraNote = item.walletType === 'fast'
         ? '<div class="notice-box">⚡ Fast Withdrawal Accepted! Priority payout — will be credited to your account shortly.</div>'
-        : '<div class="notice-box">Accepted! Amount will be credited to your account within 72 hours.</div>';
+        : '<div class="notice-box">Accepted! Amount will be credited to your account within 24 hours.</div>';
     } else if (item.status === 'CANCEL REQUESTED') {
       tagClass = 'processingTag';
       extraNote = '<div class="notice-box">Cancel request sent to Admin for approval.</div>';
@@ -3088,6 +3115,37 @@ window.saveBankDetails = async function(e) {
   bankMsg.style.color = 'var(--green)';
   bankMsg.textContent = 'Bank details saved successfully.';
   return false;
+};
+
+window.selectWithdrawSpeed = function(mode) {
+  const inp = document.getElementById('withdrawWalletType');
+  if (inp) inp.value = mode;
+  document.getElementById('wdSpeedNormalBtn')?.classList.toggle('active', mode === 'normal');
+  document.getElementById('wdSpeedFastBtn')?.classList.toggle('active', mode === 'fast');
+  onWithdrawModeChange();
+};
+
+window.onWithdrawModeChange = function() {
+  const sel = document.getElementById('withdrawWalletType');
+  const notice = document.getElementById('fastLockNotice');
+  if (!sel || !notice) return;
+  const tier = getUserTier();
+  if (sel.value === 'fast') {
+    notice.classList.remove('hidden');
+    if (tier === 'premium') {
+      notice.style.color = 'var(--green)';
+      notice.style.borderColor = 'rgba(46,204,113,0.45)';
+      notice.style.background = 'rgba(46,204,113,0.08)';
+      notice.textContent = '👑 Premium Active: ⚡ Fast Withdrawal is UNLOCKED for you!';
+    } else {
+      notice.style.color = 'var(--g)';
+      notice.style.borderColor = 'rgba(255,211,61,0.45)';
+      notice.style.background = 'rgba(255,211,61,0.08)';
+      notice.textContent = '🔒 Fast Withdrawal is locked! Activate 👑 Premium Pass (₹1,000) above to unlock ⚡ Fast Withdrawal.';
+    }
+  } else {
+    notice.classList.add('hidden');
+  }
 };
 
 window.requestWithdraw = function() {
@@ -3164,17 +3222,14 @@ window.requestWithdraw = function() {
     }
   }
 
-  const walletBal = walletType === 'fast'
-    ? Number(userData.fastWithdrawWallet || 0)
-    : Number(userData.withdrawWallet || 0);
+  const walletBal = Number(userData.withdrawWallet || 0);
   const pendingTotal = withdrawalItems
-    .filter(w => w.status === 'PROCESSING' && (w.walletType || 'normal') === walletType)
+    .filter(w => w.status === 'PROCESSING')
     .reduce((sum, w) => sum + Number(w.amount || 0), 0);
 
   if (amount + pendingTotal > walletBal) {
-    const label = walletType === 'fast' ? 'Fast Withdrawal Wallet' : 'Withdraw Wallet';
     msg.style.color = '#c3c3c3';
-    msg.textContent = `Amount exceeds your available ${label} balance (₹${Math.max(0, walletBal - pendingTotal).toLocaleString('en-IN')} available).`;
+    msg.textContent = `Amount exceeds your available Withdraw Wallet balance (₹${Math.max(0, walletBal - pendingTotal).toLocaleString('en-IN')} available).`;
     return;
   }
 
@@ -3193,7 +3248,7 @@ window.requestWithdraw = function() {
   pendingWithdrawAmount = amount;
   pendingWithdrawWalletType = walletType;
 
-  const walletLabel = walletType === 'fast' ? '⚡ Fast Withdrawal Wallet' : 'Withdraw Wallet (Normal)';
+  const walletLabel = walletType === 'fast' ? '⚡ Fast Withdrawal (Priority)' : 'Withdraw Wallet (Normal)';
   document.getElementById('modalSummary').innerHTML =
     'Wallet: <strong class="gold">' + walletLabel + '</strong><br>' +
     'Amount: <strong class="gold">₹' + amount.toLocaleString('en-IN') + '</strong><br>' +
