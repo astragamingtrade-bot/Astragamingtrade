@@ -298,7 +298,7 @@ cursor:pointer;
 }
 
 footer .active{color:var(--g)}
-  
+
 footer span{
 display:block;
 font-size:20px;
@@ -315,7 +315,7 @@ margin-bottom:4px;
 <body class="logged-out">
 
 <header>
-<div class="brand">♛ ASTRAGAMINGTRADE</div>
+<div class="brand" onclick="secretAdminTap()" style="cursor:pointer">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
 </header>
 
@@ -544,7 +544,14 @@ SEND SCREENSHOT ON WHATSAPP
 <section id="account" class="hidden">
 
 <div class="panel">
-<h1>MY ACCOUNT</h1>
+<div class="top" style="margin-bottom:12px">
+  <h1 style="margin:0">MY ACCOUNT</h1>
+  <span class="pill" id="userTierBadge">FREE USER</span>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;background:#101010;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px">
+  <span class="muted">User ID: <strong class="gold" id="userUniqueId" style="letter-spacing:1px">----------</strong></span>
+  <button type="button" onclick="copyUserUniqueId()" style="background:#1c1c1c;border:1px solid var(--line);color:var(--g);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">📋 COPY ID</button>
+</div>
 
 <div class="grid">
 
@@ -583,6 +590,56 @@ and valid before submitting.
 </div>
 
 <div class="panel">
+<h1>📊 MY ACCOUNT SUMMARY</h1>
+<div class="grid">
+  <div class="stat" style="padding:12px">
+    <div class="muted" style="font-size:11px">UPCOMING PAYOUT</div>
+    <div class="value" id="sumUpcomingPayout" style="font-size:19px;color:var(--green)">₹0</div>
+  </div>
+  <div class="stat" style="padding:12px">
+    <div class="muted" style="font-size:11px">TOTAL WITHDRAWN</div>
+    <div class="value" id="sumTotalWithdrawn" style="font-size:19px">₹0</div>
+  </div>
+  <div class="stat" style="padding:12px">
+    <div class="muted" style="font-size:11px">IN PROCESS (ACCEPTED)</div>
+    <div class="value" id="sumInProcess" style="font-size:19px;color:var(--blue)">₹0</div>
+  </div>
+  <div class="stat" style="padding:12px">
+    <div class="muted" style="font-size:11px">PENDING APPROVAL</div>
+    <div class="value" id="sumPending" style="font-size:19px;color:var(--orange)">₹0</div>
+  </div>
+  <div class="stat" style="padding:12px">
+    <div class="muted" style="font-size:11px">TOTAL DEPOSITED</div>
+    <div class="value" id="sumTotalDeposited" style="font-size:19px">₹0</div>
+  </div>
+  <div class="stat" style="padding:12px">
+    <div class="muted" style="font-size:11px">TOTAL INVESTED</div>
+    <div class="value" id="sumTotalInvested" style="font-size:19px">₹0</div>
+  </div>
+</div>
+</div>
+
+<div class="panel">
+<h1>👑 MEMBERSHIP PASS (30 DAYS)</h1>
+<p class="muted" id="membershipStatusText">Status: No Active Pass. Activate a pass using your Package Wallet.</p>
+<div class="grid" style="margin-top:12px">
+  <div class="stat" style="padding:12px">
+    <div class="muted" style="font-size:12px;font-weight:700">🛡️ ACTIVE PASS</div>
+    <div class="value" style="font-size:22px;margin:6px 0">₹500</div>
+    <p class="muted" style="font-size:12px;margin:4px 0">• Normal Withdraw: ₹50,000/day<br>• 🎁 Redeem Award Codes<br>• 30 Days Validity</p>
+    <button class="btn secondary" style="padding:10px;margin-top:8px" type="button" onclick="buyMembership('active')">ACTIVATE ₹500</button>
+  </div>
+  <div class="stat" style="padding:12px;border-color:var(--g)">
+    <div class="muted" style="font-size:12px;font-weight:700;color:var(--g)">👑 PREMIUM PASS</div>
+    <div class="value" style="font-size:22px;margin:6px 0">₹1,000</div>
+    <p class="muted" style="font-size:12px;margin:4px 0">• ⚡ Fast Withdrawal Unlocked<br>• Normal Withdraw: ₹1,00,000/day<br>• 🎁 Award Codes + VIP Support</p>
+    <button class="btn" style="padding:10px;margin-top:8px" type="button" onclick="buyMembership('premium')">GO PREMIUM ₹1,000</button>
+  </div>
+</div>
+<p class="muted hidden" id="membershipMsg" style="margin-top:10px"></p>
+</div>
+
+<div class="panel">
 <h1>🎁 REDEEM AWARD CODE</h1>
 <p class="muted">Enter your gift/award code to get instant balance in your <strong class="gold">⚡ Fast Withdrawal Wallet</strong>.</p>
 <div class="grid">
@@ -598,8 +655,8 @@ and valid before submitting.
 <form onsubmit="return saveBankDetails(event)">
 
 <div class="field">
- <label for="holder">Account Holder Name</label>
-<input id="holder" placeholder="Enter account holder name" required>
+<label for="holder">Account Holder Name</label>
+  <input id="holder" placeholder="Enter account holder name" required>
 </div>
 
 <div class="field">
@@ -663,8 +720,11 @@ and valid before submitting.
 
 <!-- SUPPORT -->
 <section id="support" class="panel hidden">
-<h1>SUPPORT</h1>
-<p>Need help with deposits, packages, or withdrawals? Contact our support team anytime.</p>
+<div class="top" style="margin-bottom:12px">
+  <h1 style="margin:0">SUPPORT</h1>
+  <span id="supportVipBadge" class="pill hidden">👑 VIP PRIORITY SUPPORT</span>
+</div>
+<p id="supportDescText">Need help with deposits, packages, or withdrawals? Contact our support team anytime.</p>
 <p>
 Email:
 <a style="color:var(--g)" href="mailto:astragamingtrade@gmail.com">
@@ -747,7 +807,7 @@ astragamingtrade@gmail.com
 <div id="adminUsersTab" class="panel hidden">
 <h2>USERS & WALLETS</h2>
 <div class="field" style="margin-bottom:10px">
-<input id="adminUserSearch" placeholder="Search by email or name..." oninput="renderAdminUsers()">
+<input id="adminUserSearch" placeholder="Search by 10-digit ID, email, or name..." oninput="renderAdminUsers()">
 </div>
 <div class="grid-3" style="margin-bottom:12px">
 <button class="btn" id="uFlt_ALL" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('ALL')">ALL</button>
@@ -897,11 +957,9 @@ astragamingtrade@gmail.com
 
 <button data-p="support" onclick="show('support')">
 <span>✉</span>Support
-  </button>
-  
-<button data-p="admin" onclick="show('admin')">
-<span>&#9881;&#xFE0E;</span>Admin
 </button>
+
+
 </footer>
 
 <script type="module">
@@ -927,7 +985,7 @@ import {
   where,
   orderBy,
   onSnapshot,
-  runTransaction,
+    runTransaction,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
@@ -998,6 +1056,84 @@ let siteNotice = { text: '', enabled: false, maintenance: false };
 let redeemCodesList = [];
 let unsubRedeemCodes = null;
 
+function generate10DigitId() {
+  return String(Math.floor(1000000000 + Math.random() * 9000000000));
+}
+
+function getUserTier() {
+  const tier = userData.membershipTier || 'none';
+  const exp = Number(userData.membershipExpiresAt || 0);
+  if ((tier === 'premium' || tier === 'active') && exp > Date.now()) {
+    return tier;
+  }
+  return 'none';
+}
+
+let adminTapCount = 0;
+let adminTapTimer = null;
+window.secretAdminTap = function() {
+  adminTapCount++;
+  clearTimeout(adminTapTimer);
+  adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2000);
+  if (adminTapCount >= 5) {
+    adminTapCount = 0;
+    show('admin');
+  }
+};
+
+window.copyUserUniqueId = async function() {
+  const id = userData.userCode || '';
+  if (!id) return;
+  try {
+    await navigator.clipboard.writeText(id);
+    alert('User ID ' + id + ' copied!');
+  } catch (e) {
+    prompt('Copy User ID:', id);
+  }
+};
+
+window.buyMembership = async function(tier) {
+  if (!currentUser) return;
+  if (userData.blocked) {
+    alert('Your account is restricted. Please contact Support.');
+    return;
+  }
+  const cost = tier === 'premium' ? 1000 : 500;
+  const label = tier === 'premium' ? '👑 PREMIUM PASS (₹1,000 / 30 Days)' : '🛡️ ACTIVE PASS (₹500 / 30 Days)';
+  const msgEl = document.getElementById('membershipMsg');
+  if (!confirm(`Activate ${label} using your Package Wallet?`)) return;
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', currentUser.uid);
+      const uSnap = await tx.get(userRef);
+      if (!uSnap.exists()) throw new Error('User record not found.');
+      const curPkg = Number(uSnap.data().packageWallet || 0);
+      if (curPkg < cost) {
+        throw new Error(`Insufficient Package Wallet balance. Add ₹${(cost - curPkg).toLocaleString('en-IN')} via Add Money to activate.`);
+      }
+      const now = Date.now();
+      const baseTime = Math.max(now, Number(uSnap.data().membershipExpiresAt || 0));
+      tx.update(userRef, {
+        packageWallet: curPkg - cost,
+        membershipTier: tier,
+        membershipExpiresAt: baseTime + 30 * 86400000
+      });
+    });
+    if (msgEl) {
+      msgEl.classList.remove('hidden');
+      msgEl.style.color = 'var(--green)';
+      msgEl.textContent = `🎉 ${label} activated for 30 days!`;
+    }
+  } catch (e) {
+    if (msgEl) {
+      msgEl.classList.remove('hidden');
+      msgEl.style.color = '#c3c3c3';
+      msgEl.textContent = e.message || 'Could not activate pass.';
+    }
+  }
+};
+
 window.forgotPassword = async function() {
   const email = document.getElementById('email').value.trim();
   const errEl = document.getElementById('err');
@@ -1066,9 +1202,13 @@ window.handleAuth = async function() {
       await setDoc(doc(db, 'users', cred.user.uid), {
         name: email.split('@')[0],
         email: email.toLowerCase(),
+        userCode: generate10DigitId(),
         packageWallet: 0,
         withdrawWallet: 0,
         fastWithdrawWallet: 0,
+        totalDeposited: 0,
+        membershipTier: 'none',
+        membershipExpiresAt: 0,
         bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' },
         createdAt: serverTimestamp()
       });
@@ -1174,7 +1314,7 @@ function startQrListener() {
   unsubPkgSettings = onSnapshot(doc(db, 'settings', 'packages'), (snap) => {
     if (snap.exists()) {
       const data = snap.data();
-      for (let i = 1; i <= 5; i++) {
+        for (let i = 1; i <= 5; i++) {
         if (data[String(i)]) {
           packageInfo[i] = {
             amount: Number(data[String(i)].amount || packageInfo[i].amount),
@@ -1198,7 +1338,7 @@ function startQrListener() {
     }
     applyPackagePricesToUI();
   });
-  
+
   if (unsubNotice) unsubNotice();
   unsubNotice = onSnapshot(doc(db, 'settings', 'notice'), (snap) => {
     const d = snap.exists() ? snap.data() : {};
@@ -1268,12 +1408,18 @@ onAuthStateChanged(auth, async (user) => {
     await setDoc(userRef, {
       name: user.displayName || user.email.split('@')[0],
       email: (user.email || '').toLowerCase(),
+      userCode: generate10DigitId(),
       packageWallet: 0,
       withdrawWallet: 0,
       fastWithdrawWallet: 0,
+      totalDeposited: 0,
+      membershipTier: 'none',
+      membershipExpiresAt: 0,
       bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' },
       createdAt: serverTimestamp()
     });
+  } else if (!snap.data().userCode) {
+    await updateDoc(userRef, { userCode: generate10DigitId() });
   }
 
   unsubUser = onSnapshot(userRef, (docSnap) => {
@@ -1284,11 +1430,27 @@ onAuthStateChanged(auth, async (user) => {
       `Hello Astragamingtrade Support Team,\n\nI have completed my wallet deposit payment via QR. Please find my payment screenshot attached for verification.\n\nRegistered Email: ${userData.email || user.email}\n\nThank you.`
     );
     document.getElementById('whatsappPayBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msgText}`;
-    const supMsg = encodeURIComponent(`Hello Astragamingtrade Support,
+    const tierNow = getUserTier();
+    const vipTag = tierNow === 'premium' ? ' [👑 PREMIUM VIP]' : (tierNow === 'active' ? ' [ACTIVE PASS]' : '');
+    const supMsg = encodeURIComponent(`Hello Astragamingtrade Support,${vipTag}
 
-I need assistance with my account (${userData.email || user.email}).`);
+User ID: ${userData.userCode || '-'}
+Email: ${userData.email || user.email}
+
+I need assistance with my account.`);
     const supBtn = document.getElementById('supportWhatsappBtn');
-    if (supBtn) supBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${supMsg}`;
+    const vipBadge = document.getElementById('supportVipBadge');
+    const supDesc = document.getElementById('supportDescText');
+    if (supBtn) {
+      supBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${supMsg}`;
+      supBtn.textContent = tierNow === 'premium' ? '👑 VIP PRIORITY WHATSAPP SUPPORT' : '💬 CHAT ON WHATSAPP SUPPORT';
+    }
+    if (vipBadge) vipBadge.classList.toggle('hidden', tierNow !== 'premium');
+    if (supDesc) {
+      supDesc.textContent = tierNow === 'premium'
+        ? 'As a 👑 Premium Member, you have Priority Customer Support access. Tap below for fast assistance.'
+        : 'Need help with deposits, packages, or withdrawals? Contact our support team anytime.';
+    }
 
     const blkEl = document.getElementById('userBlockedBanner');
     if (blkEl) blkEl.classList.toggle('hidden', !userData.blocked);
@@ -1481,7 +1643,7 @@ window.createAdminRedeemCode = async function() {
     const now = Date.now();
     const filtered = redeemCodesList.filter(c => c.code !== code);
     const nextList = [{
-      code,
+        code,
       amount: amt,
       createdAt: now,
       expiresAt: now + totalMs
@@ -1497,7 +1659,8 @@ window.createAdminRedeemCode = async function() {
     alert(e.message || 'Error creating redeem code.');
   }
 };
-  window.deleteAdminRedeemCode = async function(code) {
+
+window.deleteAdminRedeemCode = async function(code) {
   if (!confirm(`Delete redeem code "${code}"?`)) return;
   try {
     const nextList = redeemCodesList.filter(c => c.code !== code);
@@ -1546,6 +1709,13 @@ window.redeemAwardCode = async function() {
   if (!currentUser) return;
   if (userData.blocked) {
     alert('Your account is restricted. Please contact Support.');
+    return;
+  }
+  if (getUserTier() === 'none') {
+    const msgEl = document.getElementById('userRedeemMsg');
+    msgEl.classList.remove('hidden');
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = 'Active Pass (₹500) or Premium Pass (₹1,000) is required to redeem Award Codes.';
     return;
   }
   const inp = document.getElementById('userRedeemInput');
@@ -1797,12 +1967,11 @@ window.renderAdminWithdrawals = function() {
   box.innerHTML = list.map(w => {
     let tagClass = 'processingTag';
     if (w.status === 'ACCEPTED') tagClass = 'acceptedTag';
-      else if (w.status === 'SUCCESSFUL') tagClass = 'successfulTag';
+    else if (w.status === 'SUCCESSFUL') tagClass = 'successfulTag';
     else if (w.status === 'REJECTED' || w.status === 'CANCELLED') tagClass = 'rejectedTag';
 
     const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
-
-    let actions = '';
+      let actions = '';
     if (w.status === 'PROCESSING') {
       actions = `
         <div class="grid" style="margin-top:10px">
@@ -2007,7 +2176,7 @@ window.renderAdminUsers = function() {
   const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
   const box = document.getElementById('adminUsersList');
   const filtered = adminUsers.filter(u => {
-    const matchText = (u.email || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q);
+    const matchText = (u.email || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q) || (u.userCode || '').includes(q);
     if (!matchText) return false;
     if (adminUserFilter === 'BAL') {
       return Number(u.packageWallet || 0) > 0 || Number(u.withdrawWallet || 0) > 0 || Number(u.fastWithdrawWallet || 0) > 0;
@@ -2035,7 +2204,14 @@ window.renderAdminUsers = function() {
     <div class="packageRecord">
       <div class="top">
         <h2>${u.name || 'User'} ${u.blocked ? '<span class="rejectedTag" style="font-size:12px">[BLOCKED]</span>' : ''}</h2>
-        <span class="gold" style="font-size:12px;word-break:break-all">${u.email}</span>
+        <span class="gold" style="font-size:12px;word-break:break-all">ID: ${u.userCode || '-'} | ${u.email}</span>
+      </div>
+      <div style="margin:4px 0 8px;font-size:12px">
+        ${(u.membershipTier === 'premium' && Number(u.membershipExpiresAt || 0) > Date.now())
+          ? `<span class="activeTag">👑 PREMIUM (till ${new Date(u.membershipExpiresAt).toLocaleDateString('en-IN')})</span>`
+          : (u.membershipTier === 'active' && Number(u.membershipExpiresAt || 0) > Date.now())
+          ? `<span style="color:var(--blue);font-weight:700">🛡️ ACTIVE PASS ₹500 (till ${new Date(u.membershipExpiresAt).toLocaleDateString('en-IN')})</span>`
+          : '<span class="muted">Pass: None</span>'}
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px">
         <span style="background:#101010;border:1px solid var(--line);padding:5px 8px;border-radius:8px">Pkg: <strong class="gold">₹${Number(u.packageWallet || 0).toLocaleString('en-IN')}</strong></span>
@@ -2085,6 +2261,15 @@ window.renderAdminUsers = function() {
         </div>
 
         <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+          <p class="muted" style="margin-bottom:6px"><strong class="gold">👑 MEMBERSHIP PASS CONTROL</strong></p>
+          <div class="grid">
+            <button class="btn secondary" style="margin-top:0;padding:8px" onclick="adminSetMembership('${u.id}','active')">🛡️ GIVE ₹500 (30d)</button>
+            <button class="btn" style="margin-top:0;padding:8px" onclick="adminSetMembership('${u.id}','premium')">👑 GIVE ₹1,000 (30d)</button>
+            <button class="btn btn-red" style="grid-column:1 / -1;margin-top:0;padding:8px" onclick="adminSetMembership('${u.id}','none')">✖ REMOVE PASS</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
           <p class="muted" style="margin-bottom:6px"><strong class="gold">⚡ SEND REWARD (TO FAST WITHDRAWAL WALLET)</strong></p>
           <div class="grid">
             <input type="number" id="rewardAmt_${u.id}" placeholder="Reward ₹">
@@ -2097,7 +2282,7 @@ window.renderAdminUsers = function() {
         <p class="muted" style="margin-bottom:8px"><strong class="gold">ADD PACKAGE FOR USER</strong></p>
         <div class="grid">
           <select id="addPkgNum_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
-              ${pkgOptionsHtml}
+            ${pkgOptionsHtml}
           </select>
           <select id="addPkgStatus_${u.id}" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
             <option value="ACTIVE">ACTIVE</option>
@@ -2115,7 +2300,7 @@ window.renderAdminUsers = function() {
     const activeBox = document.getElementById('adminUserPkgs_' + openAdminPkgUid);
     if (activeBox && !activeBox.innerHTML) {
       adminLoadUserPackages(openAdminPkgUid);
-    }
+      }
   }
 };
 
@@ -2143,13 +2328,33 @@ window.adminAdjustWallet = async function(uid, sign) {
       const cur = Number(uSnap.data()[field] || 0);
       const next = cur + (sign * amt);
       if (next < 0) throw new Error('Insufficient balance in ' + labelMap[field] + '.');
-      tx.update(userRef, { [field]: next });
+      const upd = { [field]: next };
+      if (field === 'packageWallet' && sign > 0) {
+        upd.totalDeposited = Number(uSnap.data().totalDeposited || 0) + amt;
+      }
+      tx.update(userRef, upd);
     });
     if (amtInput) amtInput.value = '';
     logAdminAction(`${actionWord} ₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'to' : 'from'} ${labelMap[field]} (${uid})`);
     alert(`${labelMap[field]} updated!`);
   } catch (e) {
     alert(e.message || 'Error updating wallet.');
+  }
+};
+
+window.adminSetMembership = async function(uid, tier) {
+  const label = tier === 'premium' ? '👑 PREMIUM PASS (30 Days)' : (tier === 'active' ? '🛡️ ACTIVE PASS ₹500 (30 Days)' : 'REMOVE PASS');
+  if (!confirm(`Set user membership to ${label}?`)) return;
+  try {
+    const exp = tier === 'none' ? 0 : (Date.now() + 30 * 86400000);
+    await updateDoc(doc(db, 'users', uid), {
+      membershipTier: tier,
+      membershipExpiresAt: exp
+    });
+    logAdminAction(`Set membership ${tier} for (${uid})`);
+    alert('Membership updated!');
+  } catch (e) {
+    alert(e.message || 'Error updating membership.');
   }
 };
 
@@ -2397,7 +2602,7 @@ window.handleQrUpload = function(event) {
   const msg = document.getElementById('qrUploadMsg');
   msg.classList.remove('hidden');
   msg.style.color = 'var(--g)';
-    msg.textContent = 'Uploading QR...';
+  msg.textContent = 'Uploading QR...';
 
   const reader = new FileReader();
   reader.onload = function(e) {
@@ -2424,8 +2629,7 @@ window.handleQrUpload = function(event) {
   };
   reader.readAsDataURL(file);
 };
-
-// USER PACKAGE PURCHASE
+  // USER PACKAGE PURCHASE
 let pendingBuyPkgNum = null;
 
 window.buyPackage = function(n) {
@@ -2464,11 +2668,12 @@ window.buyPackage = function(n) {
   const wdAvail = Math.max(0, Number(userData.withdrawWallet || 0) - pendingNormal);
   const fastAvail = Math.max(0, Number(userData.fastWithdrawWallet || 0) - pendingFast);
 
+  const tier = getUserTier();
   const allowed = p.allowedWallets || defaultAllowedWallets();
   document.getElementById('buyBtnPkg').classList.toggle('hidden', !allowed.package);
-  document.getElementById('buyBtnWd').classList.toggle('hidden', !allowed.withdraw);
-  document.getElementById('buyBtnFast').classList.toggle('hidden', !allowed.fast);
-  document.getElementById('buyBtnMix').classList.toggle('hidden', !allowed.mix);
+  document.getElementById('buyBtnWd').classList.toggle('hidden', !allowed.withdraw || tier === 'none');
+  document.getElementById('buyBtnFast').classList.toggle('hidden', !allowed.fast || tier !== 'premium');
+  document.getElementById('buyBtnMix').classList.toggle('hidden', !allowed.mix || tier === 'none');
 
   pendingBuyPkgNum = n;
   document.getElementById('buyModalTitle').textContent = `BUY PACKAGE ${n}`;
@@ -2498,8 +2703,9 @@ window.confirmBuyPackage = async function(mode) {
   const message = document.getElementById('walletError' + n);
   errEl.classList.add('hidden');
 
+  const tier = getUserTier();
   const allowed = p.allowedWallets || defaultAllowedWallets();
-  if (!allowed[mode]) {
+  if (!allowed[mode] || (tier === 'none' && mode !== 'package') || (mode === 'fast' && tier !== 'premium')) {
     errEl.classList.remove('hidden');
     errEl.style.color = '#c3c3c3';
     errEl.textContent = 'This wallet option is not enabled for this package.';
@@ -2583,11 +2789,76 @@ window.confirmBuyPackage = async function(mode) {
   }
 };
 
+function updateUserSummary() {
+  const now = Date.now();
+  const activeItems = userPackages.filter(item => item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now));
+  const upcomingPay = activeItems.reduce((sum, it) => sum + Number(it.value || 0), 0);
+  const totalInvested = userPackages
+    .filter(item => item.status !== 'CANCELLED')
+    .reduce((sum, it) => sum + Number(it.amount || 0), 0);
+  const totalDeposited = Math.max(Number(userData.totalDeposited || 0), totalInvested);
+
+  const totalWithdrawn = withdrawalItems
+    .filter(w => w.status === 'SUCCESSFUL')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const inProcess = withdrawalItems
+    .filter(w => w.status === 'ACCEPTED' || w.status === 'CANCEL REQUESTED')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const pending = withdrawalItems
+    .filter(w => w.status === 'PROCESSING')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '₹' + val.toLocaleString('en-IN');
+  };
+  setTxt('sumUpcomingPayout', upcomingPay);
+  setTxt('sumTotalWithdrawn', totalWithdrawn);
+  setTxt('sumInProcess', inProcess);
+  setTxt('sumPending', pending);
+  setTxt('sumTotalDeposited', totalDeposited);
+  setTxt('sumTotalInvested', totalInvested);
+}
+
 function updateBalance() {
   document.getElementById('balance').textContent = '₹' + Number(userData.packageWallet || 0).toLocaleString('en-IN');
   document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
   const fwdEl = document.getElementById('fastWithdrawBalance');
   if (fwdEl) fwdEl.textContent = '₹' + Number(userData.fastWithdrawWallet || 0).toLocaleString('en-IN');
+
+  const idEl = document.getElementById('userUniqueId');
+  if (idEl) idEl.textContent = userData.userCode || '----------';
+
+  const tier = getUserTier();
+  const badgeEl = document.getElementById('userTierBadge');
+  const statusEl = document.getElementById('membershipStatusText');
+  if (badgeEl) {
+    if (tier === 'premium') {
+      badgeEl.textContent = '👑 PREMIUM';
+      badgeEl.style.borderColor = 'var(--g)';
+      badgeEl.style.color = 'var(--g)';
+    } else if (tier === 'active') {
+      badgeEl.textContent = '🛡️ ACTIVE PASS';
+      badgeEl.style.borderColor = 'var(--blue)';
+      badgeEl.style.color = 'var(--blue)';
+    } else {
+      badgeEl.textContent = 'FREE USER';
+      badgeEl.style.borderColor = '#777';
+      badgeEl.style.color = '#ccc';
+    }
+  }
+  if (statusEl) {
+    if (tier === 'premium') {
+      const daysLeft = Math.max(1, Math.ceil((Number(userData.membershipExpiresAt) - Date.now()) / 86400000));
+      statusEl.innerHTML = `<span class="activeTag">👑 PREMIUM PASS ACTIVE</span> (${daysLeft} days left — expires ${new Date(userData.membershipExpiresAt).toLocaleDateString('en-IN')})`;
+    } else if (tier === 'active') {
+      const daysLeft = Math.max(1, Math.ceil((Number(userData.membershipExpiresAt) - Date.now()) / 86400000));
+      statusEl.innerHTML = `<span style="color:var(--blue);font-weight:700">🛡️ ACTIVE PASS (₹500) ACTIVE</span> (${daysLeft} days left — expires ${new Date(userData.membershipExpiresAt).toLocaleDateString('en-IN')})`;
+    } else {
+      statusEl.textContent = 'Status: No Active Pass. Activate ₹500 Active Pass or ₹1,000 Premium Pass using your Package Wallet.';
+    }
+  }
+  updateUserSummary();
 }
 
 window.selectFastWithdraw = function() {
@@ -2669,6 +2940,7 @@ function renderPackages() {
     hPay.textContent = '₹' + totalPay.toLocaleString('en-IN');
   }
 
+  updateUserSummary();
   const activeList = document.getElementById('activeList');
   const expiredList = document.getElementById('expiredList');
 
@@ -2685,7 +2957,7 @@ function renderPackages() {
         </div>
         <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
-        <p>Duration: ${item.days} Days</p>
+          <p>Duration: ${item.days} Days</p>
         <p>Time Remaining: <strong class="gold" id="timer_${item.id}">${formatCountdown(rem)}</strong></p>
         <p class="muted" style="margin:4px 0">Credits on: <strong style="color:#fff">${new Date(item.expiresAt || (item.purchaseDate + item.days * 86400000)).toLocaleString('en-IN')}</strong></p>
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
@@ -2697,7 +2969,7 @@ function renderPackages() {
   if (expiredItems.length === 0) {
     expiredList.innerHTML = '<p class="muted">No expired packages yet.</p>';
   } else {
-      expiredList.innerHTML = expiredItems.map(item => `
+    expiredList.innerHTML = expiredItems.map(item => `
       <div class="packageRecord">
         <div class="top">
           <h2>♛ PACKAGE ${item.number}</h2>
@@ -2725,6 +2997,7 @@ function renderWithdrawals() {
       .reduce((s, w) => s + Number(w.amount || 0), 0);
     hWd.textContent = '₹' + paidSum.toLocaleString('en-IN');
   }
+  updateUserSummary();
   const list = document.getElementById('withdrawalList');
   const alertBox = document.getElementById('acceptedAlert');
   const acceptedItems = withdrawalItems.filter(i => i.status === 'ACCEPTED');
@@ -2836,11 +3109,23 @@ window.requestWithdraw = function() {
     return;
   }
 
+  const tier = getUserTier();
+  if (tier === 'none') {
+    msg.style.color = 'var(--red)';
+    msg.textContent = 'Active Pass (₹500) or Premium Pass (₹1,000) is required to withdraw. Activate your pass above using Package Wallet.';
+    return;
+  }
+  if (walletType === 'fast' && tier !== 'premium') {
+    msg.style.color = 'var(--red)';
+    msg.textContent = '⚡ Fast Withdrawal is exclusively for 👑 Premium (₹1,000) members. Upgrade to Premium above.';
+    return;
+  }
+
   if (walletType === 'normal') {
-    const MAX_WITHDRAW_LIMIT = 100000;
+    const MAX_WITHDRAW_LIMIT = tier === 'premium' ? 100000 : 50000;
     if (amount > MAX_WITHDRAW_LIMIT) {
       msg.style.color = '#c3c3c3';
-      msg.textContent = 'Maximum withdrawal limit is ₹1,00,000 per day.';
+      msg.textContent = `Maximum withdrawal limit is ₹${MAX_WITHDRAW_LIMIT.toLocaleString('en-IN')} per day for your plan.`;
       return;
     }
 
@@ -2850,13 +3135,13 @@ window.requestWithdraw = function() {
 
     if (activeUnsettledTotal >= MAX_WITHDRAW_LIMIT) {
       msg.style.color = '#c3c3c3';
-      msg.textContent = 'You already have ₹1,00,000 in pending/accepted withdrawals. Please wait until it is credited to your bank account before placing a new request.';
+      msg.textContent = `You already have ₹${MAX_WITHDRAW_LIMIT.toLocaleString('en-IN')} in pending/accepted withdrawals. Please wait until it is credited to your bank account before placing a new request.`;
       return;
     }
 
     if (amount + activeUnsettledTotal > MAX_WITHDRAW_LIMIT) {
       msg.style.color = '#c3c3c3';
-      msg.textContent = `Maximum withdrawal limit is ₹1,00,000. You can withdraw up to ₹${Math.max(0, MAX_WITHDRAW_LIMIT - activeUnsettledTotal).toLocaleString('en-IN')} right now.`;
+      msg.textContent = `Maximum withdrawal limit is ₹${MAX_WITHDRAW_LIMIT.toLocaleString('en-IN')}. You can withdraw up to ₹${Math.max(0, MAX_WITHDRAW_LIMIT - activeUnsettledTotal).toLocaleString('en-IN')} right now.`;
       return;
     }
 
@@ -2874,7 +3159,7 @@ window.requestWithdraw = function() {
 
     if (amount + todayTotal > MAX_WITHDRAW_LIMIT) {
       msg.style.color = '#c3c3c3';
-      msg.textContent = `Maximum withdrawal limit is ₹1,00,000 per day (₹${Math.max(0, MAX_WITHDRAW_LIMIT - todayTotal).toLocaleString('en-IN')} remaining today).`;
+      msg.textContent = `Maximum withdrawal limit is ₹${MAX_WITHDRAW_LIMIT.toLocaleString('en-IN')} per day (₹${Math.max(0, MAX_WITHDRAW_LIMIT - todayTotal).toLocaleString('en-IN')} remaining today).`;
       return;
     }
   }
@@ -2999,3 +3284,4 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
+  
