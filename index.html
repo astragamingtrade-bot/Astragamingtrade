@@ -762,10 +762,10 @@ astragamingtrade@gmail.com
       <strong class="gold" style="font-size:14px">💬 LIVE SUPPORT CHAT</strong>
       <div class="muted" id="supportChatUserInfo" style="font-size:11px">ID: ---------- • -</div>
     </div>
-    <span class="muted" style="font-size:11px">Reply yahan milega</span>
+    <span class="muted" style="font-size:11px"> </span>
   </div>
   <div id="supportChatMessages" class="chat-msgs">
-    <p class="muted center" style="margin:auto;font-size:12px">No messages yet. Message ya payment screenshot yahan bhejein!</p>
+    <p class="muted center" style="margin:auto;font-size:12px"> </p>
   </div>
   <div id="supportImgPreviewWrap" class="chat-preview hidden">
     <img id="supportImgPreview" src="" alt="Preview">
@@ -774,8 +774,8 @@ astragamingtrade@gmail.com
   </div>
   <div class="chat-input-row">
     <input type="file" id="supportImgInput" accept="image/*" class="hidden" onchange="onSupportImagePicked(event)">
-    <button type="button" class="chat-icon-btn" title="Gallery se Screenshot bhejein" onclick="document.getElementById('supportImgInput').click()">📷</button>
-    <input type="text" id="supportMsgInput" placeholder="Apna message likhein..." onkeydown="if(event.key==='Enter')sendUserSupportMessage()">
+    <button type="button" class="chat-icon-btn" title= onclick="document.getElementById('supportImgInput').click()">📷</button>
+    <input type="text" id="supportMsgInput" placeholder= onkeydown="if(event.key==='Enter')sendUserSupportMessage()">
     <button type="button" class="btn chat-send-btn" onclick="sendUserSupportMessage()">SEND</button>
   </div>
 </div>
@@ -952,7 +952,7 @@ astragamingtrade@gmail.com
 <!-- ADMIN SUPPORT CHAT -->
 <div id="adminChatTab" class="panel hidden">
   <h2>💬 USER SUPPORT CHATS</h2>
-  <p class="muted">Users ke messages &amp; payment screenshots yahan dekhein aur reply karein.</p>
+  <p class="muted"> &amp; </p>
   <input id="adminChatSearch" placeholder="Search user by ID, email, or name..." oninput="renderAdminChatList()" style="margin-bottom:10px">
   <div id="adminChatUserList" style="max-height:220px;overflow-y:auto;margin-bottom:12px"></div>
   <div id="adminChatThreadWrap" class="chat-wrap hidden">
@@ -3897,7 +3897,7 @@ function renderChatMessagesInto(containerId, items, viewerIsAdmin) {
   const box = document.getElementById(containerId);
   if (!box) return;
   if (!items || items.length === 0) {
-    box.innerHTML = '<p class="muted center" style="margin:auto;font-size:12px">No messages yet. Message ya payment screenshot yahan bhejein!</p>';
+    box.innerHTML = '<p class="muted center" style="margin:auto;font-size:12px"> </p>';
     return;
   }
   box.innerHTML = items.map(m => {
@@ -3952,7 +3952,7 @@ window.sendUserSupportMessage = async function() {
     });
     if (inp) inp.value = '';
     clearSupportImage();
-    if (st) { st.style.color = 'var(--green)'; st.textContent = 'Sent! Support team jaldi reply karegi.'; setTimeout(() => { st.textContent = ''; }, 3000); }
+    if (st) { st.style.color = 'var(--green)'; st.textContent = ; setTimeout(() => { st.textContent = ''; }, 3000); }
   } catch (e) {
     if (st) { st.style.color = 'var(--red)'; st.textContent = e.message || 'Could not send message.'; }
   }
@@ -3982,7 +3982,7 @@ window.renderAdminChatList = function() {
   ) : pool;
 
   if (filtered.length === 0) {
-    box.innerHTML = '<p class="muted" style="font-size:12px">Abhi kisi user ne support chat message nahi bheja hai.</p>';
+    box.innerHTML = '<p class="muted" style="font-size:12px"> </p>';
     return;
   }
 
