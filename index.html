@@ -3870,7 +3870,166 @@ function compressChatImage(file) {
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+window.openImgLightbox = function(src) {
+  const img = document.getElementById('imgLightboxTarget');
+  if (!img) return;
+  img.src = src;
+  document.getElementById('imgLightboxModal')?.classList.remove('hidden');
+};
+
+window.onSupportImagePicked = async function(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    pendingSupportImgData = await compressChatImage(file);
+    document.getElementById('supportImgPreview').src = pendingSupportImgData;
+    document.getElementById('supportImgPreviewWrap').classList.remove('hidden');
+  } catch (err) {
+    alert(err.message || 'Could not load screenshot.');
+  }
+  e.target.value = '';
+};
+window.clearSupportImage = function() {
+  pendingSupportImgData = '';
+  document.getElementById('supportImgPreviewWrap')?.classList.add('hidden');
+};
+
+function renderChatMessagesInto(containerId, items, viewerIsAdmin) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  if (!items || items.length === 0) {
+    box.innerHTML = '<p class="muted center" style="margin:auto;font-size:12px">No messages yet. Send a message or payment screenshot here.</p>';
+    return;
+  }
+  box.innerHTML = items.map(m => {
+    const isSelf = viewerIsAdmin ? (m.sender === 'admin') : (m.sender === 'user');
+    const cls = isSelf ? 'user' : 'admin';
+    const label = m.sender === 'admin' ? '👑 Support Admin' : 'You';
+    const dt = m.createdAtMs ? new Date(m.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+    const imgHtml = m.imageData ? `<img src="${m.imageData}" alt="Payment Screenshot" onclick="openImgLightbox(this.src)">` : '';
+    const txtHtml = m.text ? `<div>${escapeChatHtml(m.text)}</div>` : '';
+    const userTag = (viewerIsAdmin && m.sender === 'user')
+      ? `ID: ${escapeChatHtml(m.userCode || '-')} • ${escapeChatHtml(m.userEmail || '-')}`
+      : (m.sender === 'admin' ? '👑 Admin' : 'You');
+    return `<div class="chat-bubble ${cls}">${txtHtml}${imgHtml}<div class="chat-meta">${userTag} • ${dt}</div></div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderUserSupportChat() {
+  const infoEl = document.getElementById('supportChatUserInfo');
+  if (infoEl) {
+    const uidTxt = userData.userCode || '----------';
+    const mailTxt = userData.email || (currentUser ? currentUser.email : '-');
+    infoEl.textContent = `ID: ${uidTxt} • ${mailTxt}`;
+  }
+  renderChatMessagesInto('supportChatMessages', supportChatItems, false);
+}
+
+window.sendUserSupportMessage = async function() {
+  if (!currentUser) return;
+  const inp = document.getElementById('supportMsgInput');
+  const st = document.getElementById('supportChatStatus');
+  const text = (inp?.value || '').trim();
+  const imageData = pendingSupportImgData;
+  if (!text && !imageData) return;
+
+  if (st) { st.style.color = 'var(--g)'; st.textContent = 'Sending...'; }
+  try {
+    const nowMs = Date.now();
+    await addDoc(collection(db, 'users', currentUser.uid, 'supportChat'), {
+      sender: 'user',
+      userCode: userData.userCode || '',
+      userEmail: userData.email || currentUser.email || '',
+      text,
+      imageData: imageData || '',
+      createdAtMs: nowMs,
+      createdAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, 'users', currentUser.uid), {
+      lastSupportAt: nowMs,
+      lastSupportMsg: text || '📷 Payment Screenshot',
+      supportUnreadForAdmin: true
+    });
+    if (inp) inp.value = '';
+    clearSupportImage();
+    if (st) { st.style.color = 'var(--green)'; st.textContent = 'Sent! Our support team will reply shortly.'; setTimeout(() => { st.textContent = ''; }, 3000); }
+  } catch (e) {
+    if (st) { st.style.color = 'var(--red)'; st.textContent = e.message || 'Could not send message.'; }
+  }
+};
+
+window.renderAdminChatList = function() {
+  const box = document.getElementById('adminChatUserList');
+  const badge = document.getElementById('adminUnreadChatBadge');
+  const q = (document.getElementById('adminChatSearch')?.value || '').trim().toLowerCase();
+
+  const chatUsers = adminUsers
+    .filter(u => Number(u.lastSupportAt || 0) > 0)
+    .sort((a, b) => Number(b.lastSupportAt || 0) - Number(a.lastSupportAt || 0));
+
+  const unreadCount = chatUsers.filter(u => u.supportUnreadForAdmin).length;
+  if (badge) {
+    badge.textContent = String(unreadCount);
+    badge.classList.toggle('hidden', unreadCount === 0);
+  }
+  if (!box) return;
+
+  const pool = q ? [...adminUsers].sort((a, b) => Number(b.lastSupportAt || 0) - Number(a.lastSupportAt || 0)) : chatUsers;
+  const filtered = q ? pool.filter(u =>
+    (u.email || '').toLowerCase().includes(q) ||
+    (u.name || '').toLowerCase().includes(q) ||
+    String(u.userCode || '').includes(q)
+  ) : pool;
+
+  if (filtered.length === 0) {
+    box.innerHTML = '<p class="muted" style="font-size:12px">No support chat messages from users yet.</p>';
+    return;
+  }
+
+  box.innerHTML = filtered.map(u => `
+    <div class="chat-user-item ${adminActiveChatUid === u.id ? 'active' : ''}" onclick="openAdminChatThread('${u.id}')">
+      <div style="min-width:0">
+        <strong style="font-size:13px">${escapeChatHtml(u.name || 'User')} ${u.supportUnreadForAdmin ? '<span class="unread-dot">NEW</span>' : ''}</strong>
+        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ID: <strong class="gold">${escapeChatHtml(u.userCode || '-')}</strong> • ${escapeChatHtml(u.email || '-')}</div>
+        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeChatHtml(u.lastSupportMsg || '')}</div>
+      </div>
+      <span class="gold" style="font-size:11px;flex-shrink:0">${new Date(Number(u.lastSupportAt || 0)).toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' })}</span>
+    </div>
+  `).join('');
+};
+
+window.openAdminChatThread = async function(uid) {
+  adminActiveChatUid = uid;
+  const u = adminUsers.find(x => x.id === uid);
+  document.getElementById('adminChatThreadWrap')?.classList.remove('hidden');
+  document.getElementById('adminChatActiveName').textContent = u ? (u.name || u.email || 'User') : 'User';
+  document.getElementById('adminChatActiveSub').textContent = u ? `ID: ${u.userCode || '-'} • ${u.email || ''}` : '';
+
+  if (unsubAdminChat) { unsubAdminChat(); unsubAdminChat = null; }
+  const q = query(collection(db, 'users', uid, 'supportChat'), orderBy('createdAtMs', 'asc'));
+  unsubAdminChat = onSnapshot(q, (qSnap) => {
+    adminChatItems = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderChatMessagesInto('adminChatMessages', adminChatItems, true);
+  });
+
+  if (u && u.supportUnreadForAdmin) {
+    try { await updateDoc(doc(db, 'users', uid), { supportUnreadForAdmin: false }); } catch (e) {}
+  }
+  const profEl = document.getElementById('adminChatProfilePanel');
+  if (profEl && !profEl.classList.contains('hidden')) renderAdminChatProfile(uid);
+  renderAdminChatList();
 };
 
 window.closeAdminChatThread = function() {
