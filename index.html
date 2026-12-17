@@ -332,7 +332,6 @@ select, option{background:#101010;color:#fff;color-scheme:dark}
 <div class="brand" onclick="secretAdminTap()" style="cursor:pointer">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
 </header>
-
 <main>
 
 <!-- LOGIN / CREATE NEW ACCOUNT -->
@@ -666,7 +665,7 @@ and valid before submitting.
 </div>
 
 <div class="field">
-  <label for="bankName">Bank Name</label>
+<label for="bankName">Bank Name</label>
 <input id="bankName" placeholder="Enter bank name" required>
 </div>
 
@@ -696,7 +695,7 @@ and valid before submitting.
 <div class="speed-grid">
   <button type="button" id="wdSpeedNormalBtn" class="speed-opt active" onclick="selectWithdrawSpeed('normal')">
     Normal Withdrawal
-    <small>Standard Processing</small>
+    <small id="normalWithdrawSub">Free: ₹10k/72h • Pass: 24h</small>
   </button>
   <button type="button" id="wdSpeedFastBtn" class="speed-opt" onclick="selectWithdrawSpeed('fast')">
     <span id="fastWithdrawOption">🔒 ⚡ Fast Withdrawal</span>
@@ -1000,9 +999,8 @@ import {
   orderBy,
   onSnapshot,
   runTransaction,
-    serverTimestamp
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
 // ==========================================
 // 1. APNA FIREBASE CONFIG YAHAN PASTE KAREIN
 // ==========================================
@@ -1175,7 +1173,7 @@ async function logAdminAction(msg) {
   } catch (e) {
     console.error('Log error:', e);
   }
-};
+}
 
 window.toggleAuthMode = function() {
   authMode = authMode === 'login' ? 'signup' : 'login';
@@ -1334,7 +1332,7 @@ function startQrListener() {
             amount: Number(data[String(i)].amount || packageInfo[i].amount),
             value: Number(data[String(i)].value || packageInfo[i].value),
             days: Number(data[String(i)].days || packageInfo[i].days),
-              offerDays: Number(data[String(i)].offerDays || 0),
+            offerDays: Number(data[String(i)].offerDays || 0),
             offerHours: Number(data[String(i)].offerHours || 0),
             offerMinutes: Number(data[String(i)].offerMinutes || 0),
             offerEndsAt: Number(data[String(i)].offerEndsAt || 0),
@@ -1668,7 +1666,7 @@ window.createAdminRedeemCode = async function() {
     document.getElementById('adminRedeemAmtInput').value = '';
     msgEl.classList.remove('hidden');
     msgEl.style.color = 'var(--green)';
-      msgEl.textContent = `Code "${code}" created! Share it with users.`;
+    msgEl.textContent = `Code "${code}" created! Share it with users.`;
   } catch (e) {
     alert(e.message || 'Error creating redeem code.');
   }
@@ -2002,7 +2000,7 @@ window.renderAdminWithdrawals = function() {
           <button class="btn btn-red" style="grid-column:1 / -1" onclick="rejectAndRefundWithdrawal('${w.id}','REJECTED')">REJECT &amp; REFUND TO WALLET</button>
         </div>
       `;
-      } else if (w.status === 'ACCEPTED') {
+    } else if (w.status === 'ACCEPTED') {
       actions = `
         <div class="grid" style="margin-top:10px">
           <button class="btn btn-green" onclick="setWithdrawalStatus('${w.id}','SUCCESSFUL')">MARK SUCCESSFUL</button>
@@ -2019,9 +2017,10 @@ window.renderAdminWithdrawals = function() {
       `;
     }
 
+    const wHrs = w.payoutHours ? `${w.payoutHours}h` : (w.userTier === 'none' ? '72h' : '24h');
     const wTag = w.walletType === 'fast'
-      ? '<span style="color:var(--g);font-weight:700;font-size:12px">⚡ FAST WITHDRAWAL</span>'
-      : '<span class="muted" style="font-size:12px">Normal Withdraw Wallet</span>';
+      ? '<span style="color:var(--g);font-weight:700;font-size:12px">⚡ FAST WITHDRAWAL (Priority)</span>'
+      : `<span class="muted" style="font-size:12px">Normal Withdraw (${w.userTier === 'none' ? 'FREE USER — ' : ''}${wHrs})</span>`;
 
     return `
       <div class="packageRecord">
@@ -2067,7 +2066,8 @@ window.acceptWithdrawal = async function(wId) {
       tx.update(wRef, { status: 'ACCEPTED' });
     });
     logAdminAction(`Accepted ₹${Number(w.amount || 0).toLocaleString('en-IN')} withdrawal (${w.userEmail || w.uid})`);
-    alert('Accepted! Balance deducted and user notified (24 hours message).');
+    const pHrs = w.walletType === 'fast' ? 'Fast payout shortly' : ((w.payoutHours || (w.userTier === 'none' ? 72 : 24)) + ' hours message');
+    alert('Accepted! Balance deducted and user notified (' + pHrs + ').');
   } catch (e) {
     alert(e.message || 'Error accepting withdrawal.');
   }
@@ -2336,7 +2336,7 @@ window.adminAdjustWallet = async function(uid, sign) {
   if (!confirm(`${actionWord} ₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'to' : 'from'} ${labelMap[field]}?`)) return;
 
   try {
-      await runTransaction(db, async (tx) => {
+    await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', uid);
       const uSnap = await tx.get(userRef);
       if (!uSnap.exists()) throw new Error('User not found.');
@@ -2670,7 +2670,7 @@ window.buyPackage = function(n) {
       message.textContent = maxBuy === 1
         ? `You already have an active Package ${n}. You can buy it again after it expires.`
         : `You can only have ${maxBuy} active Package ${n} at a time.`;
-        return;
+      return;
     }
   }
 
@@ -2851,6 +2851,13 @@ function updateBalance() {
       ? 'Unlocked — Priority Payout'
       : '₹1,000 Premium Only';
   }
+  const normSub = document.getElementById('normalWithdrawSub');
+  if (normSub) {
+    const t = getUserTier();
+    normSub.textContent = t === 'premium'
+      ? 'Up to ₹1,00,000/day • 24h'
+      : (t === 'active' ? 'Up to ₹50,000/day • 24h' : 'Free Limit: ₹10,000/day • 72h');
+  }
   if (typeof window.onWithdrawModeChange === 'function') window.onWithdrawModeChange();
 
   const idEl = document.getElementById('userUniqueId');
@@ -3004,7 +3011,7 @@ function renderPackages() {
         </div>
         <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
-          <p>Duration: ${item.days} Days</p>
+        <p>Duration: ${item.days} Days</p>
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
       </div>
     `).join('');
@@ -3031,14 +3038,15 @@ function renderWithdrawals() {
   const hasAcceptedNormal = acceptedItems.some(i => (i.walletType || 'normal') !== 'fast');
   const hasAcceptedFast = acceptedItems.some(i => i.walletType === 'fast');
 
+  const normalHours = getUserTier() === 'none' ? 72 : 24;
   if (acceptedItems.length > 0) {
     alertBox.classList.remove('hidden');
     if (hasAcceptedFast && !hasAcceptedNormal) {
       alertBox.textContent = '⚡ Your Fast Withdrawal request has been ACCEPTED. Priority payout will be credited to your bank account shortly.';
     } else if (hasAcceptedFast && hasAcceptedNormal) {
-      alertBox.textContent = '⚡ Fast Withdrawal accepted (priority payout shortly) & Normal Withdrawal accepted (within 24 hours).';
+      alertBox.textContent = `⚡ Fast Withdrawal accepted (priority payout shortly) & Normal Withdrawal accepted (within ${normalHours} hours).`;
     } else {
-      alertBox.textContent = 'Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within 24 hours.';
+      alertBox.textContent = `Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within ${normalHours} hours.`;
     }
   } else {
     alertBox.classList.add('hidden');
@@ -3054,9 +3062,10 @@ function renderWithdrawals() {
     let extraNote = '';
     if (item.status === 'ACCEPTED') {
       tagClass = 'acceptedTag';
+      const itemHours = Number(item.payoutHours || (getUserTier() === 'none' ? 72 : 24));
       extraNote = item.walletType === 'fast'
         ? '<div class="notice-box">⚡ Fast Withdrawal Accepted! Priority payout — will be credited to your account shortly.</div>'
-        : '<div class="notice-box">Accepted! Amount will be credited to your account within 24 hours.</div>';
+        : `<div class="notice-box">Accepted! Amount will be credited to your account within ${itemHours} hours.</div>`;
     } else if (item.status === 'CANCEL REQUESTED') {
       tagClass = 'processingTag';
       extraNote = '<div class="notice-box">Cancel request sent to Admin for approval.</div>';
@@ -3168,11 +3177,6 @@ window.requestWithdraw = function() {
   }
 
   const tier = getUserTier();
-  if (tier === 'none') {
-    msg.style.color = 'var(--red)';
-    msg.textContent = 'Active Pass (₹500) or Premium Pass (₹1,000) is required to withdraw. Activate your pass above using Package Wallet.';
-    return;
-  }
   if (walletType === 'fast' && tier !== 'premium') {
     msg.style.color = 'var(--red)';
     msg.textContent = '⚡ Fast Withdrawal is exclusively for 👑 Premium (₹1,000) members. Upgrade to Premium above.';
@@ -3180,7 +3184,7 @@ window.requestWithdraw = function() {
   }
 
   if (walletType === 'normal') {
-    const MAX_WITHDRAW_LIMIT = tier === 'premium' ? 100000 : 50000;
+    const MAX_WITHDRAW_LIMIT = tier === 'premium' ? 100000 : (tier === 'active' ? 50000 : 10000);
     if (amount > MAX_WITHDRAW_LIMIT) {
       msg.style.color = '#c3c3c3';
       msg.textContent = `Maximum withdrawal limit is ₹${MAX_WITHDRAW_LIMIT.toLocaleString('en-IN')} per day for your plan.`;
@@ -3313,12 +3317,16 @@ window.confirmWithdraw = async function() {
   const amount = pendingWithdrawAmount;
   const walletType = pendingWithdrawWalletType || 'normal';
 
+  const tierNow = getUserTier();
+  const payoutHours = walletType === 'fast' ? 0 : (tierNow === 'none' ? 72 : 24);
   await addDoc(collection(db, 'withdrawals'), {
     uid: currentUser.uid,
     userEmail: userData.email || currentUser.email,
     userName: userData.name || '',
     amount,
     walletType,
+    payoutHours,
+    userTier: tierNow,
     holder,
     bankName,
     account,
@@ -3339,4 +3347,3 @@ window.confirmWithdraw = async function() {
 
 </body>
 </html>
-  
