@@ -143,14 +143,6 @@ border:1px solid var(--line);
 .btn-blue{background:var(--blue);color:#031a30}
 .btn-red{background:var(--red);color:#fff}
 
-.whatsapp-btn{
-background:linear-gradient(100deg,#25d366,#62f096);
-color:#072310;
-display:block;
-text-align:center;
-text-decoration:none;
-}
-
 .field{margin:15px 0}
 
 label{display:block;margin-bottom:8px}
@@ -354,12 +346,48 @@ select, option{background:#101010;color:#fff;color-scheme:dark}
 .drawer-row{
   display:flex;justify-content:space-between;align-items:center;gap:8px;
 }
+
 .chip-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .chip-btn{
   background:#151515;border:1px solid var(--line);color:var(--g);
   border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700;cursor:pointer;
 }
 .chip-btn:active{background:rgba(255,211,61,0.18)}
+
+/* === SUPPORT CHAT & GST BILL === */
+.chat-wrap{background:#0b0b0b;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.chat-head{padding:10px 14px;background:#141414;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.chat-msgs{height:320px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#080808}
+.chat-bubble{max-width:82%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45;word-break:break-word}
+.chat-bubble.user{align-self:flex-end;background:rgba(255,211,61,0.16);border:1px solid rgba(255,211,61,0.45);color:#fff;border-bottom-right-radius:3px}
+.chat-bubble.admin{align-self:flex-start;background:#171717;border:1px solid #444;color:#fff;border-bottom-left-radius:3px}
+.chat-bubble img{display:block;max-width:100%;max-height:220px;border-radius:8px;margin-top:6px;border:1px solid rgba(255,211,61,0.3);cursor:pointer}
+.chat-meta{font-size:10px;color:#999;margin-top:4px;text-align:right}
+.chat-bubble.admin .chat-meta{text-align:left}
+.chat-preview{padding:8px 12px;background:#121212;border-top:1px solid #333;display:flex;align-items:center;gap:10px}
+.chat-preview img{width:46px;height:46px;object-fit:cover;border-radius:6px;border:1px solid var(--g)}
+.chat-input-row{display:flex;gap:8px;padding:10px;background:#111;border-top:1px solid var(--line);align-items:center}
+.chat-icon-btn{width:42px;height:42px;flex-shrink:0;border-radius:10px;border:1px solid var(--line);background:#1b1b1b;color:var(--g);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.chat-input-row input[type=text]{flex:1;padding:10px 12px;background:#090909;border:1px solid #555;border-radius:10px;color:#fff;font-size:14px}
+.chat-send-btn{width:auto;margin:0;padding:10px 14px;flex-shrink:0;font-size:13px}
+.chat-user-item{padding:11px 12px;border:1px solid #333;border-radius:10px;background:#101010;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chat-user-item.active{border-color:var(--g);background:rgba(255,211,61,0.08)}
+.gst-box{margin-top:10px;padding:11px 12px;border-radius:10px;background:#0d0d0d;border:1px solid rgba(255,211,61,0.35);font-size:13px}
+.gst-row{display:flex;justify-content:space-between;padding:3px 0;color:#d6d6d6}
+.gst-row.total{border-top:1px dashed #555;margin-top:6px;padding-top:7px;font-weight:800;font-size:14px;color:var(--g)}
+.bill-paper{background:#0b0b0b;border:1px solid var(--g);border-radius:12px;padding:14px;color:#fff;font-size:13px}
+.bill-head{text-align:center;border-bottom:1px solid #444;padding-bottom:10px;margin-bottom:10px}
+.bill-head h2{margin:0;color:var(--g);font-size:18px;letter-spacing:1px}
+.bill-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,211,61,0.16);color:var(--g);border:1px solid rgba(255,211,61,0.4);margin-top:4px}
+.lightbox-img{max-width:95vw;max-height:85vh;border-radius:10px;border:2px solid var(--g)}
+.unread-dot{display:inline-block;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;margin-left:5px}
+
+
+.chat-profile-panel{padding:12px;background:#0e0e0e;border-bottom:1px solid var(--g);max-height:360px;overflow-y:auto}
+.chat-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.chat-mini-input{width:100%;padding:7px 9px;background:#080808;border:1px solid #555;border-radius:8px;color:#fff;font-size:12px}
+.chat-mini-card{padding:8px 10px;border:1px solid #333;border-radius:8px;background:#121212;margin-top:7px;font-size:12px}
+
 </style>
 </head>
 
@@ -569,7 +597,7 @@ EXPIRED PACKAGES
 <section id="qrpage" class="panel hidden">
 <h1>ADD MONEY</h1>
 <p class="muted">
-Scan the QR code below to pay, then send your payment screenshot on WhatsApp for verification.
+Scan the QR code below to pay, then send your payment screenshot in Live Support Chat for verification.
 </p>
 
 <div class="qr">
@@ -582,9 +610,9 @@ QR image not available.
 </div>
 </div>
 
-<a id="whatsappPayBtn" class="btn whatsapp-btn" target="_blank" rel="noopener">
-SEND SCREENSHOT ON WHATSAPP
-</a>
+<button type="button" class="btn" onclick="show('support')">
+💬 SEND SCREENSHOT IN SUPPORT CHAT
+</button>
 
 <button class="btn secondary" onclick="show('account')">
 ← BACK TO ACCOUNT
@@ -653,7 +681,8 @@ SEND SCREENSHOT ON WHATSAPP
   <button type="button" class="chip-btn" onclick="setWithdrawChip(5000)">₹5,000</button>
   <button type="button" class="chip-btn" onclick="setWithdrawChip('max')">MAX</button>
 </div>
-<input id="withdrawAmountInput" type="number" inputmode="numeric" placeholder="Enter amount to withdraw">
+<input id="withdrawAmountInput" type="number" inputmode="numeric" placeholder="Enter amount to withdraw" oninput="updateWithdrawGstPreview()">
+<div id="withdrawGstPreview" class="gst-box hidden"></div>
 <p class="muted hidden" id="freeUpgradeNudge" style="margin:8px 0 0;font-size:12px;color:var(--g)">Want ₹50k–₹1L daily limit &amp; 24h/Fast payout? Tap <strong style="color:#fff">☰</strong> above → Membership Pass.</p>
 </div>
 
@@ -727,9 +756,31 @@ Email:
 astragamingtrade@gmail.com
 </a>
 </p>
-<a id="supportWhatsappBtn" class="btn whatsapp-btn" target="_blank" rel="noopener">
-💬 CHAT ON WHATSAPP SUPPORT
-</a>
+<div class="chat-wrap">
+  <div class="chat-head">
+    <div>
+      <strong class="gold" style="font-size:14px">💬 LIVE SUPPORT CHAT</strong>
+      <div class="muted" id="supportChatUserInfo" style="font-size:11px">ID: ---------- • -</div>
+    </div>
+    <span class="muted" style="font-size:11px">Reply yahan milega</span>
+  </div>
+  <div id="supportChatMessages" class="chat-msgs">
+    <p class="muted center" style="margin:auto;font-size:12px">No messages yet. Message ya payment screenshot yahan bhejein!</p>
+  </div>
+  <div id="supportImgPreviewWrap" class="chat-preview hidden">
+    <img id="supportImgPreview" src="" alt="Preview">
+    <span class="muted" style="font-size:12px;flex:1">Screenshot ready to send</span>
+    <button type="button" onclick="clearSupportImage()" style="background:#2a1111;border:1px solid var(--red);color:#fff;border-radius:8px;padding:4px 9px;cursor:pointer">✕</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="file" id="supportImgInput" accept="image/*" class="hidden" onchange="onSupportImagePicked(event)">
+    <button type="button" class="chat-icon-btn" title="Gallery se Screenshot bhejein" onclick="document.getElementById('supportImgInput').click()">📷</button>
+    <input type="text" id="supportMsgInput" placeholder="Apna message likhein..." onkeydown="if(event.key==='Enter')sendUserSupportMessage()">
+    <button type="button" class="btn chat-send-btn" onclick="sendUserSupportMessage()">SEND</button>
+  </div>
+</div>
+<p class="muted" id="supportChatStatus" style="margin:6px 0 0;font-size:11px"></p>
+
 </section>
 
 <!-- ADMIN SECTION (PASSWORD ONLY -> LOGS IN ADMIN ACCOUNT) -->
@@ -780,6 +831,7 @@ astragamingtrade@gmail.com
 <button class="btn secondary" style="margin-top:0" id="tabUsersBtn" onclick="switchAdminTab('users')">USERS</button>
 <button class="btn secondary" style="margin-top:0" id="tabPackagesBtn" onclick="switchAdminTab('packages')">PACKAGES</button>
 <button class="btn secondary" style="margin-top:0" id="tabQrBtn" onclick="switchAdminTab('qr')">GIFT / NOTICE / QR</button>
+<button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabChatBtn" onclick="switchAdminTab('chat')">💬 SUPPORT CHAT <span id="adminUnreadChatBadge" class="unread-dot hidden">0</span></button>
 <button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabLogsBtn" onclick="switchAdminTab('logs')">📜 RECENT ADMIN LOGS</button>
 </div>
 </div>
@@ -897,6 +949,39 @@ astragamingtrade@gmail.com
 </div>
 </div>
 
+<!-- ADMIN SUPPORT CHAT -->
+<div id="adminChatTab" class="panel hidden">
+  <h2>💬 USER SUPPORT CHATS</h2>
+  <p class="muted">Users ke messages &amp; payment screenshots yahan dekhein aur reply karein.</p>
+  <input id="adminChatSearch" placeholder="Search user by ID, email, or name..." oninput="renderAdminChatList()" style="margin-bottom:10px">
+  <div id="adminChatUserList" style="max-height:220px;overflow-y:auto;margin-bottom:12px"></div>
+  <div id="adminChatThreadWrap" class="chat-wrap hidden">
+    <div class="chat-head">
+      <div style="cursor:pointer;min-width:0;flex:1" onclick="toggleAdminChatProfile()">
+        <strong class="gold" id="adminChatActiveName" style="font-size:13px">User</strong>
+        <div class="muted" id="adminChatActiveSub" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button type="button" id="adminChatProfileToggleBtn" onclick="toggleAdminChatProfile()" style="background:rgba(255,211,61,0.14);border:1px solid var(--g);color:var(--g);border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer">👤 PROFILE</button>
+        <button type="button" onclick="closeAdminChatThread()" style="background:#1c1c1c;border:1px solid #555;color:#fff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer">✕</button>
+      </div>
+    </div>
+    <div id="adminChatProfilePanel" class="chat-profile-panel hidden"></div>
+    <div id="adminChatMessages" class="chat-msgs"></div>
+    <div id="adminChatImgPreviewWrap" class="chat-preview hidden">
+      <img id="adminChatImgPreview" src="" alt="Preview">
+      <span class="muted" style="font-size:12px;flex:1">Image ready to send</span>
+      <button type="button" onclick="clearAdminChatImage()" style="background:#2a1111;border:1px solid var(--red);color:#fff;border-radius:8px;padding:4px 9px;cursor:pointer">✕</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="file" id="adminChatImgInput" accept="image/*" class="hidden" onchange="onAdminChatImagePicked(event)">
+      <button type="button" class="chat-icon-btn" title="Send Screenshot/Image" onclick="document.getElementById('adminChatImgInput').click()">📷</button>
+      <input type="text" id="adminChatMsgInput" placeholder="Reply likhein..." onkeydown="if(event.key==='Enter')sendAdminSupportReply()">
+      <button type="button" class="btn chat-send-btn" onclick="sendAdminSupportReply()">REPLY</button>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN RECENT LOGS -->
 <div id="adminLogsTab" class="panel hidden">
 <div class="top" style="margin-bottom:12px">
@@ -938,6 +1023,75 @@ astragamingtrade@gmail.com
 <button class="btn" type="button" onclick="confirmWithdraw()">CONFIRM</button>
 </div>
 </div>
+</div>
+
+<!-- ADMIN EDIT WITHDRAWAL MODAL -->
+<div id="adminEditWithdrawModal" class="modal-overlay hidden" onclick="if(event.target===this)closeAdminEditWithdrawModal()">
+  <div class="modal-box" style="max-width:440px;width:94%;max-height:90vh;overflow-y:auto">
+    <h2 style="margin-top:0">✏️ EDIT WITHDRAWAL</h2>
+    <input type="hidden" id="editWdId">
+    <div class="field" style="margin-top:8px">
+      <label>TXN Number</label>
+      <input id="editWdTxn" placeholder="AGT-...">
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Date &amp; Time</label>
+      <input id="editWdDateTime" type="datetime-local">
+    </div>
+    <div class="chat-mini-grid">
+      <div class="field" style="margin-top:8px">
+        <label>Gross Amount (₹)</label>
+        <input id="editWdAmount" type="number" oninput="updateEditWdGstPreview()">
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label>Status</label>
+        <select id="editWdStatus" style="width:100%;padding:10px;background:#101010;border:1px solid #666;border-radius:10px;color:#fff">
+          <option value="PROCESSING">PROCESSING</option>
+          <option value="ACCEPTED">ACCEPTED</option>
+          <option value="SUCCESSFUL">SUCCESSFUL</option>
+          <option value="CANCEL REQUESTED">CANCEL REQUESTED</option>
+          <option value="CANCELLED">CANCELLED</option>
+          <option value="REJECTED">REJECTED</option>
+        </select>
+      </div>
+    </div>
+    <div id="editWdGstPreview" class="gst-box" style="margin-top:8px"></div>
+    <div class="field" style="margin-top:8px">
+      <label>Account Holder</label>
+      <input id="editWdHolder">
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Bank Name</label>
+      <input id="editWdBankName">
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>Account Number</label>
+      <input id="editWdAccount">
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>IFSC Code</label>
+      <input id="editWdIfsc">
+    </div>
+    <div class="modal-actions" style="margin-top:12px">
+      <button class="btn secondary" type="button" onclick="closeAdminEditWithdrawModal()">CANCEL</button>
+      <button class="btn" type="button" onclick="saveAdminEditWithdrawal()">SAVE CHANGES</button>
+    </div>
+  </div>
+</div>
+
+<!-- WITHDRAWAL BILL / INVOICE MODAL -->
+<div id="billModal" class="modal-overlay hidden" onclick="if(event.target===this)closeBillModal()">
+  <div class="modal-box" style="max-width:420px;width:94%">
+    <div id="billModalContent"></div>
+    <div style="margin-top:12px">
+      <button class="btn" type="button" onclick="closeBillModal()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREENSHOT FULLSCREEN LIGHTBOX -->
+<div id="imgLightboxModal" class="modal-overlay hidden" style="z-index:50" onclick="this.classList.add('hidden')">
+  <img id="imgLightboxTarget" class="lightbox-img" src="" alt="Screenshot">
 </div>
 
 <!-- MAINTENANCE OVERLAY (USERS ONLY) -->
@@ -1087,7 +1241,6 @@ const firebaseConfig = {
 };
 
 const ADMIN_EMAIL = "astragamingtrade@gmail.com";
-const WHATSAPP_NUMBER = "917735690361"; // Apna WhatsApp number yahan daalein
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -1133,6 +1286,13 @@ let unsubNotice = null;
 let unsubAdminLogs = null;
 let unsubAdminUsers = null;
 let unsubAdminWithdrawals = null;
+let unsubSupportChat = null;
+let unsubAdminChat = null;
+let supportChatItems = [];
+let adminChatItems = [];
+let adminActiveChatUid = null;
+let pendingSupportImgData = '';
+let pendingAdminChatImgData = '';
 let pkgTimerInterval = null;
 const expiringLock = new Set();
 let adminUserFilter = 'ALL';
@@ -1477,6 +1637,9 @@ onAuthStateChanged(auth, async (user) => {
   if (unsubWithdrawals) { unsubWithdrawals(); unsubWithdrawals = null; }
   if (unsubAdminUsers) { unsubAdminUsers(); unsubAdminUsers = null; }
   if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
+  if (unsubSupportChat) { unsubSupportChat(); unsubSupportChat = null; }
+  if (unsubAdminChat) { unsubAdminChat(); unsubAdminChat = null; }
+  supportChatItems = []; adminChatItems = []; adminActiveChatUid = null;
 
   if (user && (user.email || '').toLowerCase() === ADMIN_EMAIL && !adminUnlockedThisSession) {
     await signOut(auth);
@@ -1518,29 +1681,13 @@ onAuthStateChanged(auth, async (user) => {
     if (!docSnap.exists()) return;
     userData = docSnap.data();
 
-    const msgText = encodeURIComponent(
-      `Hello Astragamingtrade Support Team,\n\nI have completed my wallet deposit payment via QR. Please find my payment screenshot attached for verification.\n\nRegistered Email: ${userData.email || user.email}\n\nThank you.`
-    );
-    document.getElementById('whatsappPayBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msgText}`;
     const tierNow = getUserTier();
-    const vipTag = tierNow === 'premium' ? ' [👑 PREMIUM VIP]' : (tierNow === 'active' ? ' [ACTIVE PASS]' : '');
-    const supMsg = encodeURIComponent(`Hello Astragamingtrade Support,${vipTag}
-
-User ID: ${userData.userCode || '-'}
-Email: ${userData.email || user.email}
-
-I need assistance with my account.`);
-    const supBtn = document.getElementById('supportWhatsappBtn');
     const vipBadge = document.getElementById('supportVipBadge');
     const supDesc = document.getElementById('supportDescText');
-    if (supBtn) {
-      supBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${supMsg}`;
-      supBtn.textContent = tierNow === 'premium' ? '👑 VIP PRIORITY WHATSAPP SUPPORT' : '💬 CHAT ON WHATSAPP SUPPORT';
-    }
     if (vipBadge) vipBadge.classList.toggle('hidden', tierNow !== 'premium');
     if (supDesc) {
       supDesc.textContent = tierNow === 'premium'
-        ? 'As a 👑 Premium Member, you have Priority Customer Support access. Tap below for fast assistance.'
+        ? 'As a 👑 Premium Member, you have Priority Customer Support access. Message us below for fast assistance.'
         : 'Need help with deposits, packages, or withdrawals? Contact our support team anytime.';
     }
 
@@ -1573,6 +1720,12 @@ I need assistance with my account.`);
     renderWithdrawals();
   });
 
+  const scQ = query(collection(db, 'users', user.uid, 'supportChat'), orderBy('createdAtMs', 'asc'));
+  unsubSupportChat = onSnapshot(scQ, (qSnap) => {
+    supportChatItems = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderUserSupportChat();
+  }, (err) => { console.warn('Support chat listener:', err); });
+
   // Update Admin UI state
   document.getElementById('adminLockBox').classList.toggle('hidden', isAdminUser);
   document.getElementById('adminDashboard').classList.toggle('hidden', !isAdminUser);
@@ -1581,6 +1734,7 @@ I need assistance with my account.`);
     unsubAdminUsers = onSnapshot(collection(db, 'users'), (qSnap) => {
       adminUsers = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderAdminUsers();
+      renderAdminChatList();
     });
     const awQ = query(collection(db, 'withdrawals'), orderBy('createdAt', 'desc'));
     unsubAdminWithdrawals = onSnapshot(awQ, (qSnap) => {
@@ -1648,12 +1802,15 @@ window.switchAdminTab = function(tab) {
   document.getElementById('adminUsersTab').classList.toggle('hidden', tab !== 'users');
   document.getElementById('adminPackagesTab').classList.toggle('hidden', tab !== 'packages');
   document.getElementById('adminQrTab').classList.toggle('hidden', tab !== 'qr');
+  document.getElementById('adminChatTab').classList.toggle('hidden', tab !== 'chat');
   document.getElementById('adminLogsTab').classList.toggle('hidden', tab !== 'logs');
   document.getElementById('tabWithdrawBtn').className = tab === 'withdraws' ? 'btn' : 'btn secondary';
   document.getElementById('tabUsersBtn').className = tab === 'users' ? 'btn' : 'btn secondary';
   document.getElementById('tabPackagesBtn').className = tab === 'packages' ? 'btn' : 'btn secondary';
   document.getElementById('tabQrBtn').className = tab === 'qr' ? 'btn' : 'btn secondary';
+  document.getElementById('tabChatBtn').className = tab === 'chat' ? 'btn' : 'btn secondary';
   document.getElementById('tabLogsBtn').className = tab === 'logs' ? 'btn' : 'btn secondary';
+  if (tab === 'chat') renderAdminChatList();
   if (tab === 'packages') renderAdminPackagesEditor();
   if (tab === 'logs') renderAdminLogs();
 };
@@ -1765,7 +1922,7 @@ window.createAdminRedeemCode = async function() {
     msgEl.classList.remove('hidden');
     msgEl.style.color = 'var(--green)';
     msgEl.textContent = type === 'single'
-      ? `Personal code "${code}" created for ${targetUser}! Send it on WhatsApp.`
+      ? `Personal code "${code}" created for ${targetUser}! Send it in Support Chat.`
       : `Code "${code}" created! Share it with users.`;
   } catch (e) {
     alert(e.message || 'Error creating redeem code.');
@@ -1781,6 +1938,7 @@ window.deleteAdminRedeemCode = async function(code) {
     alert(e.message || 'Error deleting code.');
   }
 };
+
 window.copyRedeemCode = async function(code) {
   try {
     await navigator.clipboard.writeText(code);
@@ -1816,8 +1974,7 @@ function renderAdminRedeemCodes() {
         <p class="muted" style="margin:4px 0">${active ? 'Expires: ' + new Date(c.expiresAt).toLocaleString('en-IN') : (isUsed ? 'Claimed by: <strong>' + (c.usedBy || c.targetUser || '-') + '</strong> • ' + new Date(c.usedAt || now).toLocaleString('en-IN') : 'Expired on: ' + new Date(c.expiresAt).toLocaleString('en-IN'))}</p>
         <div class="grid" style="margin-top:6px">
           <button class="btn secondary" style="margin-top:0;padding:8px" onclick="copyRedeemCode('${c.code}')">📋 COPY CODE</button>
-          <button class="btn btn-green" style="margin-top:0;padding:8px" onclick="shareRedeemWhatsApp('${c.code}',${Number(c.amount || 0)},'${c.type || 'public'}','${(c.targetUser || '').replace(/'/g, '')}')">📲 WHATSAPP</button>
-          <button class="btn btn-red" style="grid-column:1 / -1;margin-top:0;padding:8px" onclick="deleteAdminRedeemCode('${c.code}')">DELETE</button>
+          <button class="btn btn-red" style="margin-top:0;padding:8px" onclick="deleteAdminRedeemCode('${c.code}')">DELETE</button>
         </div>
       </div>
     `;
@@ -2105,6 +2262,7 @@ window.renderAdminWithdrawals = function() {
       (w.userEmail || '').toLowerCase().includes(q) ||
       (w.userName || '').toLowerCase().includes(q) ||
       (w.holder || '').toLowerCase().includes(q) ||
+      (w.txnId || '').toLowerCase().includes(q) ||
       String(w.amount || '').includes(q)
     );
   }
@@ -2172,8 +2330,14 @@ window.renderAdminWithdrawals = function() {
         <p>Bank Name: <strong>${w.bankName}</strong></p>
         <p>Account Number: <strong>${w.account}</strong></p>
         <p>IFSC Code: <strong>${w.ifsc}</strong></p>
-        <div class="recordTime">Requested: ${dt}</div>
-        <button class="btn secondary" style="margin-top:8px;padding:8px;font-size:12px" onclick="copyBankDetails('${w.id}')">📋 COPY BANK DETAILS</button>
+        ${renderWithdrawalBillMiniHtml(w)}
+        <div class="recordTime">TXN: <strong class="gold">${getTxnId(w)}</strong> • ${dt}</div>
+        <div class="grid" style="margin-top:8px">
+          <button class="btn secondary" style="margin-top:0;padding:8px;font-size:12px" onclick="copyBankDetails('${w.id}')">📋 COPY BANK</button>
+          <button class="btn secondary" style="margin-top:0;padding:8px;font-size:12px" onclick="openBillModal('${w.id}', true)">🧾 VIEW BILL</button>
+          <button class="btn secondary" style="margin-top:0;padding:8px;font-size:12px" onclick="openAdminEditWithdrawModal('${w.id}')">✏️ EDIT</button>
+          <button class="btn btn-red" style="margin-top:0;padding:8px;font-size:12px" onclick="adminDeleteWithdrawal('${w.id}')">🗑 DELETE</button>
+        </div>
         ${actions}
       </div>
     `;
@@ -2494,6 +2658,7 @@ window.adminAdjustWallet = async function(uid, sign) {
     alert(e.message || 'Error updating wallet.');
   }
 };
+
 window.adminSetMembership = async function(uid, tier) {
   const label = tier === 'premium' ? '👑 PREMIUM PASS (30 Days)' : (tier === 'active' ? '🛡️ ACTIVE PASS ₹500 (30 Days)' : 'REMOVE PASS');
   if (!confirm(`Set user membership to ${label}?`)) return;
@@ -3271,7 +3436,9 @@ function renderWithdrawals() {
         <p>Bank Name: ${item.bankName}</p>
         <p>Account Number: ${item.account}</p>
         <p>IFSC Code: ${item.ifsc}</p>
-        <div class="recordTime">Withdrawal Date: ${dt}</div>
+        ${renderWithdrawalBillMiniHtml(item)}
+        <div class="recordTime">TXN: <strong class="gold">${getTxnId(item)}</strong> • ${dt}</div>
+        <button class="btn secondary" style="margin-top:8px;padding:8px;font-size:12px" onclick="openBillModal('${item.id}', false)">🧾 VIEW BILL / RECEIPT</button>
         ${extraNote}
         ${cancelBtn}
       </div>
@@ -3435,11 +3602,16 @@ window.requestWithdraw = function() {
   pendingWithdrawWalletType = walletType;
 
   const walletLabel = walletType === 'fast' ? '⚡ Fast Withdrawal (Priority)' : 'Withdraw Wallet (Normal)';
+  const gst = calcWithdrawalGst(amount);
   document.getElementById('modalSummary').innerHTML =
     'Wallet: <strong class="gold">' + walletLabel + '</strong><br>' +
-    'Amount: <strong class="gold">₹' + amount.toLocaleString('en-IN') + '</strong><br>' +
     'Bank: <strong>' + bankName + ' (' + account + ')</strong><br>' +
-    'Account Holder: <strong>' + holder + '</strong>';
+    'Account Holder: <strong>' + holder + '</strong>' +
+    '<div class="gst-box" style="margin-top:8px">' +
+      '<div class="gst-row"><span>Withdrawal Amount</span><strong>₹' + gst.gross.toLocaleString('en-IN') + '</strong></div>' +
+      '<div class="gst-row"><span>GST Deduction (' + gst.gstRate + '%)</span><strong style="color:var(--red)">-₹' + gst.gstAmount.toLocaleString('en-IN') + '</strong></div>' +
+      '<div class="gst-row total"><span>Net Payable to Bank</span><span>₹' + gst.netAmount.toLocaleString('en-IN') + '</span></div>' +
+    '</div>';
 
   document.getElementById('withdrawModal').classList.remove('hidden');
 };
@@ -3501,11 +3673,17 @@ window.confirmWithdraw = async function() {
 
   const tierNow = getUserTier();
   const payoutHours = walletType === 'fast' ? 0 : (tierNow === 'none' ? 72 : 24);
+  const txnId = generateTxnId();
+  const gst = calcWithdrawalGst(amount);
   await addDoc(collection(db, 'withdrawals'), {
     uid: currentUser.uid,
     userEmail: userData.email || currentUser.email,
     userName: userData.name || '',
+    txnId,
     amount,
+    gstRate: gst.gstRate,
+    gstAmount: gst.gstAmount,
+    netAmount: gst.netAmount,
     walletType,
     payoutHours,
     userTier: tierNow,
@@ -3518,6 +3696,7 @@ window.confirmWithdraw = async function() {
   });
 
   document.getElementById('withdrawAmountInput').value = '';
+  updateWithdrawGstPreview();
   closeWithdrawModal();
 
   const msg = document.getElementById('withdrawMsg');
@@ -3554,12 +3733,615 @@ window.setWithdrawChip = function(val) {
   } else {
     inp.value = Number(val);
   }
+  updateWithdrawGstPreview();
 };
-window.shareRedeemWhatsApp = function(code, amt, type, target) {
-  const who = type === 'single' ? `your personal account (${target})` : 'all eligible users';
-  const msg = `🎁 *Astragamingtrade Award Code*\n\nCode: *${code}*\nAmount: *₹${Number(amt).toLocaleString('en-IN')}*\nFor: ${who}\n\nRedeem it now in Account → Redeem Award Code at https://astragamingtrade.site`;
-  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+
+
+// === GST CALCULATION & AUTO TRANSACTION BILL ===
+window.calcWithdrawalGst = function(amount) {
+  const gross = Math.max(0, Number(amount || 0));
+  const gstRate = gross > 10000 ? 18 : 24;
+  const gstAmount = Math.round((gross * gstRate) / 100);
+  const netAmount = Math.max(0, gross - gstAmount);
+  return { gross, gstRate, gstAmount, netAmount };
 };
+
+window.generateTxnId = function() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const rand = Math.floor(100000 + Math.random() * 900000);
+  return `AGT-${y}${m}${day}-${rand}`;
+};
+
+window.getTxnId = function(w) {
+  if (w && w.txnId) return w.txnId;
+  const shortId = String((w && w.id) || '000000').slice(-6).toUpperCase();
+  return `AGT-${shortId}`;
+};
+
+window.renderWithdrawalBillMiniHtml = function(w) {
+  const gross = Number(w.amount || 0);
+  const calc = calcWithdrawalGst(gross);
+  const gstRate = w.gstRate !== undefined ? Number(w.gstRate) : calc.gstRate;
+  const gstAmount = w.gstAmount !== undefined ? Number(w.gstAmount) : calc.gstAmount;
+  const netAmount = w.netAmount !== undefined ? Number(w.netAmount) : calc.netAmount;
+  return `
+    <div class="gst-box">
+      <div class="gst-row"><span>Gross Amount</span><strong>₹${gross.toLocaleString('en-IN')}</strong></div>
+      <div class="gst-row"><span>GST Cut (${gstRate}%)</span><strong style="color:var(--red)">-₹${gstAmount.toLocaleString('en-IN')}</strong></div>
+      <div class="gst-row total"><span>Net Payable</span><span>₹${netAmount.toLocaleString('en-IN')}</span></div>
+    </div>`;
+};
+
+window.updateWithdrawGstPreview = function() {
+  const inp = document.getElementById('withdrawAmountInput');
+  const box = document.getElementById('withdrawGstPreview');
+  if (!inp || !box) return;
+  const amt = Number(inp.value || 0);
+  if (!amt || amt <= 0) {
+    box.classList.add('hidden');
+    return;
+  }
+  const gst = calcWithdrawalGst(amt);
+  const slabNote = gst.gstRate === 24 ? 'Up to ₹10,000 slab' : '₹10,001+ slab';
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div class="gst-row"><span>Withdrawal Amount</span><strong>₹${gst.gross.toLocaleString('en-IN')}</strong></div>
+    <div class="gst-row"><span>GST (${gst.gstRate}% • ${slabNote})</span><strong style="color:var(--red)">-₹${gst.gstAmount.toLocaleString('en-IN')}</strong></div>
+    <div class="gst-row total"><span>Net Bank Credit</span><span>₹${gst.netAmount.toLocaleString('en-IN')}</span></div>`;
+};
+
+window.openBillModal = function(wId, fromAdmin) {
+  const list = fromAdmin ? adminWithdrawals : withdrawalItems;
+  const w = list.find(x => x.id === wId);
+  if (!w) return;
+  const gross = Number(w.amount || 0);
+  const calc = calcWithdrawalGst(gross);
+  const gstRate = w.gstRate !== undefined ? Number(w.gstRate) : calc.gstRate;
+  const gstAmount = w.gstAmount !== undefined ? Number(w.gstAmount) : calc.gstAmount;
+  const netAmount = w.netAmount !== undefined ? Number(w.netAmount) : calc.netAmount;
+  const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
+  const txn = getTxnId(w);
+  const el = document.getElementById('billModalContent');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="bill-paper">
+      <div class="bill-head">
+        <h2>ASTRAGAMINGTRADE</h2>
+        <div class="muted" style="font-size:11px">WITHDRAWAL BILL / TAX RECEIPT</div>
+        <span class="bill-badge">${escapeChatHtml(w.status || 'PROCESSING')}</span>
+      </div>
+      <div class="gst-row"><span>Transaction No.</span><strong class="gold">${escapeChatHtml(txn)}</strong></div>
+      <div class="gst-row"><span>Date &amp; Time</span><strong>${escapeChatHtml(dt)}</strong></div>
+      <div class="gst-row"><span>Account Holder</span><strong>${escapeChatHtml(w.holder || '-')}</strong></div>
+      <div class="gst-row"><span>Bank Name</span><strong>${escapeChatHtml(w.bankName || '-')}</strong></div>
+      <div class="gst-row"><span>Account No.</span><strong>${escapeChatHtml(w.account || '-')}</strong></div>
+      <div class="gst-row"><span>IFSC Code</span><strong>${escapeChatHtml(w.ifsc || '-')}</strong></div>
+      <div class="gst-row"><span>Type</span><strong>${w.walletType === 'fast' ? '⚡ Fast Withdrawal' : 'Normal Withdrawal'}</strong></div>
+      <div class="gst-box" style="margin-top:10px">
+        <div class="gst-row"><span>Gross Withdrawal</span><strong>₹${gross.toLocaleString('en-IN')}</strong></div>
+        <div class="gst-row"><span>GST Deduction (${gstRate}%)</span><strong style="color:var(--red)">-₹${gstAmount.toLocaleString('en-IN')}</strong></div>
+        <div class="gst-row total"><span>NET PAYABLE AMOUNT</span><span>₹${netAmount.toLocaleString('en-IN')}</span></div>
+      </div>
+      <p class="muted center" style="font-size:10px;margin:10px 0 0">GST Slab: ₹1–₹10,000 = 24% • ₹10,001+ = 18%<br>System generated receipt • astragamingtrade.site</p>
+    </div>`;
+  document.getElementById('billModal')?.classList.remove('hidden');
+};
+window.closeBillModal = function() {
+  document.getElementById('billModal')?.classList.add('hidden');
+};
+
+// === IN-GAME LIVE SUPPORT CHAT + GALLERY SCREENSHOT ===
+function escapeChatHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function compressChatImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 820;
+        let w = img.width, h = img.height;
+        if (w > MAX || h > MAX) {
+          if (w >= h) { h = Math.round((h * MAX) / w); w = MAX; }
+          else { w = Math.round((w * MAX) / h); h = MAX; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+window.openImgLightbox = function(src) {
+  const img = document.getElementById('imgLightboxTarget');
+  if (!img) return;
+  img.src = src;
+  document.getElementById('imgLightboxModal')?.classList.remove('hidden');
+};
+
+window.onSupportImagePicked = async function(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    pendingSupportImgData = await compressChatImage(file);
+    document.getElementById('supportImgPreview').src = pendingSupportImgData;
+    document.getElementById('supportImgPreviewWrap').classList.remove('hidden');
+  } catch (err) {
+    alert(err.message || 'Could not load screenshot.');
+  }
+  e.target.value = '';
+};
+window.clearSupportImage = function() {
+  pendingSupportImgData = '';
+  document.getElementById('supportImgPreviewWrap')?.classList.add('hidden');
+};
+
+function renderChatMessagesInto(containerId, items, viewerIsAdmin) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  if (!items || items.length === 0) {
+    box.innerHTML = '<p class="muted center" style="margin:auto;font-size:12px">No messages yet. Message ya payment screenshot yahan bhejein!</p>';
+    return;
+  }
+  box.innerHTML = items.map(m => {
+    const isSelf = viewerIsAdmin ? (m.sender === 'admin') : (m.sender === 'user');
+    const cls = isSelf ? 'user' : 'admin';
+    const label = m.sender === 'admin' ? '👑 Support Admin' : 'You';
+    const dt = m.createdAtMs ? new Date(m.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+    const imgHtml = m.imageData ? `<img src="${m.imageData}" alt="Payment Screenshot" onclick="openImgLightbox(this.src)">` : '';
+    const txtHtml = m.text ? `<div>${escapeChatHtml(m.text)}</div>` : '';
+    const userTag = (viewerIsAdmin && m.sender === 'user')
+      ? `ID: ${escapeChatHtml(m.userCode || '-')} • ${escapeChatHtml(m.userEmail || '-')}`
+      : (m.sender === 'admin' ? '👑 Admin' : 'You');
+    return `<div class="chat-bubble ${cls}">${txtHtml}${imgHtml}<div class="chat-meta">${userTag} • ${dt}</div></div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderUserSupportChat() {
+  const infoEl = document.getElementById('supportChatUserInfo');
+  if (infoEl) {
+    const uidTxt = userData.userCode || '----------';
+    const mailTxt = userData.email || (currentUser ? currentUser.email : '-');
+    infoEl.textContent = `ID: ${uidTxt} • ${mailTxt}`;
+  }
+  renderChatMessagesInto('supportChatMessages', supportChatItems, false);
+}
+
+window.sendUserSupportMessage = async function() {
+  if (!currentUser) return;
+  const inp = document.getElementById('supportMsgInput');
+  const st = document.getElementById('supportChatStatus');
+  const text = (inp?.value || '').trim();
+  const imageData = pendingSupportImgData;
+  if (!text && !imageData) return;
+
+  if (st) { st.style.color = 'var(--g)'; st.textContent = 'Sending...'; }
+  try {
+    const nowMs = Date.now();
+    await addDoc(collection(db, 'users', currentUser.uid, 'supportChat'), {
+      sender: 'user',
+      userCode: userData.userCode || '',
+      userEmail: userData.email || currentUser.email || '',
+      text,
+      imageData: imageData || '',
+      createdAtMs: nowMs,
+      createdAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, 'users', currentUser.uid), {
+      lastSupportAt: nowMs,
+      lastSupportMsg: text || '📷 Payment Screenshot',
+      supportUnreadForAdmin: true
+    });
+    if (inp) inp.value = '';
+    clearSupportImage();
+    if (st) { st.style.color = 'var(--green)'; st.textContent = 'Sent! Support team jaldi reply karegi.'; setTimeout(() => { st.textContent = ''; }, 3000); }
+  } catch (e) {
+    if (st) { st.style.color = 'var(--red)'; st.textContent = e.message || 'Could not send message.'; }
+  }
+};
+
+window.renderAdminChatList = function() {
+  const box = document.getElementById('adminChatUserList');
+  const badge = document.getElementById('adminUnreadChatBadge');
+  const q = (document.getElementById('adminChatSearch')?.value || '').trim().toLowerCase();
+
+  const chatUsers = adminUsers
+    .filter(u => Number(u.lastSupportAt || 0) > 0)
+    .sort((a, b) => Number(b.lastSupportAt || 0) - Number(a.lastSupportAt || 0));
+
+  const unreadCount = chatUsers.filter(u => u.supportUnreadForAdmin).length;
+  if (badge) {
+    badge.textContent = String(unreadCount);
+    badge.classList.toggle('hidden', unreadCount === 0);
+  }
+  if (!box) return;
+
+  const pool = q ? [...adminUsers].sort((a, b) => Number(b.lastSupportAt || 0) - Number(a.lastSupportAt || 0)) : chatUsers;
+  const filtered = q ? pool.filter(u =>
+    (u.email || '').toLowerCase().includes(q) ||
+    (u.name || '').toLowerCase().includes(q) ||
+    String(u.userCode || '').includes(q)
+  ) : pool;
+
+  if (filtered.length === 0) {
+    box.innerHTML = '<p class="muted" style="font-size:12px">Abhi kisi user ne support chat message nahi bheja hai.</p>';
+    return;
+  }
+
+  box.innerHTML = filtered.map(u => `
+    <div class="chat-user-item ${adminActiveChatUid === u.id ? 'active' : ''}" onclick="openAdminChatThread('${u.id}')">
+      <div style="min-width:0">
+        <strong style="font-size:13px">${escapeChatHtml(u.name || 'User')} ${u.supportUnreadForAdmin ? '<span class="unread-dot">NEW</span>' : ''}</strong>
+        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ID: <strong class="gold">${escapeChatHtml(u.userCode || '-')}</strong> • ${escapeChatHtml(u.email || '-')}</div>
+        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeChatHtml(u.lastSupportMsg || '')}</div>
+      </div>
+      <span class="gold" style="font-size:11px;flex-shrink:0">${new Date(Number(u.lastSupportAt || 0)).toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' })}</span>
+    </div>
+  `).join('');
+};
+
+window.openAdminChatThread = async function(uid) {
+  adminActiveChatUid = uid;
+  const u = adminUsers.find(x => x.id === uid);
+  document.getElementById('adminChatThreadWrap')?.classList.remove('hidden');
+  document.getElementById('adminChatActiveName').textContent = u ? (u.name || u.email || 'User') : 'User';
+  document.getElementById('adminChatActiveSub').textContent = u ? `ID: ${u.userCode || '-'} • ${u.email || ''}` : '';
+
+  if (unsubAdminChat) { unsubAdminChat(); unsubAdminChat = null; }
+  const q = query(collection(db, 'users', uid, 'supportChat'), orderBy('createdAtMs', 'asc'));
+  unsubAdminChat = onSnapshot(q, (qSnap) => {
+    adminChatItems = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderChatMessagesInto('adminChatMessages', adminChatItems, true);
+  });
+
+  if (u && u.supportUnreadForAdmin) {
+    try { await updateDoc(doc(db, 'users', uid), { supportUnreadForAdmin: false }); } catch (e) {}
+  }
+  const profEl = document.getElementById('adminChatProfilePanel');
+  if (profEl && !profEl.classList.contains('hidden')) renderAdminChatProfile(uid);
+  renderAdminChatList();
+};
+
+window.closeAdminChatThread = function() {
+  adminActiveChatUid = null;
+  if (unsubAdminChat) { unsubAdminChat(); unsubAdminChat = null; }
+  document.getElementById('adminChatThreadWrap')?.classList.add('hidden');
+  renderAdminChatList();
+};
+
+window.onAdminChatImagePicked = async function(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    pendingAdminChatImgData = await compressChatImage(file);
+    document.getElementById('adminChatImgPreview').src = pendingAdminChatImgData;
+    document.getElementById('adminChatImgPreviewWrap').classList.remove('hidden');
+  } catch (err) {
+    alert(err.message || 'Could not load image.');
+  }
+  e.target.value = '';
+};
+window.clearAdminChatImage = function() {
+  pendingAdminChatImgData = '';
+  document.getElementById('adminChatImgPreviewWrap')?.classList.add('hidden');
+};
+
+window.sendAdminSupportReply = async function() {
+  if (!adminActiveChatUid) return;
+  const inp = document.getElementById('adminChatMsgInput');
+  const text = (inp?.value || '').trim();
+  const imageData = pendingAdminChatImgData;
+  if (!text && !imageData) return;
+
+  try {
+    const nowMs = Date.now();
+    await addDoc(collection(db, 'users', adminActiveChatUid, 'supportChat'), {
+      sender: 'admin',
+      text,
+      imageData: imageData || '',
+      createdAtMs: nowMs,
+      createdAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, 'users', adminActiveChatUid), {
+      lastSupportAt: nowMs,
+      lastSupportMsg: 'Admin: ' + (text || '📷 Image'),
+      supportUnreadForAdmin: false
+    });
+    if (inp) inp.value = '';
+    clearAdminChatImage();
+  } catch (e) {
+    alert(e.message || 'Could not send reply.');
+  }
+};
+
+
+// === ALL-IN-ONE IN-CHAT USER PROFILE CONTROL + EDIT/DELETE HISTORY ===
+let unsubAdminChatUserPkgs = null;
+let adminChatUserPkgs = [];
+
+window.toggleAdminChatProfile = function() {
+  const panel = document.getElementById('adminChatProfilePanel');
+  const btn = document.getElementById('adminChatProfileToggleBtn');
+  if (!panel || !adminActiveChatUid) return;
+  const nowHidden = panel.classList.toggle('hidden');
+  if (btn) btn.textContent = nowHidden ? '👤 PROFILE' : '▲ HIDE';
+  if (!nowHidden) {
+    renderAdminChatProfile(adminActiveChatUid);
+  }
+};
+
+window.renderAdminChatProfile = function(uid) {
+  const panel = document.getElementById('adminChatProfilePanel');
+  if (!panel || !uid) return;
+  const u = adminUsers.find(x => x.id === uid);
+  if (!u) {
+    panel.innerHTML = '<p class="muted">User not found.</p>';
+    return;
+  }
+
+  if (unsubAdminChatUserPkgs) { unsubAdminChatUserPkgs(); unsubAdminChatUserPkgs = null; }
+  const pq = query(collection(db, 'users', uid, 'packages'), orderBy('purchaseDate', 'desc'));
+  unsubAdminChatUserPkgs = onSnapshot(pq, (snap) => {
+    adminChatUserPkgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const pBox = document.getElementById('chatProfPkgList');
+    if (pBox) pBox.innerHTML = buildChatProfPkgsHtml(uid, adminChatUserPkgs);
+  });
+
+  const bd = u.bankDetails || {};
+  const tierNow = (u.membershipTier === 'premium' || u.membershipTier === 'active')
+    ? (Number(u.membershipExpiresAt || 0) > Date.now() ? u.membershipTier : 'none')
+    : 'none';
+  const uWds = adminWithdrawals.filter(w => w.uid === uid);
+
+  panel.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <strong class="gold" style="font-size:12px">⚙️ USER PROFILE &amp; CONTROL</strong>
+      <button type="button" class="btn ${u.blocked ? 'btn-green' : 'btn-red'}" style="width:auto;margin:0;padding:4px 10px;font-size:11px" onclick="toggleBlockUser('${uid}', ${!u.blocked});setTimeout(()=>renderAdminChatProfile('${uid}'),400)">${u.blocked ? 'UNBLOCK' : 'BLOCK USER'}</button>
+    </div>
+
+    <div class="chat-mini-grid">
+      <div>
+        <div class="muted" style="font-size:10px">PACKAGE WALLET (₹)</div>
+        <input id="cpPkgBal" type="number" class="chat-mini-input" value="${Number(u.packageWallet || 0)}">
+      </div>
+      <div>
+        <div class="muted" style="font-size:10px">WITHDRAW WALLET (₹)</div>
+        <input id="cpWdBal" type="number" class="chat-mini-input" value="${Number(u.withdrawWallet || 0)}">
+      </div>
+    </div>
+    <button type="button" class="btn" style="margin-top:6px;padding:6px;font-size:11px" onclick="saveAdminChatWallets('${uid}')">💾 SAVE WALLETS</button>
+
+    <div class="chat-mini-grid" style="margin-top:8px;align-items:end">
+      <div>
+        <div class="muted" style="font-size:10px">MEMBERSHIP PASS</div>
+        <select id="cpTierSel" class="chat-mini-input">
+          <option value="none" ${tierNow==='none'?'selected':''}>Free User</option>
+          <option value="active" ${tierNow==='active'?'selected':''}>Active ₹500</option>
+          <option value="premium" ${tierNow==='premium'?'selected':''}>Premium ₹1,000</option>
+        </select>
+      </div>
+      <button type="button" class="btn secondary" style="margin:0;padding:7px;font-size:11px" onclick="saveAdminChatTier('${uid}')">SET PASS</button>
+    </div>
+
+    <div class="chat-mini-card">
+      <div class="muted" style="font-size:10px;margin-bottom:4px">BANK DETAILS</div>
+      <div class="chat-mini-grid">
+        <input id="cpHolder" class="chat-mini-input" placeholder="Holder Name" value="${escapeChatHtml(bd.holder || '')}">
+        <input id="cpBankName" class="chat-mini-input" placeholder="Bank Name" value="${escapeChatHtml(bd.bankName || '')}">
+        <input id="cpAccount" class="chat-mini-input" placeholder="Account No." value="${escapeChatHtml(bd.bank || '')}">
+        <input id="cpIfsc" class="chat-mini-input" placeholder="IFSC Code" value="${escapeChatHtml(bd.ifsc || '')}">
+      </div>
+      <button type="button" class="btn secondary" style="margin-top:6px;padding:6px;font-size:11px" onclick="saveAdminChatBank('${uid}')">💾 SAVE BANK</button>
+    </div>
+
+    <div class="chat-mini-card">
+      <div class="muted" style="font-size:10px;margin-bottom:4px">WITHDRAWAL REQUESTS &amp; HISTORY (${uWds.length})</div>
+      <div id="chatProfWdList">${buildChatProfWdsHtml(uWds)}</div>
+    </div>
+
+    <div class="chat-mini-card">
+      <div class="muted" style="font-size:10px;margin-bottom:4px">USER PACKAGES (ACTIVE / EXPIRED)</div>
+      <div id="chatProfPkgList"><span class="muted">Loading...</span></div>
+    </div>
+  `;
+};
+
+function buildChatProfWdsHtml(uWds) {
+  if (!uWds.length) return '<span class="muted">No withdrawals yet.</span>';
+  return uWds.map(w => {
+    const dt = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('en-IN') : 'Just now';
+    return `
+      <div style="border-top:1px dashed #333;padding-top:6px;margin-top:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong class="gold">₹${Number(w.amount || 0).toLocaleString('en-IN')}</strong>
+          <span style="font-size:10px;font-weight:700">${escapeChatHtml(w.status || '')}</span>
+        </div>
+        <div class="muted" style="font-size:10px">${escapeChatHtml(getTxnId(w))} • ${escapeChatHtml(dt)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">
+          ${w.status === 'PROCESSING' ? `<button type="button" class="btn btn-blue" style="width:auto;margin:0;padding:4px 7px;font-size:10px" onclick="acceptWithdrawal('${w.id}')">ACCEPT</button>` : ''}
+          ${w.status === 'ACCEPTED' ? `<button type="button" class="btn btn-green" style="width:auto;margin:0;padding:4px 7px;font-size:10px" onclick="setWithdrawalStatus('${w.id}','SUCCESSFUL')">SUCCESS</button>` : ''}
+          ${(w.status === 'PROCESSING' || w.status === 'ACCEPTED' || w.status === 'CANCEL REQUESTED') ? `<button type="button" class="btn btn-red" style="width:auto;margin:0;padding:4px 7px;font-size:10px" onclick="${w.status==='PROCESSING' ? `setWithdrawalStatus('${w.id}','CANCELLED')` : `rejectAndRefundWithdrawal('${w.id}','CANCELLED')`}">CANCEL</button>` : ''}
+          <button type="button" class="btn secondary" style="width:auto;margin:0;padding:4px 7px;font-size:10px" onclick="openAdminEditWithdrawModal('${w.id}')">✏️ EDIT</button>
+          <button type="button" class="btn secondary" style="width:auto;margin:0;padding:4px 7px;font-size:10px" onclick="openBillModal('${w.id}', true)">🧾 BILL</button>
+          <button type="button" class="btn btn-red" style="width:auto;margin:0;padding:4px 7px;font-size:10px" onclick="adminDeleteWithdrawal('${w.id}')">🗑</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function buildChatProfPkgsHtml(uid, pkgs) {
+  if (!pkgs || !pkgs.length) return '<span class="muted">No packages yet.</span>';
+  return pkgs.map(p => `
+    <div style="border-top:1px dashed #333;padding-top:6px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <div>
+        <strong style="font-size:11px">PKG ${p.number} — ₹${Number(p.amount || 0).toLocaleString('en-IN')}</strong>
+        <div class="muted" style="font-size:10px">${escapeChatHtml(p.status || '')} • ${new Date(p.purchaseDate || Date.now()).toLocaleDateString('en-IN')}</div>
+      </div>
+      <div style="display:flex;gap:4px">
+        ${p.status === 'ACTIVE' ? `<button type="button" class="btn btn-red" style="width:auto;margin:0;padding:4px 7px;font-size:10px" onclick="adminCancelPackage('${uid}','${p.id}')">CANCEL</button>` : ''}
+        <button type="button" class="btn btn-red" style="width:auto;margin:0;padding:4px 7px;font-size:10px" onclick="adminDeletePackage('${uid}','${p.id}')">🗑 DELETE</button>
+      </div>
+    </div>`).join('');
+}
+
+window.saveAdminChatWallets = async function(uid) {
+  const pkg = Number(document.getElementById('cpPkgBal')?.value || 0);
+  const wd = Number(document.getElementById('cpWdBal')?.value || 0);
+  try {
+    await updateDoc(doc(db, 'users', uid), { packageWallet: pkg, withdrawWallet: wd });
+    logAdminAction(`Updated wallets via Chat for ${uid}: Pkg ₹${pkg}, Wd ₹${wd}`);
+    alert('Wallets updated successfully!');
+  } catch (e) {
+    alert(e.message || 'Could not update wallets.');
+  }
+};
+
+window.saveAdminChatTier = async function(uid) {
+  const tier = document.getElementById('cpTierSel')?.value || 'none';
+  if (typeof window.adminSetMembership === 'function') {
+    await window.adminSetMembership(uid, tier);
+  } else {
+    const exp = tier === 'none' ? 0 : (Date.now() + 30 * 86400000);
+    await updateDoc(doc(db, 'users', uid), { membershipTier: tier, membershipExpiresAt: exp });
+    alert('Membership updated!');
+  }
+};
+
+window.saveAdminChatBank = async function(uid) {
+  const bankDetails = {
+    holder: (document.getElementById('cpHolder')?.value || '').trim(),
+    bankName: (document.getElementById('cpBankName')?.value || '').trim(),
+    bank: (document.getElementById('cpAccount')?.value || '').trim(),
+    ifsc: (document.getElementById('cpIfsc')?.value || '').trim()
+  };
+  try {
+    await updateDoc(doc(db, 'users', uid), { bankDetails });
+    logAdminAction(`Updated bank details via Chat for ${uid}`);
+    alert('Bank details updated!');
+  } catch (e) {
+    alert(e.message || 'Could not update bank details.');
+  }
+};
+
+window.adminDeletePackage = async function(uid, pkgId) {
+  if (!confirm('Delete this package record permanently from history?')) return;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'packages', pkgId));
+    logAdminAction(`Deleted package ${pkgId} of user ${uid}`);
+  } catch (e) {
+    alert(e.message || 'Could not delete package.');
+  }
+};
+
+window.adminDeleteWithdrawal = async function(wId) {
+  if (!confirm('Delete this withdrawal record permanently from history?')) return;
+  try {
+    await deleteDoc(doc(db, 'withdrawals', wId));
+    logAdminAction(`Deleted withdrawal ${wId}`);
+    if (adminActiveChatUid) {
+      const box = document.getElementById('chatProfWdList');
+      if (box) box.innerHTML = buildChatProfWdsHtml(adminWithdrawals.filter(w => w.uid === adminActiveChatUid && w.id !== wId));
+    }
+  } catch (e) {
+    alert(e.message || 'Could not delete withdrawal.');
+  }
+};
+
+function toDateTimeLocalStr(d) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+window.openAdminEditWithdrawModal = function(wId) {
+  const w = adminWithdrawals.find(x => x.id === wId);
+  if (!w) return;
+  document.getElementById('editWdId').value = wId;
+  document.getElementById('editWdTxn').value = getTxnId(w);
+  const dtObj = w.createdAt?.toDate ? w.createdAt.toDate() : new Date();
+  document.getElementById('editWdDateTime').value = toDateTimeLocalStr(dtObj);
+  document.getElementById('editWdAmount').value = Number(w.amount || 0);
+  document.getElementById('editWdStatus').value = w.status || 'PROCESSING';
+  document.getElementById('editWdHolder').value = w.holder || '';
+  document.getElementById('editWdBankName').value = w.bankName || '';
+  document.getElementById('editWdAccount').value = w.account || '';
+  document.getElementById('editWdIfsc').value = w.ifsc || '';
+  updateEditWdGstPreview();
+  document.getElementById('adminEditWithdrawModal')?.classList.remove('hidden');
+};
+
+window.closeAdminEditWithdrawModal = function() {
+  document.getElementById('adminEditWithdrawModal')?.classList.add('hidden');
+};
+
+window.updateEditWdGstPreview = function() {
+  const amt = Number(document.getElementById('editWdAmount')?.value || 0);
+  const box = document.getElementById('editWdGstPreview');
+  if (!box) return;
+  const g = calcWithdrawalGst(amt);
+  box.innerHTML = `
+    <div class="gst-row"><span>Gross Amount</span><strong>₹${g.gross.toLocaleString('en-IN')}</strong></div>
+    <div class="gst-row"><span>GST (${g.gstRate}%)</span><strong style="color:var(--red)">-₹${g.gstAmount.toLocaleString('en-IN')}</strong></div>
+    <div class="gst-row total"><span>Net Payable</span><span>₹${g.netAmount.toLocaleString('en-IN')}</span></div>`;
+};
+
+window.saveAdminEditWithdrawal = async function() {
+  const wId = document.getElementById('editWdId')?.value;
+  if (!wId) return;
+  const txnId = (document.getElementById('editWdTxn')?.value || '').trim();
+  const dtVal = document.getElementById('editWdDateTime')?.value;
+  const amount = Number(document.getElementById('editWdAmount')?.value || 0);
+  const status = document.getElementById('editWdStatus')?.value || 'PROCESSING';
+  const holder = (document.getElementById('editWdHolder')?.value || '').trim();
+  const bankName = (document.getElementById('editWdBankName')?.value || '').trim();
+  const account = (document.getElementById('editWdAccount')?.value || '').trim();
+  const ifsc = (document.getElementById('editWdIfsc')?.value || '').trim();
+  const gst = calcWithdrawalGst(amount);
+
+  const payload = {
+    txnId,
+    amount,
+    gstRate: gst.gstRate,
+    gstAmount: gst.gstAmount,
+    netAmount: gst.netAmount,
+    status,
+    holder,
+    bankName,
+    account,
+    ifsc
+  };
+  if (dtVal) {
+    const parsed = new Date(dtVal);
+    if (!isNaN(parsed.getTime())) payload.createdAt = parsed;
+  }
+
+  try {
+    await updateDoc(doc(db, 'withdrawals', wId), payload);
+    logAdminAction(`Edited withdrawal ${txnId || wId}: ₹${amount}, ${status}`);
+    closeAdminEditWithdrawModal();
+    alert('Withdrawal record updated!');
+  } catch (e) {
+    alert(e.message || 'Could not update withdrawal.');
+  }
+};
+
 </script>
 
 </body>
