@@ -388,6 +388,31 @@ select, option{background:#101010;color:#fff;color-scheme:dark}
 .chat-mini-input{width:100%;padding:7px 9px;background:#080808;border:1px solid #555;border-radius:8px;color:#fff;font-size:12px}
 .chat-mini-card{padding:8px 10px;border:1px solid #333;border-radius:8px;background:#121212;margin-top:7px;font-size:12px}
 
+/* === HOME DAILY UPDATES / YOUTUBE-STYLE POSTS === */
+.yt-card{background:linear-gradient(145deg,#151515,#090909);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:14px 0}
+.yt-media{width:100%;background:#000;position:relative}
+.yt-media img{display:block;width:100%;max-height:360px;object-fit:cover;cursor:pointer}
+.yt-media-ratio{position:relative;width:100%;padding-top:56.25%;background:#000}
+.yt-media-ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-body{padding:14px 16px}
+.yt-title{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--g);line-height:1.35}
+.yt-desc{margin:0;font-size:13px;color:#ddd;line-height:1.5;white-space:pre-line}
+.yt-meta{margin-top:8px;font-size:11px;color:#999}
+
+/* === CHAT AUTO-REPLY + DELETE === */
+.chat-bubble.bot{align-self:flex-start;background:rgba(77,166,255,0.12);border:1px solid rgba(77,166,255,0.45);color:#e8f4ff;border-bottom-left-radius:3px}
+.chat-bubble.bot .chat-meta{text-align:left;color:#9acbff}
+.chat-quick-row{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#101010;border-top:1px solid #2b2b2b}
+.chat-quick-btn{background:#181818;border:1px solid var(--line);color:var(--g);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.chat-quick-btn:active{background:rgba(255,211,61,0.2)}
+.chat-meta-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px}
+.chat-del-btn{background:none;border:0;color:#ff6b6b;font-size:11px;cursor:pointer;padding:0 2px;opacity:0.85}
+.chat-del-btn:hover{opacity:1;text-decoration:underline}
+.post-admin-item{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#101010}
+textarea{width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff;font-size:14px;font-family:Arial,sans-serif;resize:vertical}
+textarea:focus{outline:1px solid var(--g)}
+
+
 </style>
 </head>
 
@@ -432,18 +457,20 @@ select, option{background:#101010;color:#fff;color-scheme:dark}
 </p>
 </section>
 
-<!-- HOME -->
-<section id="home" class="panel hidden">
-<h1>HOME</h1>
-
-<div id="userNoticeBanner" class="notice-box hidden" style="margin-bottom:14px;border-color:var(--g);background:rgba(255,211,61,0.12);color:#fff2bd"></div>
-<div id="userBlockedBanner" class="notice-box hidden" style="margin-bottom:14px;border-color:var(--red);background:rgba(255,87,87,0.14);color:#ffd4d4">Your account is currently restricted by Admin. Please contact Support.</div>
-
-<p>Welcome to Astragamingtrade Gaming Zone.</p>
-
-<button class="btn" onclick="show('packages')">
-VIEW PACKAGES
-</button>
+<!-- HOME / DAILY UPDATES -->
+<section id="home" class="hidden">
+<div class="panel" style="margin-bottom:12px">
+  <div class="top" style="margin-bottom:8px">
+    <h1 style="margin:0">📰 DAILY UPDATES &amp; NEWS</h1>
+    <span class="pill">LIVE FEED</span>
+  </div>
+  <div id="userNoticeBanner" class="notice-box hidden" style="margin-bottom:12px;border-color:var(--g);background:rgba(255,211,61,0.12);color:#fff2bd"></div>
+  <div id="userBlockedBanner" class="notice-box hidden" style="margin-bottom:12px;border-color:var(--red);background:rgba(255,87,87,0.14);color:#ffd4d4">Your account is currently restricted by Admin. Please contact Support.</div>
+  <p class="muted" style="margin:0">Latest updates, announcements, photos, and videos from Astragamingtrade Gaming Zone.</p>
+</div>
+<div id="homePostsFeed">
+  <div class="panel center"><p class="muted" style="margin:0">Loading updates...</p></div>
+</div>
 </section>
 
 <!-- PACKAGES -->
@@ -771,6 +798,12 @@ astragamingtrade@gmail.com
     <span class="muted" style="font-size:12px;flex:1">Screenshot ready to send</span>
     <button type="button" onclick="clearSupportImage()" style="background:#2a1111;border:1px solid var(--red);color:#fff;border-radius:8px;padding:4px 9px;cursor:pointer">✕</button>
   </div>
+  <div class="chat-quick-row">
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('deposit')">💰 Deposit Help</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('withdraw')">🏦 Withdrawal Help</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('packages')">📦 Packages Info</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('gst')">🧾 GST &amp; Timing</button>
+  </div>
   <div class="chat-input-row">
     <input type="file" id="supportImgInput" accept="image/*" class="hidden" onchange="onSupportImagePicked(event)">
     <button type="button" class="chat-icon-btn" title="Send screenshot from gallery" onclick="document.getElementById('supportImgInput').click()">📷</button>
@@ -830,6 +863,7 @@ astragamingtrade@gmail.com
 <button class="btn secondary" style="margin-top:0" id="tabUsersBtn" onclick="switchAdminTab('users')">USERS</button>
 <button class="btn secondary" style="margin-top:0" id="tabPackagesBtn" onclick="switchAdminTab('packages')">PACKAGES</button>
 <button class="btn secondary" style="margin-top:0" id="tabQrBtn" onclick="switchAdminTab('qr')">GIFT / NOTICE / QR</button>
+<button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabPostsBtn" onclick="switchAdminTab('posts')">🎬 HOME POSTS (NEWS / VIDEO / PHOTO)</button>
 <button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabChatBtn" onclick="switchAdminTab('chat')">💬 SUPPORT CHAT <span id="adminUnreadChatBadge" class="unread-dot hidden">0</span></button>
 <button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabLogsBtn" onclick="switchAdminTab('logs')">📜 RECENT ADMIN LOGS</button>
 </div>
@@ -979,6 +1013,45 @@ astragamingtrade@gmail.com
       <button type="button" class="btn chat-send-btn" onclick="sendAdminSupportReply()">REPLY</button>
     </div>
   </div>
+</div>
+
+<!-- ADMIN HOME POSTS (YOUTUBE-STYLE) -->
+<div id="adminPostsTab" class="panel hidden">
+  <h2>🎬 HOME POSTS &amp; DAILY UPDATES</h2>
+  <p class="muted">Post photos, YouTube videos/Shorts, news, titles &amp; descriptions directly to the Home screen.</p>
+  <input type="hidden" id="adminPostEditId" value="">
+  <div class="field" style="margin-top:10px">
+    <label for="adminPostTitle">Title</label>
+    <input id="adminPostTitle" placeholder="Enter post title...">
+  </div>
+  <div class="field">
+    <label for="adminPostDesc">Description</label>
+    <textarea id="adminPostDesc" rows="3" placeholder="Write update details or description..."></textarea>
+  </div>
+  <div class="field">
+    <label for="adminPostType">Media Type</label>
+    <select id="adminPostType" onchange="onAdminPostTypeChange()" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
+      <option value="none">Text / News Only</option>
+      <option value="image">📷 Photo (Upload from Gallery)</option>
+      <option value="youtube">▶️ Video (YouTube / Shorts Link)</option>
+    </select>
+  </div>
+  <div id="adminPostImageWrap" class="field hidden">
+    <label for="adminPostImgInput">Select Photo</label>
+    <input id="adminPostImgInput" type="file" accept="image/*" onchange="onAdminPostImagePicked(event)">
+    <img id="adminPostImgPreview" class="hidden" src="" alt="Preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid var(--g)">
+  </div>
+  <div id="adminPostYtWrap" class="field hidden">
+    <label for="adminPostYtUrl">YouTube Video or Shorts URL</label>
+    <input id="adminPostYtUrl" placeholder="https://youtu.be/... or https://youtube.com/shorts/...">
+  </div>
+  <div class="grid">
+    <button class="btn" id="adminPostSaveBtn" type="button" style="margin-top:0" onclick="saveAdminHomePost()">🚀 PUBLISH POST</button>
+    <button class="btn secondary" type="button" style="margin-top:0" onclick="resetAdminPostForm()">CLEAR</button>
+  </div>
+  <p id="adminPostMsg" class="muted hidden" style="margin-top:8px"></p>
+  <h2 style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:17px">PUBLISHED POSTS</h2>
+  <div id="adminPostsList"><p class="muted">No posts yet.</p></div>
 </div>
 
 <!-- ADMIN RECENT LOGS -->
@@ -1299,6 +1372,9 @@ let adminLogs = [];
 let siteNotice = { text: '', enabled: false, maintenance: false };
 let redeemCodesList = [];
 let unsubRedeemCodes = null;
+let unsubHomePosts = null;
+let homePostsList = [];
+let pendingAdminPostImgData = '';
 
 function generate10DigitId() {
   return String(Math.floor(1000000000 + Math.random() * 9000000000));
@@ -1627,6 +1703,15 @@ function startQrListener() {
     renderAdminRedeemCodes();
   });
 
+  if (unsubHomePosts) unsubHomePosts();
+  unsubHomePosts = onSnapshot(query(collection(db, 'homePosts'), orderBy('createdAtMs', 'desc')), (snap) => {
+    homePostsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderHomePosts();
+    renderAdminHomePosts();
+  }, (err) => {
+    console.warn('Home posts listener:', err);
+  });
+
   if (isAdminUser) {
     if (unsubAdminLogs) unsubAdminLogs();
     unsubAdminLogs = onSnapshot(doc(db, 'settings', 'logs'), (snap) => {
@@ -1646,9 +1731,9 @@ onAuthStateChanged(auth, async (user) => {
   if (unsubAdminChat) { unsubAdminChat(); unsubAdminChat = null; }
   supportChatItems = []; adminChatItems = []; adminActiveChatUid = null;
 
-  if (user && (user.email || '').toLowerCase() === ADMIN_EMAIL && !adminUnlockedThisSession) {
-    await signOut(auth);
-    return;
+  // Keep Admin logged in across page refreshes (only logs out when clicking LOGOUT)
+  if (user && (user.email || '').toLowerCase() === ADMIN_EMAIL) {
+    adminUnlockedThisSession = true;
   }
 
   currentUser = user;
@@ -1732,11 +1817,7 @@ onAuthStateChanged(auth, async (user) => {
     renderWithdrawals();
   });
 
-  const scQ = query(collection(db, 'users', user.uid, 'supportChat'), orderBy('createdAtMs', 'asc'));
-  unsubSupportChat = onSnapshot(scQ, (qSnap) => {
-    supportChatItems = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderUserSupportChat();
-  }, (err) => { console.warn('Support chat listener:', err); });
+  startUserSupportChatListener();
 
   // Update Admin UI state
   document.getElementById('adminLockBox').classList.toggle('hidden', isAdminUser);
@@ -1785,6 +1866,14 @@ window.show = function(id) {
   if (id === 'activePackages' || id === 'expiredPackages') renderPackages();
   if (id === 'withdrawalHistory') renderWithdrawals();
   if (id === 'account') updateBalance();
+  if (id === 'home') renderHomePosts();
+  if (id === 'support') {
+    startUserSupportChatListener();
+    setTimeout(() => {
+      const box = document.getElementById('supportChatMessages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }, 60);
+  }
 };
 
 // ADMIN UNLOCK (Password only -> signs in astragamingtrade@gmail.com)
@@ -1814,15 +1903,23 @@ window.switchAdminTab = function(tab) {
   document.getElementById('adminUsersTab').classList.toggle('hidden', tab !== 'users');
   document.getElementById('adminPackagesTab').classList.toggle('hidden', tab !== 'packages');
   document.getElementById('adminQrTab').classList.toggle('hidden', tab !== 'qr');
+  document.getElementById('adminPostsTab').classList.toggle('hidden', tab !== 'posts');
   document.getElementById('adminChatTab').classList.toggle('hidden', tab !== 'chat');
   document.getElementById('adminLogsTab').classList.toggle('hidden', tab !== 'logs');
   document.getElementById('tabWithdrawBtn').className = tab === 'withdraws' ? 'btn' : 'btn secondary';
   document.getElementById('tabUsersBtn').className = tab === 'users' ? 'btn' : 'btn secondary';
   document.getElementById('tabPackagesBtn').className = tab === 'packages' ? 'btn' : 'btn secondary';
   document.getElementById('tabQrBtn').className = tab === 'qr' ? 'btn' : 'btn secondary';
+  document.getElementById('tabPostsBtn').className = tab === 'posts' ? 'btn' : 'btn secondary';
   document.getElementById('tabChatBtn').className = tab === 'chat' ? 'btn' : 'btn secondary';
   document.getElementById('tabLogsBtn').className = tab === 'logs' ? 'btn' : 'btn secondary';
-  if (tab === 'chat') renderAdminChatList();
+  if (tab === 'posts') renderAdminHomePosts();
+  if (tab === 'chat') {
+    renderAdminChatList();
+    if (adminActiveChatUid) {
+      openAdminChatThread(adminActiveChatUid);
+    }
+  }
   if (tab === 'packages') renderAdminPackagesEditor();
   if (tab === 'logs') renderAdminLogs();
 };
@@ -3909,20 +4006,26 @@ function renderChatMessagesInto(containerId, items, viewerIsAdmin) {
   const box = document.getElementById(containerId);
   if (!box) return;
   if (!items || items.length === 0) {
-    box.innerHTML = '<p class="muted center" style="margin:auto;font-size:12px">No messages yet. Send a message or payment screenshot here.</p>';
+    box.innerHTML = '<p class="muted center" style="margin:auto;font-size:12px">No messages yet. Send a message, payment screenshot, or tap a quick help button below.</p>';
     return;
   }
+  const targetUid = viewerIsAdmin ? adminActiveChatUid : (currentUser ? currentUser.uid : '');
   box.innerHTML = items.map(m => {
-    const isSelf = viewerIsAdmin ? (m.sender === 'admin') : (m.sender === 'user');
-    const cls = isSelf ? 'user' : 'admin';
-    const label = m.sender === 'admin' ? '👑 Support Admin' : 'You';
+    let cls = 'admin';
+    if (m.sender === 'bot') cls = 'bot';
+    else if (viewerIsAdmin ? (m.sender === 'admin') : (m.sender === 'user')) cls = 'user';
     const dt = m.createdAtMs ? new Date(m.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
     const imgHtml = m.imageData ? `<img src="${m.imageData}" alt="Payment Screenshot" onclick="openImgLightbox(this.src)">` : '';
-    const txtHtml = m.text ? `<div>${escapeChatHtml(m.text)}</div>` : '';
-    const userTag = (viewerIsAdmin && m.sender === 'user')
-      ? `ID: ${escapeChatHtml(m.userCode || '-')} • ${escapeChatHtml(m.userEmail || '-')}`
-      : (m.sender === 'admin' ? '👑 Admin' : 'You');
-    return `<div class="chat-bubble ${cls}">${txtHtml}${imgHtml}<div class="chat-meta">${userTag} • ${dt}</div></div>`;
+    const txtHtml = m.text ? `<div style="white-space:pre-line">${escapeChatHtml(m.text)}</div>` : '';
+    let userTag = 'You';
+    if (m.sender === 'bot') userTag = '🤖 Auto-Reply';
+    else if (m.sender === 'admin') userTag = '👑 Admin';
+    else if (viewerIsAdmin) userTag = `ID: ${escapeChatHtml(m.userCode || '-')} • ${escapeChatHtml(m.userEmail || '-')}`;
+    const canDelete = Boolean(m.id && targetUid && (viewerIsAdmin || m.sender === 'user' || m.sender === 'bot'));
+    const delBtn = canDelete
+      ? `<button type="button" class="chat-del-btn" title="Delete message" onclick="deleteChatMessage('${targetUid}','${m.id}')">🗑 Delete</button>`
+      : '';
+    return `<div class="chat-bubble ${cls}">${txtHtml}${imgHtml}<div class="chat-meta-row"><span class="chat-meta" style="margin-top:0">${userTag} • ${dt}</span>${delBtn}</div></div>`;
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
@@ -3964,6 +4067,21 @@ window.sendUserSupportMessage = async function() {
     });
     if (inp) inp.value = '';
     clearSupportImage();
+    if (text) {
+      const autoReply = getAutoReplyText(text);
+      if (autoReply) {
+        const lastMsg = supportChatItems[supportChatItems.length - 1];
+        if (!lastMsg || lastMsg.sender !== 'bot' || lastMsg.text !== autoReply) {
+          await addDoc(collection(db, 'users', currentUser.uid, 'supportChat'), {
+            sender: 'bot',
+            text: autoReply,
+            imageData: '',
+            createdAtMs: nowMs + 1,
+            createdAt: serverTimestamp()
+          });
+        }
+      }
+    }
     if (st) { st.style.color = 'var(--green)'; st.textContent = 'Sent! Our support team will reply shortly.'; setTimeout(() => { st.textContent = ''; }, 3000); }
   } catch (e) {
     if (st) { st.style.color = 'var(--red)'; st.textContent = e.message || 'Could not send message.'; }
@@ -4352,6 +4470,260 @@ window.saveAdminEditWithdrawal = async function() {
   } catch (e) {
     alert(e.message || 'Could not update withdrawal.');
   }
+};
+
+
+// === REAL-TIME SUPPORT CHAT LISTENER, DELETE & AUTO-REPLY ===
+function startUserSupportChatListener() {
+  if (!currentUser) return;
+  if (unsubSupportChat) { unsubSupportChat(); unsubSupportChat = null; }
+  const scQ = query(collection(db, 'users', currentUser.uid, 'supportChat'), orderBy('createdAtMs', 'asc'));
+  unsubSupportChat = onSnapshot(scQ, (qSnap) => {
+    supportChatItems = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderUserSupportChat();
+  }, (err) => {
+    console.warn('Support chat listener:', err);
+  });
+}
+
+window.deleteChatMessage = async function(uid, msgId) {
+  if (!uid || !msgId) return;
+  if (!confirm('Delete this message permanently?')) return;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'supportChat', msgId));
+  } catch (e) {
+    alert(e.message || 'Could not delete message. Check Firestore rules.');
+  }
+};
+
+function getAutoReplyText(msgText) {
+  const t = String(msgText || '').toLowerCase();
+  if (/\b(deposit|add money|recharge|qr|upi|payment|paid|screenshot)\b/.test(t)) {
+    return '💰 Deposit Help: Go to Account → Add Money, scan the QR, and send your payment screenshot here using the 📷 button. Our Admin team has received your message and will verify & update your wallet shortly.';
+  }
+  if (/\b(withdraw|withdrawal|payout|bank|pending|accepted|money not received)\b/.test(t)) {
+    return '🏦 Withdrawal Help:\n• Free Users: Up to ₹10,000/day (72h payout)\n• Active Pass (₹500): Up to ₹50,000/day (24h)\n• Premium Pass (₹1,000): Up to ₹1,00,000/day + Fast Withdrawal\nOur Admin team will check your request status and reply personally shortly.';
+  }
+  if (/\b(gst|tax|cut|charge|bill|receipt|invoice|txn)\b/.test(t)) {
+    return '🧾 GST & Bill Info:\n• Withdrawals up to ₹10,000: 24% GST\n• Withdrawals ₹10,001+: 18% GST\nYou can view your TXN ID & Bill anytime inside Account → Withdrawal History. Our Admin will reply if you need further help.';
+  }
+  if (/\b(package|pkg|pass|membership|premium|active pass|redeem|award|code)\b/.test(t)) {
+    return '📦 Packages & Pass Info: Open the Packages tab at the bottom to buy or track Active/Expired packages. For Membership Pass (₹500 / ₹1,000) and Bank Details, tap ☰ in My Account. Our Admin will assist you personally shortly.';
+  }
+  return '';
+}
+
+window.sendQuickChatTopic = async function(topic) {
+  const prompts = {
+    deposit: 'I need help with Deposit / Add Money.',
+    withdraw: 'I need help with my Withdrawal.',
+    packages: 'I have a question about Packages / Membership Pass.',
+    gst: 'Please explain GST deduction and payout timing.'
+  };
+  const txt = prompts[topic];
+  if (!txt) return;
+  const inp = document.getElementById('supportMsgInput');
+  if (inp) inp.value = txt;
+  await sendUserSupportMessage();
+};
+
+// === HOME DAILY UPDATES / YOUTUBE-STYLE POSTS ===
+function parseYouTubeEmbedUrl(url) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  let m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+  if (m && m[1]) return 'https://www.youtube.com/embed/' + m[1];
+  return '';
+}
+
+window.onAdminPostTypeChange = function() {
+  const t = document.getElementById('adminPostType')?.value || 'none';
+  document.getElementById('adminPostImageWrap')?.classList.toggle('hidden', t !== 'image');
+  document.getElementById('adminPostYtWrap')?.classList.toggle('hidden', t !== 'youtube');
+};
+
+window.onAdminPostImagePicked = async function(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    pendingAdminPostImgData = await compressChatImage(file);
+    const prev = document.getElementById('adminPostImgPreview');
+    if (prev) {
+      prev.src = pendingAdminPostImgData;
+      prev.classList.remove('hidden');
+    }
+  } catch (err) {
+    alert(err.message || 'Could not load image.');
+  }
+  e.target.value = '';
+};
+
+window.resetAdminPostForm = function() {
+  const editEl = document.getElementById('adminPostEditId');
+  const tEl = document.getElementById('adminPostTitle');
+  const dEl = document.getElementById('adminPostDesc');
+  const tyEl = document.getElementById('adminPostType');
+  const yEl = document.getElementById('adminPostYtUrl');
+  const prev = document.getElementById('adminPostImgPreview');
+  const btn = document.getElementById('adminPostSaveBtn');
+  if (editEl) editEl.value = '';
+  if (tEl) tEl.value = '';
+  if (dEl) dEl.value = '';
+  if (tyEl) tyEl.value = 'none';
+  if (yEl) yEl.value = '';
+  pendingAdminPostImgData = '';
+  if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+  if (btn) btn.textContent = '🚀 PUBLISH POST';
+  onAdminPostTypeChange();
+};
+
+window.saveAdminHomePost = async function() {
+  const editId = (document.getElementById('adminPostEditId')?.value || '').trim();
+  const title = (document.getElementById('adminPostTitle')?.value || '').trim();
+  const description = (document.getElementById('adminPostDesc')?.value || '').trim();
+  const mediaType = document.getElementById('adminPostType')?.value || 'none';
+  const ytRaw = (document.getElementById('adminPostYtUrl')?.value || '').trim();
+  const msgEl = document.getElementById('adminPostMsg');
+
+  if (!title) {
+    alert('Please enter a post title.');
+    return;
+  }
+
+  let mediaUrl = '';
+  if (mediaType === 'image') {
+    mediaUrl = pendingAdminPostImgData;
+    if (!mediaUrl && editId) {
+      const old = homePostsList.find(x => x.id === editId);
+      if (old && old.mediaType === 'image') mediaUrl = old.mediaUrl || '';
+    }
+    if (!mediaUrl) {
+      alert('Please select a photo from gallery.');
+      return;
+    }
+  } else if (mediaType === 'youtube') {
+    mediaUrl = parseYouTubeEmbedUrl(ytRaw);
+    if (!mediaUrl) {
+      alert('Please enter a valid YouTube Video or Shorts link.');
+      return;
+    }
+  }
+
+  try {
+    const nowMs = Date.now();
+    if (editId) {
+      await updateDoc(doc(db, 'homePosts', editId), {
+        title,
+        description,
+        mediaType,
+        mediaUrl,
+        updatedAtMs: nowMs
+      });
+      logAdminAction(`Updated Home post: ${title}`);
+    } else {
+      await addDoc(collection(db, 'homePosts'), {
+        title,
+        description,
+        mediaType,
+        mediaUrl,
+        createdAtMs: nowMs,
+        createdAt: serverTimestamp()
+      });
+      logAdminAction(`Published Home post: ${title}`);
+    }
+    resetAdminPostForm();
+    if (msgEl) {
+      msgEl.classList.remove('hidden');
+      msgEl.style.color = 'var(--green)';
+      msgEl.textContent = editId ? 'Post updated live!' : 'Post published live on Home!';
+      setTimeout(() => msgEl.classList.add('hidden'), 3000);
+    }
+  } catch (e) {
+    alert(e.message || 'Could not save post. Check Firestore rules.');
+  }
+};
+
+window.editAdminHomePost = function(postId) {
+  const p = homePostsList.find(x => x.id === postId);
+  if (!p) return;
+  document.getElementById('adminPostEditId').value = p.id;
+  document.getElementById('adminPostTitle').value = p.title || '';
+  document.getElementById('adminPostDesc').value = p.description || '';
+  document.getElementById('adminPostType').value = p.mediaType || 'none';
+  onAdminPostTypeChange();
+  if (p.mediaType === 'image' && p.mediaUrl) {
+    pendingAdminPostImgData = p.mediaUrl;
+    const prev = document.getElementById('adminPostImgPreview');
+    if (prev) { prev.src = p.mediaUrl; prev.classList.remove('hidden'); }
+  } else if (p.mediaType === 'youtube') {
+    document.getElementById('adminPostYtUrl').value = p.mediaUrl || '';
+  }
+  const btn = document.getElementById('adminPostSaveBtn');
+  if (btn) btn.textContent = '💾 UPDATE POST';
+  window.scrollTo(0, 0);
+};
+
+window.deleteAdminHomePost = async function(postId) {
+  if (!confirm('Delete this Home post permanently?')) return;
+  try {
+    await deleteDoc(doc(db, 'homePosts', postId));
+    logAdminAction(`Deleted Home post ${postId}`);
+  } catch (e) {
+    alert(e.message || 'Could not delete post.');
+  }
+};
+
+window.renderHomePosts = function() {
+  const box = document.getElementById('homePostsFeed');
+  if (!box) return;
+  if (!homePostsList.length) {
+    box.innerHTML = '<div class="panel center"><p class="muted" style="margin:0">No daily updates posted yet. Check back soon!</p></div>';
+    return;
+  }
+  box.innerHTML = homePostsList.map(p => {
+    let mediaHtml = '';
+    if (p.mediaType === 'image' && p.mediaUrl) {
+      mediaHtml = `<div class="yt-media"><img src="${p.mediaUrl}" alt="${escapeChatHtml(p.title || 'Update')}" onclick="openImgLightbox(this.src)"></div>`;
+    } else if (p.mediaType === 'youtube' && p.mediaUrl) {
+      mediaHtml = `<div class="yt-media"><div class="yt-media-ratio"><iframe src="${escapeChatHtml(p.mediaUrl)}" allowfullscreen loading="lazy"></iframe></div></div>`;
+    }
+    const dt = p.createdAtMs ? new Date(p.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+    const descHtml = p.description ? `<p class="yt-desc">${escapeChatHtml(p.description)}</p>` : '';
+    return `
+      <article class="yt-card">
+        ${mediaHtml}
+        <div class="yt-body">
+          <h3 class="yt-title">${escapeChatHtml(p.title || 'Update')}</h3>
+          ${descHtml}
+          <div class="yt-meta">♛ Astragamingtrade • ${escapeChatHtml(dt)}</div>
+        </div>
+      </article>`;
+  }).join('');
+};
+
+window.renderAdminHomePosts = function() {
+  const box = document.getElementById('adminPostsList');
+  if (!box) return;
+  if (!homePostsList.length) {
+    box.innerHTML = '<p class="muted">No posts published yet.</p>';
+    return;
+  }
+  box.innerHTML = homePostsList.map(p => {
+    const badge = p.mediaType === 'youtube' ? '▶️ Video' : (p.mediaType === 'image' ? '📷 Photo' : '📰 News');
+    const dt = p.createdAtMs ? new Date(p.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+    return `
+      <div class="post-admin-item">
+        <div class="top">
+          <strong class="gold" style="font-size:14px">${escapeChatHtml(p.title || 'Untitled')}</strong>
+          <span class="muted" style="font-size:11px">${badge} • ${escapeChatHtml(dt)}</span>
+        </div>
+        ${p.description ? `<p class="muted" style="margin:6px 0;font-size:12px">${escapeChatHtml(p.description).slice(0, 140)}</p>` : ''}
+        <div class="grid" style="margin-top:8px">
+          <button type="button" class="btn secondary" style="margin-top:0;padding:8px;font-size:12px" onclick="editAdminHomePost('${p.id}')">✏️ EDIT</button>
+          <button type="button" class="btn btn-red" style="margin-top:0;padding:8px;font-size:12px" onclick="deleteAdminHomePost('${p.id}')">🗑 DELETE</button>
+        </div>
+      </div>`;
+  }).join('');
 };
 
 </script>
