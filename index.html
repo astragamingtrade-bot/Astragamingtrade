@@ -3475,12 +3475,11 @@ function renderPackages() {
   }
 }
 
+const LEGACY_WD_TIMER_START_MS = 1797522271000; // 17/12/2026, 9:14:31 PM IST
 function getWithdrawalStartMs(item) {
   if (item?.acceptedAt?.toMillis) return item.acceptedAt.toMillis();
   if (item?.acceptedAt?.toDate) return item.acceptedAt.toDate().getTime();
-  if (item?.createdAt?.toMillis) return item.createdAt.toMillis();
-  if (item?.createdAt?.toDate) return item.createdAt.toDate().getTime();
-  return Date.now();
+  return LEGACY_WD_TIMER_START_MS;
 }
 
 function formatWithdrawalTimerHtml(remMs, hours) {
