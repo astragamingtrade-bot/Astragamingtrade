@@ -323,6 +323,43 @@ select, option{background:#101010;color:#fff;color-scheme:dark}
 }
 .speed-opt small{display:block;margin-top:4px;font-size:11px;font-weight:400;color:#aaa}
 .speed-opt.active small{color:#f5df8c}
+
+.menu-btn{
+  background:#151515;border:1px solid var(--line);color:var(--g);
+  border-radius:10px;width:40px;height:40px;font-size:20px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.drawer-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:25;
+  display:flex;justify-content:flex-end;
+}
+.drawer-panel{
+  width:min(92vw,390px);height:100%;overflow-y:auto;
+  background:linear-gradient(160deg,#151515,#070707);
+  border-left:1px solid var(--g);padding:18px 16px 36px;
+  box-shadow:-10px 0 35px rgba(0,0,0,0.85);
+}
+.drawer-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px;
+}
+.drawer-close{
+  background:#1c1c1c;border:1px solid var(--line);color:#fff;
+  border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer;
+}
+.drawer-box{
+  background:#101010;border:1px solid var(--line);border-radius:14px;
+  padding:12px;margin-bottom:12px;
+}
+.drawer-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.chip-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.chip-btn{
+  background:#151515;border:1px solid var(--line);color:var(--g);
+  border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.chip-btn:active{background:rgba(255,211,61,0.18)}
 </style>
 </head>
 
@@ -332,6 +369,7 @@ select, option{background:#101010;color:#fff;color-scheme:dark}
 <div class="brand" onclick="secretAdminTap()" style="cursor:pointer">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
 </header>
+
 <main>
 
 <!-- LOGIN / CREATE NEW ACCOUNT -->
@@ -557,13 +595,12 @@ SEND SCREENSHOT ON WHATSAPP
 <section id="account" class="hidden">
 
 <div class="panel">
-<div class="top" style="margin-bottom:12px">
+<div class="top" style="margin-bottom:14px">
   <h1 style="margin:0">MY ACCOUNT</h1>
-  <span class="pill" id="userTierBadge">FREE USER</span>
-</div>
-<div style="display:flex;align-items:center;justify-content:space-between;background:#101010;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px">
-  <span class="muted">User ID: <strong class="gold" id="userUniqueId" style="letter-spacing:1px">----------</strong></span>
-  <button type="button" onclick="copyUserUniqueId()" style="background:#1c1c1c;border:1px solid var(--line);color:var(--g);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">📋 COPY ID</button>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="pill" id="userTierBadge">FREE USER</span>
+    <button type="button" class="menu-btn" onclick="openAccountMenu()" aria-label="Open Menu">☰</button>
+  </div>
 </div>
 
 <div class="grid">
@@ -587,11 +624,42 @@ SEND SCREENSHOT ON WHATSAPP
 </div>
 
 <div id="acceptedAlert" class="notice-box hidden"></div>
+</div>
 
-<p class="muted">
-Please ensure that your bank details are accurate
-and valid before submitting.
-</p>
+<div class="panel">
+<h1>WITHDRAW FUNDS</h1>
+
+<div class="field">
+<label>Withdrawal Speed (From Withdraw Wallet)</label>
+<input type="hidden" id="withdrawWalletType" value="normal">
+<div class="speed-grid">
+  <button type="button" id="wdSpeedNormalBtn" class="speed-opt active" onclick="selectWithdrawSpeed('normal')">
+    Normal Withdrawal
+    <small id="normalWithdrawSub">Free: ₹10k/72h • Pass: 24h</small>
+  </button>
+  <button type="button" id="wdSpeedFastBtn" class="speed-opt" onclick="selectWithdrawSpeed('fast')">
+    <span id="fastWithdrawOption">🔒 ⚡ Fast Withdrawal</span>
+    <small id="fastWithdrawSub">₹1,000 Premium Only</small>
+  </button>
+</div>
+<p class="muted hidden" id="fastLockNotice" style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(255,211,61,0.08);border:1px solid rgba(255,211,61,0.35);color:var(--g);font-size:13px"></p>
+</div>
+
+<div class="field">
+<label for="withdrawAmountInput">Withdraw Amount (₹)</label>
+<div class="chip-row">
+  <button type="button" class="chip-btn" onclick="setWithdrawChip(500)">₹500</button>
+  <button type="button" class="chip-btn" onclick="setWithdrawChip(1000)">₹1,000</button>
+  <button type="button" class="chip-btn" onclick="setWithdrawChip(5000)">₹5,000</button>
+  <button type="button" class="chip-btn" onclick="setWithdrawChip('max')">MAX</button>
+</div>
+<input id="withdrawAmountInput" type="number" inputmode="numeric" placeholder="Enter amount to withdraw">
+<p class="muted hidden" id="freeUpgradeNudge" style="margin:8px 0 0;font-size:12px;color:var(--g)">Want ₹50k–₹1L daily limit &amp; 24h/Fast payout? Tap <strong style="color:#fff">☰</strong> above → Membership Pass.</p>
+</div>
+
+<button class="btn" type="button" onclick="requestWithdraw()">WITHDRAW</button>
+
+<p class="muted hidden" id="withdrawMsg"></p>
 </div>
 
 <div class="panel">
@@ -625,98 +693,13 @@ and valid before submitting.
 </div>
 
 <div class="panel">
-<h1>👑 MEMBERSHIP PASS (30 DAYS)</h1>
-<p class="muted" id="membershipStatusText">Status: No Active Pass. Activate a pass using your Package Wallet.</p>
-<div class="grid" style="margin-top:12px">
-  <div class="stat" style="padding:12px">
-    <div class="muted" style="font-size:12px;font-weight:700">🛡️ ACTIVE PASS</div>
-    <div class="value" style="font-size:22px;margin:6px 0">₹500</div>
-    <p class="muted" style="font-size:12px;margin:4px 0">• Normal Withdraw: ₹50,000/day<br>• 🎁 Redeem Award Codes<br>• 30 Days Validity</p>
-    <button class="btn secondary" style="padding:10px;margin-top:8px" type="button" onclick="buyMembership('active')">ACTIVATE ₹500</button>
-  </div>
-  <div class="stat" style="padding:12px;border-color:var(--g)">
-    <div class="muted" style="font-size:12px;font-weight:700;color:var(--g)">👑 PREMIUM PASS</div>
-    <div class="value" style="font-size:22px;margin:6px 0">₹1,000</div>
-    <p class="muted" style="font-size:12px;margin:4px 0">• ⚡ Fast Withdrawal Unlocked<br>• Normal Withdraw: ₹1,00,000/day<br>• 🎁 Award Codes + VIP Support</p>
-    <button class="btn" style="padding:10px;margin-top:8px" type="button" onclick="buyMembership('premium')">GO PREMIUM ₹1,000</button>
-  </div>
-</div>
-<p class="muted hidden" id="membershipMsg" style="margin-top:10px"></p>
-</div>
-
-<div class="panel">
 <h1>🎁 REDEEM AWARD CODE</h1>
 <p class="muted">Enter your gift/award code to get instant balance in your <strong class="gold">Withdraw Wallet</strong>.</p>
 <div class="grid">
-<input id="userRedeemInput" placeholder="Enter code (e.g. ASTRA500)" style="text-transform:uppercase">
+<input id="userRedeemInput" placeholder="Enter code" style="text-transform:uppercase">
 <button class="btn" style="margin-top:0" type="button" onclick="redeemAwardCode()">REDEEM</button>
 </div>
 <p class="muted hidden" id="userRedeemMsg" style="margin-top:10px"></p>
-</div>
-
-<div class="panel">
-<h1>BANK DETAILS</h1>
-
-<form onsubmit="return saveBankDetails(event)">
-
-<div class="field">
-<label for="holder">Account Holder Name</label>
-<input id="holder" placeholder="Enter account holder name" required>
-</div>
-
-<div class="field">
-<label for="bankName">Bank Name</label>
-<input id="bankName" placeholder="Enter bank name" required>
-</div>
-
-<div class="field">
-<label for="bank">Account Number</label>
-<input id="bank" inputmode="numeric" placeholder="Enter account number" required>
-</div>
-
-<div class="field">
-<label for="ifsc">IFSC Code</label>
-<input id="ifsc" placeholder="Enter IFSC code" required>
-</div>
-
-<button class="btn" type="submit">SAVE</button>
-
-<p class="muted hidden" id="bankMsg"></p>
-
-</form>
-</div>
-
-<div class="panel">
-<h1>WITHDRAW FUNDS</h1>
-
-<div class="field">
-<label>Withdrawal Speed (From Withdraw Wallet)</label>
-<input type="hidden" id="withdrawWalletType" value="normal">
-<div class="speed-grid">
-  <button type="button" id="wdSpeedNormalBtn" class="speed-opt active" onclick="selectWithdrawSpeed('normal')">
-    Normal Withdrawal
-    <small id="normalWithdrawSub">Free: ₹10k/72h • Pass: 24h</small>
-  </button>
-  <button type="button" id="wdSpeedFastBtn" class="speed-opt" onclick="selectWithdrawSpeed('fast')">
-    <span id="fastWithdrawOption">🔒 ⚡ Fast Withdrawal</span>
-    <small id="fastWithdrawSub">₹1,000 Premium Only</small>
-  </button>
-</div>
-<p class="muted hidden" id="fastLockNotice" style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(255,211,61,0.08);border:1px solid rgba(255,211,61,0.35);color:var(--g);font-size:13px"></p>
-</div>
-
-<div class="field">
-<label for="withdrawAmountInput">Withdraw Amount (₹)</label>
-<input id="withdrawAmountInput" type="number" inputmode="numeric" placeholder="Enter amount to withdraw">
-</div>
-
-<button class="btn" type="button" onclick="requestWithdraw()">WITHDRAW</button>
-
-<p class="muted hidden" id="withdrawMsg"></p>
-</div>
-
-<div class="panel">
-<button class="btn secondary" style="margin-top:0" type="button" onclick="logout()">LOGOUT</button>
 </div>
 
 </section>
@@ -841,7 +824,18 @@ astragamingtrade@gmail.com
 <!-- ADMIN NOTICE, MAINTENANCE & QR -->
 <div id="adminQrTab" class="panel hidden">
 <h2>🎁 AWARD / REDEEM CODE GENERATOR</h2>
-<p class="muted">Create a timed reward code. Users who redeem it before time expires get the amount in their <strong class="gold">⚡ Fast Withdrawal Wallet</strong>.</p>
+<p class="muted">Create a <strong class="gold">Public</strong> code (all users) or <strong class="gold">Single User Only</strong> 1-time code (sent to one user). Credited to <strong class="gold">Withdraw Wallet</strong>.</p>
+<div class="field" style="margin-top:8px">
+<label for="adminRedeemType">Code Type</label>
+<select id="adminRedeemType" onchange="onAdminRedeemTypeChange()" style="width:100%;padding:12px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
+<option value="public">🌍 All Users (Public Code)</option>
+<option value="single">👤 Single User Only (1-Time Use)</option>
+</select>
+</div>
+<div class="field hidden" id="adminRedeemTargetWrap" style="margin-top:0">
+<label for="adminRedeemTargetInput">Allowed User (10-digit User ID or Email)</label>
+<input id="adminRedeemTargetInput" placeholder="e.g. 4829103847 or user@gmail.com">
+</div>
 <div class="grid">
 <div>
 <label for="adminRedeemCodeInput">Redeem Code</label>
@@ -955,6 +949,84 @@ astragamingtrade@gmail.com
 </div>
 </div>
 
+<!-- ACCOUNT 3-LINE MENU DRAWER -->
+<div id="accountMenuDrawer" class="drawer-overlay hidden" onclick="if(event.target===this)closeAccountMenu()">
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <h2 style="margin:0">☰ PROFILE &amp; MENU</h2>
+      <button type="button" class="drawer-close" onclick="closeAccountMenu()" aria-label="Close Menu">✕</button>
+    </div>
+
+    <div class="drawer-box">
+      <div class="muted" style="font-size:12px;margin-bottom:4px">USER ID</div>
+      <div class="drawer-row">
+        <strong class="gold" id="userUniqueId" style="letter-spacing:1px;font-size:16px">----------</strong>
+        <button type="button" onclick="copyUserUniqueId()" style="background:#1c1c1c;border:1px solid var(--line);color:var(--g);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">📋 COPY ID</button>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(112,89,25,0.45)">
+        <div class="muted" style="font-size:12px;margin-bottom:4px">REGISTERED EMAIL</div>
+        <div id="drawerUserEmail" style="color:#fff;font-size:14px;word-break:break-all">-</div>
+      </div>
+    </div>
+
+    <div class="drawer-box">
+      <div class="drawer-row">
+        <div>
+          <div class="muted" style="font-size:12px">BANK ACCOUNT</div>
+          <div id="drawerBankMasked" style="color:#ddd;font-size:13px;margin-top:4px">Hidden</div>
+        </div>
+        <button type="button" id="drawerBankToggleBtn" onclick="toggleDrawerBankForm()" style="background:#1c1c1c;border:1px solid var(--g);color:var(--g);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer">👁 VIEW</button>
+      </div>
+      <div id="drawerBankFormWrap" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(112,89,25,0.45)">
+        <form onsubmit="return saveBankDetails(event)">
+          <div class="field" style="margin:10px 0">
+            <label for="holder">Account Holder Name</label>
+            <input id="holder" placeholder="Enter account holder name" required>
+          </div>
+          <div class="field" style="margin:10px 0">
+            <label for="bankName">Bank Name</label>
+            <input id="bankName" placeholder="Enter bank name" required>
+          </div>
+          <div class="field" style="margin:10px 0">
+            <label for="bank">Account Number</label>
+            <input id="bank" inputmode="numeric" placeholder="Enter account number" required>
+          </div>
+          <div class="field" style="margin:10px 0">
+            <label for="ifsc">IFSC Code</label>
+            <input id="ifsc" placeholder="Enter IFSC code" required>
+          </div>
+          <button class="btn" type="submit" style="margin-top:8px">SAVE / UPDATE BANK</button>
+          <p class="muted hidden" id="bankMsg" style="margin-top:8px"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="drawer-box">
+      <div class="muted" style="font-size:12px;font-weight:700;color:var(--g);margin-bottom:6px">👑 MEMBERSHIP PASS (30 DAYS)</div>
+      <p class="muted" id="membershipStatusText" style="font-size:12px;margin:0 0 10px">Status: No Active Pass.</p>
+
+      <div id="passCardActive" class="stat" style="padding:12px;margin-bottom:10px">
+        <div class="muted" style="font-size:12px;font-weight:700">🛡️ ACTIVE PASS — ₹500</div>
+        <p class="muted" style="font-size:12px;margin:6px 0">• Normal Withdraw: ₹50,000/day (24h)<br>• 🎁 Redeem Award Codes</p>
+        <button class="btn secondary" style="padding:10px;margin-top:6px" type="button" onclick="buyMembership('active')">ACTIVATE ₹500</button>
+      </div>
+
+      <div id="passCardPremium" class="stat" style="padding:12px;border-color:var(--g)">
+        <div class="muted" style="font-size:12px;font-weight:700;color:var(--g)" id="premiumCardTitle">👑 PREMIUM PASS — ₹1,000</div>
+        <p class="muted" style="font-size:12px;margin:6px 0">• ⚡ Fast Withdrawal Unlocked<br>• Normal Withdraw: ₹1,00,000/day (24h)<br>• 🎁 Award Codes + VIP Support</p>
+        <button class="btn" id="premiumCardBtn" style="padding:10px;margin-top:6px" type="button" onclick="buyMembership('premium')">GO PREMIUM ₹1,000</button>
+      </div>
+
+      <div id="passCardPremiumActive" class="notice-box hidden" style="margin-top:4px;border-color:var(--green);background:rgba(36,209,126,0.12);color:#c8ffe2">
+        👑 Your Premium Pass is ACTIVE! Fast Withdrawal, ₹1,00,000/day limit, Award Codes &amp; VIP Support are unlocked.
+      </div>
+      <p class="muted hidden" id="membershipMsg" style="margin-top:10px"></p>
+    </div>
+
+    <button class="btn secondary" style="margin-top:6px" type="button" onclick="closeAccountMenu();logout()">LOGOUT</button>
+  </div>
+</div>
+
 <footer>
 <button data-p="home" onclick="show('home')">
 <span>⌂</span>Home
@@ -1001,6 +1073,7 @@ import {
   runTransaction,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
 // ==========================================
 // 1. APNA FIREBASE CONFIG YAHAN PASTE KAREIN
 // ==========================================
@@ -1110,10 +1183,16 @@ window.buyMembership = async function(tier) {
     alert('Your account is restricted. Please contact Support.');
     return;
   }
-  const cost = tier === 'premium' ? 1000 : 500;
-  const label = tier === 'premium' ? '👑 PREMIUM PASS (₹1,000 / 30 Days)' : '🛡️ ACTIVE PASS (₹500 / 30 Days)';
+  const currentTier = getUserTier();
+  if (currentTier === 'premium') return;
+  if (currentTier === 'active' && tier === 'active') return;
+  const isUpgrade = (currentTier === 'active' && tier === 'premium');
+  const cost = isUpgrade ? 500 : (tier === 'premium' ? 1000 : 500);
+  const label = isUpgrade
+    ? '👑 UPGRADE TO PREMIUM PASS (₹500)'
+    : (tier === 'premium' ? '👑 PREMIUM PASS (₹1,000 / 30 Days)' : '🛡️ ACTIVE PASS (₹500 / 30 Days)');
   const msgEl = document.getElementById('membershipMsg');
-  if (!confirm(`Activate ${label} using your Package Wallet?`)) return;
+  if (!confirm(`${isUpgrade ? 'Upgrade to Premium for ₹500' : 'Activate ' + label} using your Package Wallet?`)) return;
 
   try {
     await runTransaction(db, async (tx) => {
@@ -1122,14 +1201,15 @@ window.buyMembership = async function(tier) {
       if (!uSnap.exists()) throw new Error('User record not found.');
       const curPkg = Number(uSnap.data().packageWallet || 0);
       if (curPkg < cost) {
-        throw new Error(`Insufficient Package Wallet balance. Add ₹${(cost - curPkg).toLocaleString('en-IN')} via Add Money to activate.`);
+        throw new Error(`Insufficient Package Wallet balance. Add ₹${(cost - curPkg).toLocaleString('en-IN')} via Add Money to ${isUpgrade ? 'upgrade' : 'activate'}.`);
       }
       const now = Date.now();
-      const baseTime = Math.max(now, Number(uSnap.data().membershipExpiresAt || 0));
+      const curExp = Number(uSnap.data().membershipExpiresAt || 0);
+      const nextExp = isUpgrade && curExp > now ? curExp : (Math.max(now, curExp) + 30 * 86400000);
       tx.update(userRef, {
         packageWallet: curPkg - cost,
         membershipTier: tier,
-        membershipExpiresAt: baseTime + 30 * 86400000
+        membershipExpiresAt: nextExp
       });
     });
     if (msgEl) {
@@ -1629,13 +1709,24 @@ window.generateRandomRedeemCode = function() {
   if (inp) inp.value = code;
 };
 
+window.onAdminRedeemTypeChange = function() {
+  const t = document.getElementById('adminRedeemType')?.value || 'public';
+  document.getElementById('adminRedeemTargetWrap')?.classList.toggle('hidden', t !== 'single');
+};
+
 window.createAdminRedeemCode = async function() {
+  const type = document.getElementById('adminRedeemType')?.value || 'public';
+  const targetUser = (document.getElementById('adminRedeemTargetInput')?.value || '').trim().toLowerCase();
   const code = (document.getElementById('adminRedeemCodeInput').value || '').trim().toUpperCase();
   const amt = Number(document.getElementById('adminRedeemAmtInput').value || 0);
   const hrs = Number(document.getElementById('adminRedeemHoursInput').value || 0);
   const mins = Number(document.getElementById('adminRedeemMinsInput').value || 0);
   const msgEl = document.getElementById('adminRedeemMsg');
 
+  if (type === 'single' && !targetUser) {
+    alert('Please enter the allowed User ID (10-digit) or Email for Single User code.');
+    return;
+  }
   if (!code || code.length < 3) {
     alert('Please enter a valid code (at least 3 characters).');
     return;
@@ -1649,7 +1740,8 @@ window.createAdminRedeemCode = async function() {
     alert('Please set valid hours or minutes (greater than 0).');
     return;
   }
-  if (!confirm(`Create Redeem Code "${code}" for ₹${amt.toLocaleString('en-IN')} valid for ${hrs}h ${mins}m?`)) return;
+  const scopeLabel = type === 'single' ? `SINGLE USER (${targetUser})` : 'ALL USERS';
+  if (!confirm(`Create Redeem Code "${code}" for ₹${amt.toLocaleString('en-IN')}\nType: ${scopeLabel}\nValid: ${hrs}h ${mins}m`)) return;
 
   try {
     const now = Date.now();
@@ -1657,16 +1749,24 @@ window.createAdminRedeemCode = async function() {
     const nextList = [{
       code,
       amount: amt,
+      type,
+      targetUser: type === 'single' ? targetUser : '',
+      used: false,
+      usedBy: '',
+      usedAt: 0,
       createdAt: now,
       expiresAt: now + totalMs
-    }, ...filtered].slice(0, 20);
+    }, ...filtered].slice(0, 30);
     await setDoc(doc(db, 'settings', 'redeemCodes'), { items: nextList });
-    logAdminAction(`Created Redeem Code ${code} (₹${amt.toLocaleString('en-IN')}, ${hrs}h ${mins}m)`);
+    logAdminAction(`Created ${type === 'single' ? 'Single-User' : 'Public'} Code ${code} (₹${amt.toLocaleString('en-IN')}${type === 'single' ? ', for ' + targetUser : ''})`);
     document.getElementById('adminRedeemCodeInput').value = '';
     document.getElementById('adminRedeemAmtInput').value = '';
+    if (document.getElementById('adminRedeemTargetInput')) document.getElementById('adminRedeemTargetInput').value = '';
     msgEl.classList.remove('hidden');
     msgEl.style.color = 'var(--green)';
-    msgEl.textContent = `Code "${code}" created! Share it with users.`;
+    msgEl.textContent = type === 'single'
+      ? `Personal code "${code}" created for ${targetUser}! Send it on WhatsApp.`
+      : `Code "${code}" created! Share it with users.`;
   } catch (e) {
     alert(e.message || 'Error creating redeem code.');
   }
@@ -1681,7 +1781,6 @@ window.deleteAdminRedeemCode = async function(code) {
     alert(e.message || 'Error deleting code.');
   }
 };
-
 window.copyRedeemCode = async function(code) {
   try {
     await navigator.clipboard.writeText(code);
@@ -1700,17 +1799,25 @@ function renderAdminRedeemCodes() {
   }
   const now = Date.now();
   box.innerHTML = redeemCodesList.map(c => {
-    const active = now < c.expiresAt;
+    const isSingle = c.type === 'single';
+    const isUsed = Boolean(c.used);
+    const active = !isUsed && now < c.expiresAt;
+    const statusLabel = isUsed ? 'USED / EXPIRED' : (active ? 'ACTIVE' : 'EXPIRED');
+    const targetBadge = isSingle
+      ? `<p class="muted" style="margin:4px 0;color:var(--blue)">👤 Single User Only: <strong>${c.targetUser || '-'}</strong>${isUsed ? ' (Redeemed)' : ''}</p>`
+      : `<p class="muted" style="margin:4px 0">🌍 All Users (Public)</p>`;
     return `
       <div class="packageRecord" style="padding:10px;margin:6px 0">
         <div class="top">
           <strong class="gold" style="font-size:16px">${c.code} — ₹${Number(c.amount).toLocaleString('en-IN')}</strong>
-          <span class="${active ? 'activeTag' : 'expiredTag'}">● ${active ? 'ACTIVE' : 'EXPIRED'}</span>
+          <span class="${active ? 'activeTag' : 'expiredTag'}">● ${statusLabel}</span>
         </div>
-        <p class="muted" style="margin:4px 0">${active ? 'Expires: ' + new Date(c.expiresAt).toLocaleString('en-IN') : 'Expired on: ' + new Date(c.expiresAt).toLocaleString('en-IN')}</p>
+        ${targetBadge}
+        <p class="muted" style="margin:4px 0">${active ? 'Expires: ' + new Date(c.expiresAt).toLocaleString('en-IN') : (isUsed ? 'Claimed by: <strong>' + (c.usedBy || c.targetUser || '-') + '</strong> • ' + new Date(c.usedAt || now).toLocaleString('en-IN') : 'Expired on: ' + new Date(c.expiresAt).toLocaleString('en-IN'))}</p>
         <div class="grid" style="margin-top:6px">
           <button class="btn secondary" style="margin-top:0;padding:8px" onclick="copyRedeemCode('${c.code}')">📋 COPY CODE</button>
-          <button class="btn btn-red" style="margin-top:0;padding:8px" onclick="deleteAdminRedeemCode('${c.code}')">DELETE</button>
+          <button class="btn btn-green" style="margin-top:0;padding:8px" onclick="shareRedeemWhatsApp('${c.code}',${Number(c.amount || 0)},'${c.type || 'public'}','${(c.targetUser || '').replace(/'/g, '')}')">📲 WHATSAPP</button>
+          <button class="btn btn-red" style="grid-column:1 / -1;margin-top:0;padding:8px" onclick="deleteAdminRedeemCode('${c.code}')">DELETE</button>
         </div>
       </div>
     `;
@@ -1747,6 +1854,21 @@ window.redeemAwardCode = async function() {
     msgEl.textContent = 'Invalid redeem code.';
     return;
   }
+  if (found.type === 'single') {
+    const target = String(found.targetUser || '').trim().toLowerCase();
+    const myEmail = String(userData.email || currentUser.email || '').trim().toLowerCase();
+    const myCode = String(userData.userCode || '').trim().toLowerCase();
+    if (target !== myEmail && target !== myCode) {
+      msgEl.style.color = 'var(--red)';
+      msgEl.textContent = '🔒 This award code is not valid for your account.';
+      return;
+    }
+    if (found.used) {
+      msgEl.style.color = 'var(--red)';
+      msgEl.textContent = 'This award code has already been used and expired.';
+      return;
+    }
+  }
   if (Date.now() >= Number(found.expiresAt || 0)) {
     msgEl.style.color = 'var(--red)';
     msgEl.textContent = 'This redeem code has expired!';
@@ -1756,12 +1878,28 @@ window.redeemAwardCode = async function() {
   try {
     await runTransaction(db, async (tx) => {
       const userRef = doc(db, 'users', currentUser.uid);
+      const codesRef = doc(db, 'settings', 'redeemCodes');
       const uSnap = await tx.get(userRef);
+      const cSnap = found.type === 'single' ? await tx.get(codesRef) : null;
       if (!uSnap.exists()) throw new Error('User record not found.');
       const data = uSnap.data();
       const used = Array.isArray(data.redeemedCodes) ? data.redeemedCodes : [];
       if (used.includes(code)) {
-        throw new Error('You have already redeemed this code.');
+        throw new Error('This award code has already been used and expired.');
+      }
+      if (found.type === 'single' && cSnap && cSnap.exists()) {
+        const items = Array.isArray(cSnap.data().items) ? cSnap.data().items : [];
+        const idx = items.findIndex(x => (x.code || '').toUpperCase() === code);
+        if (idx === -1) throw new Error('Invalid redeem code.');
+        if (items[idx].used) throw new Error('This award code has already been used and expired.');
+        const myEmail = String(data.email || currentUser.email || '').trim().toLowerCase();
+        const myCode = String(data.userCode || '').trim().toLowerCase();
+        const target = String(items[idx].targetUser || '').trim().toLowerCase();
+        if (target !== myEmail && target !== myCode) {
+          throw new Error('🔒 This award code is not valid for your account.');
+        }
+        items[idx] = { ...items[idx], used: true, usedBy: myEmail || myCode, usedAt: Date.now() };
+        tx.update(codesRef, { items });
       }
       const curWd = Number(data.withdrawWallet || 0);
       tx.update(userRef, {
@@ -2356,7 +2494,6 @@ window.adminAdjustWallet = async function(uid, sign) {
     alert(e.message || 'Error updating wallet.');
   }
 };
-
 window.adminSetMembership = async function(uid, tier) {
   const label = tier === 'premium' ? '👑 PREMIUM PASS (30 Days)' : (tier === 'active' ? '🛡️ ACTIVE PASS ₹500 (30 Days)' : 'REMOVE PASS');
   if (!confirm(`Set user membership to ${label}?`)) return;
@@ -2881,6 +3018,42 @@ function updateBalance() {
       badgeEl.style.color = '#ccc';
     }
   }
+  const nudgeEl = document.getElementById('freeUpgradeNudge');
+  if (nudgeEl) nudgeEl.classList.toggle('hidden', tier !== 'none');
+
+  const dEmail = document.getElementById('drawerUserEmail');
+  if (dEmail) dEmail.textContent = userData.email || (currentUser ? currentUser.email : '-');
+
+  const dMask = document.getElementById('drawerBankMasked');
+  if (dMask) {
+    const bd = userData.bankDetails || {};
+    const acc = String(bd.bank || '').trim();
+    if (acc) {
+      const last4 = acc.slice(-4);
+      dMask.textContent = `••••${last4}${bd.bankName ? ' — ' + bd.bankName : ''}`;
+    } else {
+      dMask.textContent = 'Not saved yet';
+    }
+  }
+
+  const cardAct = document.getElementById('passCardActive');
+  const cardPre = document.getElementById('passCardPremium');
+  const cardPreAct = document.getElementById('passCardPremiumActive');
+  const preTitle = document.getElementById('premiumCardTitle');
+  const preBtn = document.getElementById('premiumCardBtn');
+  if (cardAct) cardAct.classList.toggle('hidden', tier === 'active' || tier === 'premium');
+  if (cardPre) cardPre.classList.toggle('hidden', tier === 'premium');
+  if (cardPreAct) cardPreAct.classList.toggle('hidden', tier !== 'premium');
+  if (preTitle && preBtn) {
+    if (tier === 'active') {
+      preTitle.textContent = '👑 UPGRADE TO PREMIUM — ₹500';
+      preBtn.textContent = 'UPGRADE FOR ₹500';
+    } else {
+      preTitle.textContent = '👑 PREMIUM PASS — ₹1,000';
+      preBtn.textContent = 'GO PREMIUM ₹1,000';
+    }
+  }
+
   if (statusEl) {
     if (tier === 'premium') {
       const daysLeft = Math.max(1, Math.ceil((Number(userData.membershipExpiresAt) - Date.now()) / 86400000));
@@ -3243,8 +3416,17 @@ window.requestWithdraw = function() {
   const ifsc = document.getElementById('ifsc').value.trim();
 
   if (!holder || !bankName || !account || !ifsc) {
-    msg.style.color = '#c3c3c3';
-    msg.textContent = 'Please fill in all bank details before withdrawing.';
+    msg.style.color = 'var(--g)';
+    msg.textContent = 'Please add your Bank Details in the ☰ menu first.';
+    if (typeof window.openAccountMenu === 'function') {
+      window.openAccountMenu();
+      const wrap = document.getElementById('drawerBankFormWrap');
+      const btn = document.getElementById('drawerBankToggleBtn');
+      if (wrap && wrap.classList.contains('hidden')) {
+        wrap.classList.remove('hidden');
+        if (btn) btn.textContent = '▲ HIDE';
+      }
+    }
     return;
   }
 
@@ -3342,6 +3524,41 @@ window.confirmWithdraw = async function() {
   msg.classList.remove('hidden');
   msg.style.color = 'var(--orange)';
   msg.textContent = (walletType === 'fast' ? '⚡ Fast Withdrawal' : 'Withdrawal') + ' of ₹' + amount.toLocaleString('en-IN') + ' is now processing.';
+};
+
+window.openAccountMenu = function() {
+  updateBalance();
+  document.getElementById('accountMenuDrawer')?.classList.remove('hidden');
+};
+window.closeAccountMenu = function() {
+  document.getElementById('accountMenuDrawer')?.classList.add('hidden');
+};
+window.toggleDrawerBankForm = function() {
+  const wrap = document.getElementById('drawerBankFormWrap');
+  const btn = document.getElementById('drawerBankToggleBtn');
+  if (!wrap || !btn) return;
+  const nowHidden = wrap.classList.toggle('hidden');
+  btn.textContent = nowHidden ? '👁 VIEW' : '▲ HIDE';
+};
+
+window.setWithdrawChip = function(val) {
+  const inp = document.getElementById('withdrawAmountInput');
+  if (!inp) return;
+  if (val === 'max') {
+    const tier = getUserTier();
+    const limit = tier === 'premium' ? 100000 : (tier === 'active' ? 50000 : 10000);
+    const pending = withdrawalItems.filter(w => w.status === 'PROCESSING').reduce((s, w) => s + Number(w.amount || 0), 0);
+    const avail = Math.max(0, Number(userData.withdrawWallet || 0) - pending);
+    const mode = document.getElementById('withdrawWalletType')?.value || 'normal';
+    inp.value = Math.floor(mode === 'fast' ? avail : Math.min(avail, limit));
+  } else {
+    inp.value = Number(val);
+  }
+};
+window.shareRedeemWhatsApp = function(code, amt, type, target) {
+  const who = type === 'single' ? `your personal account (${target})` : 'all eligible users';
+  const msg = `🎁 *Astragamingtrade Award Code*\n\nCode: *${code}*\nAmount: *₹${Number(amt).toLocaleString('en-IN')}*\nFor: ${who}\n\nRedeem it now in Account → Redeem Award Code at https://astragamingtrade.site`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
 };
 </script>
 
