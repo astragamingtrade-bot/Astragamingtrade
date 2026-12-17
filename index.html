@@ -1157,6 +1157,7 @@ astragamingtrade@gmail.com
     <div class="drawer-box">
       <div class="muted" style="font-size:12px;font-weight:700;color:var(--g);margin-bottom:6px">👑 MEMBERSHIP PASS (30 DAYS)</div>
       <p class="muted" id="membershipStatusText" style="font-size:12px;margin:0 0 10px">Status: No Active Pass.</p>
+
       <div id="passCardActive" class="stat" style="padding:12px;margin-bottom:10px">
         <div class="muted" style="font-size:12px;font-weight:700">🛡️ ACTIVE PASS — ₹500</div>
         <p class="muted" style="font-size:12px;margin:6px 0">• Normal Withdraw: ₹50,000/day (24h)<br>• 🎁 Redeem Award Codes</p>
@@ -1478,8 +1479,14 @@ window.handleAuth = async function() {
       errEl.textContent = 'Please enter a valid email address.';
     } else if (code === 'auth/weak-password') {
       errEl.textContent = 'Password must be at least 6 characters.';
+    } else if (code === 'auth/too-many-requests') {
+      errEl.textContent = 'Too many attempts. Please wait a few minutes and try again.';
+    } else if (code === 'auth/unauthorized-domain') {
+      errEl.textContent = 'This domain is not authorized in Firebase Auth settings.';
+    } else if (code === 'auth/network-request-failed') {
+      errEl.textContent = 'Network error. Please check your internet connection.';
     } else {
-      errEl.textContent = 'Unable to sign in. Please try again.';
+      errEl.textContent = 'Unable to sign in (' + (code || e.message || 'error') + ').';
     }
   }
 };
@@ -1656,23 +1663,30 @@ onAuthStateChanged(auth, async (user) => {
   startQrListener();
 
   const userRef = doc(db, 'users', user.uid);
-  const snap = await getDoc(userRef);
-  if (!snap.exists()) {
-    await setDoc(userRef, {
-      name: user.displayName || user.email.split('@')[0],
-      email: (user.email || '').toLowerCase(),
-      userCode: generate10DigitId(),
-      packageWallet: 0,
-      withdrawWallet: 0,
-      fastWithdrawWallet: 0,
-      totalDeposited: 0,
-      membershipTier: 'none',
-      membershipExpiresAt: 0,
-      bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' },
-      createdAt: serverTimestamp()
-    });
-  } else if (!snap.data().userCode) {
-    await updateDoc(userRef, { userCode: generate10DigitId() });
+  try {
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) {
+      await setDoc(userRef, {
+        name: user.displayName || user.email.split('@')[0],
+        email: (user.email || '').toLowerCase(),
+        userCode: generate10DigitId(),
+        packageWallet: 0,
+        withdrawWallet: 0,
+        fastWithdrawWallet: 0,
+        totalDeposited: 0,
+        membershipTier: 'none',
+        membershipExpiresAt: 0,
+        bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' },
+        createdAt: serverTimestamp()
+      });
+    } else if (!snap.data().userCode) {
+      await updateDoc(userRef, { userCode: generate10DigitId() });
+    }
+  } catch (e) {
+    const errEl = document.getElementById('err');
+    if (errEl) errEl.textContent = 'Login error: ' + (e.code || e.message || 'Check Firestore rules.');
+    console.error('Auth user load error:', e);
+    return;
   }
 
   unsubUser = onSnapshot(userRef, (docSnap) => {
@@ -2897,296 +2911,296 @@ window.adminAddReward = async function(uid) {
 window.deleteUserAccount = async function(uid, email) {
   if ((email || '').toLowerCase() === ADMIN_EMAIL) {
     alert('Admin account cannot be deleted.');
-    </div>
-    `;
-  }).join('');
-
-  if (openAdminPkgUid) {
-    const activeBox = document.getElementById('adminUserPkgs_' + openAdminPkgUid);
-    if (activeBox && !activeBox.innerHTML) {
-      adminLoadUserPackages(openAdminPkgUid);
-    }
-  }
-};
-
-window.adminAdjustWallet = async function(uid, sign) {
-  const field = document.getElementById('adjWalletType_' + uid).value;
-  const amtInput = document.getElementById('adjWalletAmt_' + uid);
-  const amt = Number(amtInput ? amtInput.value : 0);
-  if (!amt || amt <= 0) {
-    alert('Please enter a valid amount.');
     return;
   }
-  const labelMap = {
-    packageWallet: 'Package Wallet',
-    withdrawWallet: 'Withdraw Wallet',
-    fastWithdrawWallet: 'Fast Withdrawal Wallet'
+  if (!confirm('Delete user ' + (email || uid) + '? This removes their wallet and profile data.')) {
+    return;
+  }
+  try {
+    await deleteDoc(doc(db, 'users', uid));
+    alert('User deleted successfully.');
+  } catch (e) {
+    alert(e.message || 'Error deleting user.');
+  }
+};
+
+// ADMIN QR UPLOAD (compresses image & saves to Firestore settings/payment)
+window.handleQrUpload = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const msg = document.getElementById('qrUploadMsg');
+  msg.classList.remove('hidden');
+  msg.style.color = 'var(--g)';
+  msg.textContent = 'Uploading QR...';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = async function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 450;
+      const scale = img.width > maxW ? (maxW / img.width) : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+      await setDoc(doc(db, 'settings', 'payment'), {
+        qrImageDataUrl: dataUrl,
+        updatedAt: serverTimestamp()
+      });
+
+      msg.style.color = 'var(--green)';
+      msg.textContent = 'QR updated! All users will now see this QR on Add Money.';
+    };
+    img.src = e.target.result;
   };
-  const actionWord = sign > 0 ? 'ADD' : 'DEDUCT';
-  if (!confirm(`${actionWord} ₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'to' : 'from'} ${labelMap[field]}?`)) return;
-
-  try {
-    await runTransaction(db, async (tx) => {
-      const userRef = doc(db, 'users', uid);
-      const uSnap = await tx.get(userRef);
-      if (!uSnap.exists()) throw new Error('User not found.');
-      const cur = Number(uSnap.data()[field] || 0);
-      const next = cur + (sign * amt);
-      if (next < 0) throw new Error('Insufficient balance in ' + labelMap[field] + '.');
-      const upd = { [field]: next };
-      if (field === 'packageWallet' && sign > 0) {
-        upd.totalDeposited = Number(uSnap.data().totalDeposited || 0) + amt;
-      }
-      tx.update(userRef, upd);
-    });
-    if (amtInput) amtInput.value = '';
-    logAdminAction(`${actionWord} ₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'to' : 'from'} ${labelMap[field]} (${uid})`);
-    alert(`${labelMap[field]} updated!`);
-  } catch (e) {
-    alert(e.message || 'Error updating wallet.');
-  }
+  reader.readAsDataURL(file);
 };
 
-window.adminSetMembership = async function(uid, tier) {
-  const label = tier === 'premium' ? '👑 PREMIUM PASS (30 Days)' : (tier === 'active' ? '🛡️ ACTIVE PASS ₹500 (30 Days)' : 'REMOVE PASS');
-  if (!confirm(`Set user membership to ${label}?`)) return;
-  try {
-    const exp = tier === 'none' ? 0 : (Date.now() + 30 * 86400000);
-    await updateDoc(doc(db, 'users', uid), {
-      membershipTier: tier,
-      membershipExpiresAt: exp
-    });
-    logAdminAction(`Set membership ${tier} for (${uid})`);
-    alert('Membership updated!');
-  } catch (e) {
-    alert(e.message || 'Error updating membership.');
-  }
-};
+// USER PACKAGE PURCHASE
+let pendingBuyPkgNum = null;
 
-window.adminAddUserPackage = async function(uid) {
-  const num = Number(document.getElementById('addPkgNum_' + uid).value);
-  const status = document.getElementById('addPkgStatus_' + uid).value;
-  const p = packageInfo[num];
+window.buyPackage = function(n) {
+  if (!currentUser) return;
+  if (userData.blocked) {
+    alert('Your account is restricted. Please contact Support.');
+    return;
+  }
+  const p = packageInfo[n];
   if (!p) return;
 
-  if (!confirm(`Add Package ${num} (${status}) to this user?`)) return;
-
-  try {
+  const message = document.getElementById('walletError' + n);
+  const maxBuy = Number(p.maxBuy || 0);
+  if (maxBuy > 0) {
     const now = Date.now();
-    await addDoc(collection(db, 'users', uid, 'packages'), {
-      number: num,
-      amount: p.amount,
-      value: p.value,
-      days: p.days,
-      status: status,
-      credited: status === 'EXPIRED',
-      purchaseDate: now,
-      expiresAt: status === 'ACTIVE' ? (now + p.days * 86400000) : now
-    });
-    alert('Package added (' + status + ')!');
-    adminLoadUserPackages(uid);
-  } catch (e) {
-    alert(e.message || 'Error adding package.');
-  }
-};
-
-window.adminLoadUserPackages = function(uid) {
-  const box = document.getElementById('adminUserPkgs_' + uid);
-  if (!box) return;
-  box.innerHTML = '<p class="muted">Loading packages...</p>';
-  const q = query(collection(db, 'users', uid, 'packages'), orderBy('purchaseDate', 'desc'));
-  onSnapshot(q, (snap) => {
-    if (snap.empty) {
-      box.innerHTML = '<p class="muted">No packages for this user.</p>';
+    const activeCount = userPackages.filter(item =>
+      Number(item.number) === n && item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now)
+    ).length;
+    if (activeCount >= maxBuy) {
+      message.classList.remove('hidden');
+      message.style.color = '#c3c3c3';
+      message.textContent = maxBuy === 1
+        ? `You already have an active Package ${n}. You can buy it again after it expires.`
+        : `You can only have ${maxBuy} active Package ${n} at a time.`;
       return;
     }
-    const now = Date.now();
-    box.innerHTML = snap.docs.map(d => {
-      const item = d.data();
-      const isAct = item.status === 'ACTIVE';
-      const origExp = Number(item.purchaseDate || 0) + (Number(item.days || 1) * 86400000);
-      const canRecover = item.status === 'EXPIRED' && now < origExp;
-      return `
-        <div class="packageRecord" style="padding:10px;margin:6px 0">
-          <div class="top">
-            <strong class="gold">PACKAGE ${item.number} (₹${Number(item.amount).toLocaleString('en-IN')} → ₹${Number(item.value).toLocaleString('en-IN')})</strong>
-            <span class="${isAct ? 'activeTag' : 'expiredTag'}">● ${item.status}</span>
-          </div>
-          <p class="muted" style="margin:4px 0">${item.days} Days | ${new Date(item.purchaseDate).toLocaleString('en-IN')}</p>
-          ${isAct ? `
-            <div class="grid" style="margin-top:6px">
-              <button class="btn btn-blue" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',true,${Number(item.value)})">EXPIRE + CREDIT ₹${Number(item.value).toLocaleString('en-IN')}</button>
-              <button class="btn secondary" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',false,${Number(item.value)})">EXPIRE ONLY</button>
-              <button class="btn btn-red" style="grid-column:1 / -1;margin-top:0;padding:8px" onclick="adminCancelPackage('${uid}','${d.id}')">CANCEL &amp; REFUND TO SOURCE WALLET</button>
-            </div>
-          ` : ''}
-          ${canRecover ? `
-            <button class="btn btn-green" style="margin-top:6px;padding:8px" onclick="adminRecoverPackage('${uid}','${d.id}')">↺ RECOVER TO ACTIVE</button>
-          ` : ''}
-        </div>
-      `;
-    }).join('');
-  });
+  }
+
+  const pendingNormal = withdrawalItems
+    .filter(w => w.status === 'PROCESSING' && (w.walletType || 'normal') === 'normal')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const pendingFast = withdrawalItems
+    .filter(w => w.status === 'PROCESSING' && w.walletType === 'fast')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const pkgBal = Number(userData.packageWallet || 0);
+  const wdAvail = Math.max(0, Number(userData.withdrawWallet || 0) - pendingNormal);
+  const fastAvail = Math.max(0, Number(userData.fastWithdrawWallet || 0) - pendingFast);
+
+  const tier = getUserTier();
+  const allowed = p.allowedWallets || defaultAllowedWallets();
+  document.getElementById('buyBtnPkg').classList.toggle('hidden', !allowed.package);
+  document.getElementById('buyBtnWd').classList.toggle('hidden', !allowed.withdraw || tier === 'none');
+  document.getElementById('buyBtnFast').classList.toggle('hidden', !allowed.fast || tier !== 'premium');
+  document.getElementById('buyBtnMix').classList.toggle('hidden', !allowed.mix || tier === 'none');
+
+  pendingBuyPkgNum = n;
+  document.getElementById('buyModalTitle').textContent = `BUY PACKAGE ${n}`;
+  document.getElementById('buyModalSummary').innerHTML =
+    `Pay: <strong class="gold">₹${Number(p.amount).toLocaleString('en-IN')}</strong> → Value: <strong class="gold">₹${Number(p.value).toLocaleString('en-IN')}</strong>`;
+  let balText = `Package: ₹${pkgBal.toLocaleString('en-IN')} | Withdraw: ₹${wdAvail.toLocaleString('en-IN')}`;
+  if (allowed.fast) balText += ` | Fast: ₹${fastAvail.toLocaleString('en-IN')}`;
+  document.getElementById('buyModalBalances').textContent = balText;
+  const errEl = document.getElementById('buyModalErr');
+  errEl.classList.add('hidden');
+  errEl.textContent = '';
+  document.getElementById('buyModal').classList.remove('hidden');
 };
 
-window.adminRecoverPackage = async function(uid, pkgId) {
-  if (!confirm('Recover this early-expired package back to ACTIVE? If its value was credited to wallet, it will be deducted back.')) return;
+window.closeBuyModal = function() {
+  pendingBuyPkgNum = null;
+  document.getElementById('buyModal').classList.add('hidden');
+};
+
+window.confirmBuyPackage = async function(mode) {
+  const n = pendingBuyPkgNum;
+  if (!currentUser || !n) return;
+  const p = packageInfo[n];
+  if (!p) return;
+
+  const errEl = document.getElementById('buyModalErr');
+  const message = document.getElementById('walletError' + n);
+  errEl.classList.add('hidden');
+
+  const tier = getUserTier();
+  const allowed = p.allowedWallets || defaultAllowedWallets();
+  if (!allowed[mode] || (tier === 'none' && mode !== 'package') || (mode === 'fast' && tier !== 'premium')) {
+    errEl.classList.remove('hidden');
+    errEl.style.color = '#c3c3c3';
+    errEl.textContent = 'This wallet option is not enabled for this package.';
+    return;
+  }
+
+  const pendingNormal = withdrawalItems
+    .filter(w => w.status === 'PROCESSING' && (w.walletType || 'normal') === 'normal')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const pendingFast = withdrawalItems
+    .filter(w => w.status === 'PROCESSING' && w.walletType === 'fast')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+
   try {
     await runTransaction(db, async (tx) => {
-      const userRef = doc(db, 'users', uid);
-      const pkgRef = doc(db, 'users', uid, 'packages', pkgId);
+      const userRef = doc(db, 'users', currentUser.uid);
       const uSnap = await tx.get(userRef);
-      const pSnap = await tx.get(pkgRef);
-      if (!uSnap.exists() || !pSnap.exists()) throw new Error('Record not found.');
-      const pData = pSnap.data();
-      if (pData.status !== 'EXPIRED') throw new Error('Only EXPIRED packages can be recovered.');
+      const latestPkgBal = Number(uSnap.data().packageWallet || 0);
+      const latestWdTotal = Number(uSnap.data().withdrawWallet || 0);
+      const latestWdAvail = Math.max(0, latestWdTotal - pendingNormal);
+      const latestFastTotal = Number(uSnap.data().fastWithdrawWallet || 0);
+      const latestFastAvail = Math.max(0, latestFastTotal - pendingFast);
 
+      let useFromPkg = 0;
+      let useFromWd = 0;
+      let useFromFast = 0;
+      if (mode === 'package') {
+        if (latestPkgBal < p.amount) {
+          throw new Error('Insufficient Package Wallet balance.');
+        }
+        useFromPkg = p.amount;
+      } else if (mode === 'withdraw') {
+        if (latestWdAvail < p.amount) {
+          throw new Error('Insufficient Withdraw Wallet balance.');
+        }
+        useFromWd = p.amount;
+      } else if (mode === 'fast') {
+        if (latestFastAvail < p.amount) {
+          throw new Error('Insufficient Fast Withdrawal Wallet balance.');
+        }
+        useFromFast = p.amount;
+      } else {
+        if (latestPkgBal + latestWdAvail < p.amount) {
+          throw new Error('Insufficient combined balance (Package + Withdraw). Please add funds to continue.');
+        }
+        useFromPkg = Math.min(latestPkgBal, p.amount);
+        useFromWd = p.amount - useFromPkg;
+      }
+
+      tx.update(userRef, {
+        packageWallet: latestPkgBal - useFromPkg,
+        withdrawWallet: latestWdTotal - useFromWd,
+        fastWithdrawWallet: latestFastTotal - useFromFast
+      });
+      const newPkgRef = doc(collection(db, 'users', currentUser.uid, 'packages'));
       const now = Date.now();
-      const origExp = Number(pData.purchaseDate || 0) + (Number(pData.days || 1) * 86400000);
-      if (now >= origExp) {
-        throw new Error('This package timer has already completed and cannot be recovered.');
-      }
-
-      if (pData.credited) {
-        const targetField = pData.payoutWallet === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
-        const curBal = Number(uSnap.data()[targetField] || 0);
-        tx.update(userRef, { [targetField]: Math.max(0, curBal - Number(pData.value || 0)) });
-      }
-
-      tx.update(pkgRef, {
+      const isSpecialOffer = Number(p.offerEndsAt || 0) > now;
+      tx.set(newPkgRef, {
+        number: n,
+        amount: p.amount,
+        value: p.value,
+        days: p.days,
+        paidFromPkg: useFromPkg,
+        paidFromWd: useFromWd,
+        paidFromFast: useFromFast,
+        payoutWallet: isSpecialOffer ? 'fast' : 'normal',
         status: 'ACTIVE',
         credited: false,
-        expiresAt: origExp
+        purchaseDate: now,
+        expiresAt: now + p.days * 86400000
       });
     });
-    logAdminAction(`Recovered expired package ${pkgId} to ACTIVE (${uid})`);
-    alert('Package recovered back to ACTIVE!');
+    closeBuyModal();
+    message.classList.remove('hidden');
+    message.style.color = 'var(--green)';
+    message.textContent = `Package ${n} purchased successfully!`;
   } catch (e) {
-    alert(e.message || 'Error recovering package.');
+    errEl.classList.remove('hidden');
+    errEl.style.color = '#c3c3c3';
+    errEl.textContent = e.message || 'Could not purchase package.';
   }
 };
 
-window.adminCancelPackage = async function(uid, pkgId) {
-  if (!confirm('Cancel this active package and refund the paid amount back to the user source wallet(s)?')) return;
-  try {
-    await runTransaction(db, async (tx) => {
-      const userRef = doc(db, 'users', uid);
-      const pkgRef = doc(db, 'users', uid, 'packages', pkgId);
-      const uSnap = await tx.get(userRef);
-      const pSnap = await tx.get(pkgRef);
-      if (!uSnap.exists() || !pSnap.exists()) throw new Error('Record not found.');
-      const pData = pSnap.data();
-      if (pData.status !== 'ACTIVE') throw new Error('Only ACTIVE packages can be cancelled.');
+function updateUserSummary() {
+  const now = Date.now();
+  const activeItems = userPackages.filter(item => item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now));
+  const upcomingPay = activeItems.reduce((sum, it) => sum + Number(it.value || 0), 0);
+  const totalInvested = userPackages
+    .filter(item => item.status !== 'CANCELLED')
+    .reduce((sum, it) => sum + Number(it.amount || 0), 0);
+  const totalDeposited = Math.max(Number(userData.totalDeposited || 0), totalInvested);
 
-      let fromPkg = Number(pData.paidFromPkg || 0);
-      let fromWd = Number(pData.paidFromWd || 0);
-      let fromFast = Number(pData.paidFromFast || 0);
-      if (fromPkg === 0 && fromWd === 0 && fromFast === 0) {
-        fromPkg = Number(pData.amount || 0);
-      }
+  const totalWithdrawn = withdrawalItems
+    .filter(w => w.status === 'SUCCESSFUL')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const inProcess = withdrawalItems
+    .filter(w => w.status === 'ACCEPTED' || w.status === 'CANCEL REQUESTED')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+  const pending = withdrawalItems
+    .filter(w => w.status === 'PROCESSING')
+    .reduce((sum, w) => sum + Number(w.amount || 0), 0);
 
-      const curPkgBal = Number(uSnap.data().packageWallet || 0);
-      const curWdBal = Number(uSnap.data().withdrawWallet || 0);
-      const curFastBal = Number(uSnap.data().fastWithdrawWallet || 0);
-      tx.update(userRef, {
-        packageWallet: curPkgBal + fromPkg,
-        withdrawWallet: curWdBal + fromWd,
-        fastWithdrawWallet: curFastBal + fromFast
-      });
-      tx.update(pkgRef, {
-        status: 'CANCELLED',
-        credited: false,
-        cancelledAt: Date.now()
-      });
-    });
-    logAdminAction(`Cancelled package ${pkgId} & refunded to source wallet (${uid})`);
-    alert('Package cancelled and amount refunded to source wallet(s)!');
-  } catch (e) {
-    alert(e.message || 'Error cancelling package.');
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '₹' + val.toLocaleString('en-IN');
+  };
+  setTxt('sumUpcomingPayout', upcomingPay);
+  setTxt('sumTotalWithdrawn', totalWithdrawn);
+  setTxt('sumInProcess', inProcess);
+  setTxt('sumPending', pending);
+  setTxt('sumTotalDeposited', totalDeposited);
+  setTxt('sumTotalInvested', totalInvested);
+}
+
+function updateBalance() {
+  document.getElementById('balance').textContent = '₹' + Number(userData.packageWallet || 0).toLocaleString('en-IN');
+  document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
+  const fastOpt = document.getElementById('fastWithdrawOption');
+  const fastSub = document.getElementById('fastWithdrawSub');
+  if (fastOpt) {
+    fastOpt.textContent = getUserTier() === 'premium'
+      ? '⚡ Fast Withdrawal'
+      : '🔒 ⚡ Fast Withdrawal';
   }
-};
-
-window.adminExpirePackage = async function(uid, pkgId, creditWallet, val) {
-  const msg = creditWallet
-    ? `Confirm: EXPIRE this package and CREDIT ₹${Number(val || 0).toLocaleString('en-IN')} to user wallet?`
-    : 'Confirm: EXPIRE this package WITHOUT crediting wallet?';
-  if (!confirm(msg)) return;
-  try {
-    await runTransaction(db, async (tx) => {
-      const userRef = doc(db, 'users', uid);
-      const pkgRef = doc(db, 'users', uid, 'packages', pkgId);
-      const uSnap = await tx.get(userRef);
-      const pSnap = await tx.get(pkgRef);
-      if (!uSnap.exists() || !pSnap.exists()) throw new Error('Not found.');
-      const pData = pSnap.data();
-      if (pData.status !== 'ACTIVE') throw new Error('Already expired.');
-
-      tx.update(pkgRef, {
-        status: 'EXPIRED',
-        credited: Boolean(creditWallet || pData.credited),
-        expiresAt: Date.now()
-      });
-
-      if (creditWallet && !pData.credited) {
-        const targetField = pData.payoutWallet === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
-        const curBal = Number(uSnap.data()[targetField] || 0);
-        tx.update(userRef, { [targetField]: curBal + Number(pData.value || 0) });
-      }
-    });
-    alert(creditWallet ? 'Package expired and wallet credited!' : 'Package expired!');
-  } catch (e) {
-    alert(e.message || 'Error expiring package.');
+  if (fastSub) {
+    fastSub.textContent = getUserTier() === 'premium'
+      ? 'Unlocked — Priority Payout'
+      : '₹1,000 Premium Only';
   }
-};
+  const normSub = document.getElementById('normalWithdrawSub');
+  if (normSub) {
+    const t = getUserTier();
+    normSub.textContent = t === 'premium'
+      ? 'Up to ₹1,00,000/day • 24h'
+      : (t === 'active' ? 'Up to ₹50,000/day • 24h' : 'Free Limit: ₹10,000/day • 72h');
+  }
+  if (typeof window.onWithdrawModeChange === 'function') window.onWithdrawModeChange();
 
-window.saveUserWallets = async function(uid) {
-  const pkgVal = Number(document.getElementById('pkg_' + uid).value);
-  const wdVal = Number(document.getElementById('wd_' + uid).value);
-  const fwdVal = Number(document.getElementById('fwd_' + uid).value);
-  if (isNaN(pkgVal) || pkgVal < 0 || isNaN(wdVal) || wdVal < 0 || isNaN(fwdVal) || fwdVal < 0) {
-    alert('Please enter valid wallet amounts.');
-    return;
-  }
-  if (!confirm(`Save exact wallets?\nPackage: ₹${pkgVal.toLocaleString('en-IN')}\nWithdraw: ₹${wdVal.toLocaleString('en-IN')}\nFast: ₹${fwdVal.toLocaleString('en-IN')}`)) return;
-  try {
-    await updateDoc(doc(db, 'users', uid), {
-      packageWallet: pkgVal,
-      withdrawWallet: wdVal,
-      fastWithdrawWallet: fwdVal
-    });
-    alert('Wallets updated!');
-  } catch (e) {
-    alert(e.message || 'Error updating wallets.');
-  }
-};
+  const idEl = document.getElementById('userUniqueId');
+  if (idEl) idEl.textContent = userData.userCode || '----------';
 
-window.adminAddReward = async function(uid) {
-  const input = document.getElementById('rewardAmt_' + uid);
-  const amt = Number(input ? input.value : 0);
-  if (!amt || amt <= 0) {
-    alert('Please enter a valid reward amount.');
-    return;
+  const tier = getUserTier();
+  const badgeEl = document.getElementById('userTierBadge');
+  const statusEl = document.getElementById('membershipStatusText');
+  if (badgeEl) {
+    if (tier === 'premium') {
+      badgeEl.textContent = '👑 PREMIUM';
+      badgeEl.style.borderColor = 'var(--g)';
+      badgeEl.style.color = 'var(--g)';
+    } else if (tier === 'active') {
+      badgeEl.textContent = '🛡️ ACTIVE PASS';
+      badgeEl.style.borderColor = 'var(--blue)';
+      badgeEl.style.color = 'var(--blue)';
+    } else {
+      badgeEl.textContent = 'FREE USER';
+      badgeEl.style.borderColor = '#777';
+      badgeEl.style.color = '#ccc';
+    }
   }
-  if (!confirm(`Send reward of ₹${amt.toLocaleString('en-IN')} to Fast Withdrawal Wallet?`)) return;
-  try {
-    await runTransaction(db, async (tx) => {
-      const userRef = doc(db, 'users', uid);
-      const uSnap = await tx.get(userRef);
-      if (!uSnap.exists()) throw new Error('User not found.');
-      const curFwd = Number(uSnap.data().fastWithdrawWallet || 0);
-      tx.update(userRef, { fastWithdrawWallet: curFwd + amt });
-    });
-    if (input) input.value = '';
-    logAdminAction(`Sent ₹${amt.toLocaleString('en-IN')} reward to Fast Wallet (${uid})`);
-    alert('Reward of ₹' + amt.toLocaleString('en-IN') + ' added to Fast Withdrawal Wallet!');
-  } catch (e) {
-    alert(e.message || 'Error adding reward.');
-  }
-};
+  const nudgeEl = document.getElementById('freeUpgradeNudge');
+  if (nudgeEl) nudgeEl.classList.toggle('hidden', tier !== 'none');
 
-window.deleteUserAccount = async function(uid, email) {
-  if ((email || '').toLowerCase() === ADMIN_EMAIL) {
-    alert('Admin account cannot be deleted.');
+  const dEmail = document.getElementById('drawerUserEmail');
+  if (dEmail) dEmail.textContent = userData.email || (currentUser ? currentUser.email : '-');
+
   const dMask = document.getElementById('drawerBankMasked');
   if (dMask) {
     const bd = userData.bankDetails || {};
@@ -3856,166 +3870,7 @@ function compressChatImage(file) {
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
-        resolve(dataUrl);
-      };
-      img.onerror = () => reject(new Error('Invalid image file.'));
-      img.src = ev.target.result;
-    };
-    reader.onerror = () => reject(new Error('Could not read file.'));
-    reader.readAsDataURL(file);
-  });
-}
-
-window.openImgLightbox = function(src) {
-  const img = document.getElementById('imgLightboxTarget');
-  if (!img) return;
-  img.src = src;
-  document.getElementById('imgLightboxModal')?.classList.remove('hidden');
-};
-
-window.onSupportImagePicked = async function(e) {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    pendingSupportImgData = await compressChatImage(file);
-    document.getElementById('supportImgPreview').src = pendingSupportImgData;
-    document.getElementById('supportImgPreviewWrap').classList.remove('hidden');
-  } catch (err) {
-    alert(err.message || 'Could not load screenshot.');
-  }
-  e.target.value = '';
-};
-window.clearSupportImage = function() {
-  pendingSupportImgData = '';
-  document.getElementById('supportImgPreviewWrap')?.classList.add('hidden');
-};
-
-function renderChatMessagesInto(containerId, items, viewerIsAdmin) {
-  const box = document.getElementById(containerId);
-  if (!box) return;
-  if (!items || items.length === 0) {
-    box.innerHTML = '<p class="muted center" style="margin:auto;font-size:12px">No messages yet. Send a message or payment screenshot here.</p>';
-    return;
-  }
-  box.innerHTML = items.map(m => {
-    const isSelf = viewerIsAdmin ? (m.sender === 'admin') : (m.sender === 'user');
-    const cls = isSelf ? 'user' : 'admin';
-    const label = m.sender === 'admin' ? '👑 Support Admin' : 'You';
-    const dt = m.createdAtMs ? new Date(m.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
-    const imgHtml = m.imageData ? `<img src="${m.imageData}" alt="Payment Screenshot" onclick="openImgLightbox(this.src)">` : '';
-    const txtHtml = m.text ? `<div>${escapeChatHtml(m.text)}</div>` : '';
-    const userTag = (viewerIsAdmin && m.sender === 'user')
-      ? `ID: ${escapeChatHtml(m.userCode || '-')} • ${escapeChatHtml(m.userEmail || '-')}`
-      : (m.sender === 'admin' ? '👑 Admin' : 'You');
-    return `<div class="chat-bubble ${cls}">${txtHtml}${imgHtml}<div class="chat-meta">${userTag} • ${dt}</div></div>`;
-  }).join('');
-  box.scrollTop = box.scrollHeight;
-}
-
-function renderUserSupportChat() {
-  const infoEl = document.getElementById('supportChatUserInfo');
-  if (infoEl) {
-    const uidTxt = userData.userCode || '----------';
-    const mailTxt = userData.email || (currentUser ? currentUser.email : '-');
-    infoEl.textContent = `ID: ${uidTxt} • ${mailTxt}`;
-  }
-  renderChatMessagesInto('supportChatMessages', supportChatItems, false);
-}
-
-window.sendUserSupportMessage = async function() {
-  if (!currentUser) return;
-  const inp = document.getElementById('supportMsgInput');
-  const st = document.getElementById('supportChatStatus');
-  const text = (inp?.value || '').trim();
-  const imageData = pendingSupportImgData;
-  if (!text && !imageData) return;
-
-  if (st) { st.style.color = 'var(--g)'; st.textContent = 'Sending...'; }
-  try {
-    const nowMs = Date.now();
-    await addDoc(collection(db, 'users', currentUser.uid, 'supportChat'), {
-      sender: 'user',
-      userCode: userData.userCode || '',
-      userEmail: userData.email || currentUser.email || '',
-      text,
-      imageData: imageData || '',
-      createdAtMs: nowMs,
-      createdAt: serverTimestamp()
-    });
-    await updateDoc(doc(db, 'users', currentUser.uid), {
-      lastSupportAt: nowMs,
-      lastSupportMsg: text || '📷 Payment Screenshot',
-      supportUnreadForAdmin: true
-    });
-    if (inp) inp.value = '';
-    clearSupportImage();
-    if (st) { st.style.color = 'var(--green)'; st.textContent = 'Sent! Our support team will reply shortly.'; setTimeout(() => { st.textContent = ''; }, 3000); }
-  } catch (e) {
-    if (st) { st.style.color = 'var(--red)'; st.textContent = e.message || 'Could not send message.'; }
-  }
-};
-
-window.renderAdminChatList = function() {
-  const box = document.getElementById('adminChatUserList');
-  const badge = document.getElementById('adminUnreadChatBadge');
-  const q = (document.getElementById('adminChatSearch')?.value || '').trim().toLowerCase();
-
-  const chatUsers = adminUsers
-    .filter(u => Number(u.lastSupportAt || 0) > 0)
-    .sort((a, b) => Number(b.lastSupportAt || 0) - Number(a.lastSupportAt || 0));
-
-  const unreadCount = chatUsers.filter(u => u.supportUnreadForAdmin).length;
-  if (badge) {
-    badge.textContent = String(unreadCount);
-    badge.classList.toggle('hidden', unreadCount === 0);
-  }
-  if (!box) return;
-
-  const pool = q ? [...adminUsers].sort((a, b) => Number(b.lastSupportAt || 0) - Number(a.lastSupportAt || 0)) : chatUsers;
-  const filtered = q ? pool.filter(u =>
-    (u.email || '').toLowerCase().includes(q) ||
-    (u.name || '').toLowerCase().includes(q) ||
-    String(u.userCode || '').includes(q)
-  ) : pool;
-
-  if (filtered.length === 0) {
-    box.innerHTML = '<p class="muted" style="font-size:12px">No support chat messages from users yet.</p>';
-    return;
-  }
-
-  box.innerHTML = filtered.map(u => `
-    <div class="chat-user-item ${adminActiveChatUid === u.id ? 'active' : ''}" onclick="openAdminChatThread('${u.id}')">
-      <div style="min-width:0">
-        <strong style="font-size:13px">${escapeChatHtml(u.name || 'User')} ${u.supportUnreadForAdmin ? '<span class="unread-dot">NEW</span>' : ''}</strong>
-        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ID: <strong class="gold">${escapeChatHtml(u.userCode || '-')}</strong> • ${escapeChatHtml(u.email || '-')}</div>
-        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeChatHtml(u.lastSupportMsg || '')}</div>
-      </div>
-      <span class="gold" style="font-size:11px;flex-shrink:0">${new Date(Number(u.lastSupportAt || 0)).toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' })}</span>
-    </div>
-  `).join('');
-};
-
-window.openAdminChatThread = async function(uid) {
-  adminActiveChatUid = uid;
-  const u = adminUsers.find(x => x.id === uid);
-  document.getElementById('adminChatThreadWrap')?.classList.remove('hidden');
-  document.getElementById('adminChatActiveName').textContent = u ? (u.name || u.email || 'User') : 'User';
-  document.getElementById('adminChatActiveSub').textContent = u ? `ID: ${u.userCode || '-'} • ${u.email || ''}` : '';
-
-  if (unsubAdminChat) { unsubAdminChat(); unsubAdminChat = null; }
-  const q = query(collection(db, 'users', uid, 'supportChat'), orderBy('createdAtMs', 'asc'));
-  unsubAdminChat = onSnapshot(q, (qSnap) => {
-    adminChatItems = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderChatMessagesInto('adminChatMessages', adminChatItems, true);
-  });
-
-  if (u && u.supportUnreadForAdmin) {
-    try { await updateDoc(doc(db, 'users', uid), { supportUnreadForAdmin: false }); } catch (e) {}
-  }
-  const profEl = document.getElementById('adminChatProfilePanel');
-  if (profEl && !profEl.classList.contains('hidden')) renderAdminChatProfile(uid);
-  renderAdminChatList();
+        const dataUrl = canvas.toDataURL('image/jpeg
 };
 
 window.closeAdminChatThread = function() {
@@ -4057,7 +3912,6 @@ window.sendAdminSupportReply = async function() {
       imageData: imageData || '',
       createdAtMs: nowMs,
       createdAt: serverTimestamp()
-    });
     });
     await updateDoc(doc(db, 'users', adminActiveChatUid), {
       lastSupportAt: nowMs,
