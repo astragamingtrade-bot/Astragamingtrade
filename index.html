@@ -690,7 +690,7 @@ QR image not available.
 <div class="speed-grid">
   <button type="button" id="wdSpeedNormalBtn" class="speed-opt active" onclick="selectWithdrawSpeed('normal')">
     Normal Withdrawal
-    <small id="normalWithdrawSub">Free: ₹10k/72h • Pass: 24h</small>
+    <small id="normalWithdrawSub">Free: ₹10k/72h • Pass: 36h</small>
   </button>
   <button type="button" id="wdSpeedFastBtn" class="speed-opt" onclick="selectWithdrawSpeed('fast')">
     <span id="fastWithdrawOption">🔒 ⚡ Fast Withdrawal</span>
@@ -710,7 +710,7 @@ QR image not available.
 </div>
 <input id="withdrawAmountInput" type="number" inputmode="numeric" placeholder="Enter amount to withdraw" oninput="updateWithdrawGstPreview()">
 <div id="withdrawGstPreview" class="gst-box hidden"></div>
-<p class="muted hidden" id="freeUpgradeNudge" style="margin:8px 0 0;font-size:12px;color:var(--g)">Want ₹50k–₹1L daily limit &amp; 24h/Fast payout? Tap <strong style="color:#fff">☰</strong> above → Membership Pass.</p>
+<p class="muted hidden" id="freeUpgradeNudge" style="margin:8px 0 0;font-size:12px;color:var(--g)">Want ₹50k–₹1L daily limit &amp; 36h/Fast payout? Tap <strong style="color:#fff">☰</strong> above → Membership Pass.</p>
 </div>
 
 <button class="btn" type="button" onclick="requestWithdraw()">WITHDRAW</button>
@@ -1233,13 +1233,13 @@ astragamingtrade@gmail.com
 
       <div id="passCardActive" class="stat" style="padding:12px;margin-bottom:10px">
         <div class="muted" style="font-size:12px;font-weight:700">🛡️ ACTIVE PASS — ₹500</div>
-        <p class="muted" style="font-size:12px;margin:6px 0">• Normal Withdraw: ₹50,000/day (24h)<br>• 🎁 Redeem Award Codes</p>
+        <p class="muted" style="font-size:12px;margin:6px 0">• Normal Withdraw: ₹50,000/day (36h)<br>• 🎁 Redeem Award Codes</p>
         <button class="btn secondary" style="padding:10px;margin-top:6px" type="button" onclick="buyMembership('active')">ACTIVATE ₹500</button>
       </div>
 
       <div id="passCardPremium" class="stat" style="padding:12px;border-color:var(--g)">
         <div class="muted" style="font-size:12px;font-weight:700;color:var(--g)" id="premiumCardTitle">👑 PREMIUM PASS — ₹1,000</div>
-        <p class="muted" style="font-size:12px;margin:6px 0">• ⚡ Fast Withdrawal Unlocked<br>• Normal Withdraw: ₹1,00,000/day (24h)<br>• 🎁 Award Codes + VIP Support</p>
+        <p class="muted" style="font-size:12px;margin:6px 0">• ⚡ Fast Withdrawal Unlocked<br>• Normal Withdraw: ₹1,00,000/day (36h)<br>• 🎁 Award Codes + VIP Support</p>
         <button class="btn" id="premiumCardBtn" style="padding:10px;margin-top:6px" type="button" onclick="buyMembership('premium')">GO PREMIUM ₹1,000</button>
       </div>
 
@@ -2427,7 +2427,7 @@ window.renderAdminWithdrawals = function() {
       `;
     }
 
-    const wHrs = w.payoutHours ? `${w.payoutHours}h` : (w.userTier === 'none' ? '72h' : '24h');
+    const wHrs = w.walletType === 'fast' ? 'Fast' : ((Number(w.payoutHours) === 24 ? 36 : Number(w.payoutHours || (w.userTier === 'none' ? 72 : 36))) + 'h');
     const wTag = w.walletType === 'fast'
       ? '<span style="color:var(--g);font-weight:700;font-size:12px">⚡ FAST WITHDRAWAL (Priority)</span>'
       : `<span class="muted" style="font-size:12px">Normal Withdraw (${w.userTier === 'none' ? 'FREE USER — ' : ''}${wHrs})</span>`;
@@ -2479,10 +2479,10 @@ window.acceptWithdrawal = async function(wId) {
       if (currentBal < reqAmt) throw new Error('User does not have enough wallet balance.');
 
       tx.update(userRef, { [walletField]: currentBal - reqAmt });
-      tx.update(wRef, { status: 'ACCEPTED' });
+      tx.update(wRef, { status: 'ACCEPTED', acceptedAt: serverTimestamp(), payoutHours: (wSnap.data().walletType === 'fast' ? 0 : (wSnap.data().userTier === 'none' ? 72 : 36)) });
     });
     logAdminAction(`Accepted ₹${Number(w.amount || 0).toLocaleString('en-IN')} withdrawal (${w.userEmail || w.uid})`);
-    const pHrs = w.walletType === 'fast' ? 'Fast payout shortly' : ((w.payoutHours || (w.userTier === 'none' ? 72 : 24)) + ' hours message');
+    const pHrs = w.walletType === 'fast' ? 'Fast payout shortly' : ((Number(w.payoutHours) === 24 ? 36 : Number(w.payoutHours || (w.userTier === 'none' ? 72 : 36))) + ' hours countdown started');
     alert('Accepted! Balance deducted and user notified (' + pHrs + ').');
   } catch (e) {
     alert(e.message || 'Error accepting withdrawal.');
@@ -3271,8 +3271,8 @@ function updateBalance() {
   if (normSub) {
     const t = getUserTier();
     normSub.textContent = t === 'premium'
-      ? 'Up to ₹1,00,000/day • 24h'
-      : (t === 'active' ? 'Up to ₹50,000/day • 24h' : 'Free Limit: ₹10,000/day • 72h');
+      ? 'Up to ₹1,00,000/day • 36h'
+      : (t === 'active' ? 'Up to ₹50,000/day • 36h' : 'Free Limit: ₹10,000/day • 72h');
   }
   if (typeof window.onWithdrawModeChange === 'function') window.onWithdrawModeChange();
 
@@ -3475,6 +3475,38 @@ function renderPackages() {
   }
 }
 
+function getWithdrawalStartMs(item) {
+  if (item?.acceptedAt?.toMillis) return item.acceptedAt.toMillis();
+  if (item?.acceptedAt?.toDate) return item.acceptedAt.toDate().getTime();
+  if (item?.createdAt?.toMillis) return item.createdAt.toMillis();
+  if (item?.createdAt?.toDate) return item.createdAt.toDate().getTime();
+  return Date.now();
+}
+
+function formatWithdrawalTimerHtml(remMs, hours) {
+  if (remMs <= 0) {
+    return `<strong style="color:var(--g)">⏳ Very soon!</strong><br>Your payout is taking slightly longer than ${hours} hours and will be credited to your bank account very soon.`;
+  }
+  const totalSec = Math.floor(remMs / 1000);
+  const hh = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const ss = String(totalSec % 60).padStart(2, '0');
+  return `Accepted! Amount will be credited to your bank account &amp; marked <strong>SUCCESSFUL</strong> within ${hours} hours.<br><span style="display:inline-block;margin-top:6px;font-size:15px;font-weight:800;color:var(--g);letter-spacing:1px">⏳ ${hh}:${mm}:${ss}</span>`;
+}
+
+function updateWithdrawalTimers() {
+  document.querySelectorAll('.wd-timer-box[data-target]').forEach(el => {
+    const targetMs = Number(el.getAttribute('data-target') || 0);
+    const hours = Number(el.getAttribute('data-hours') || 36);
+    if (!targetMs) return;
+    el.innerHTML = formatWithdrawalTimerHtml(targetMs - Date.now(), hours);
+  });
+}
+
+if (!window._wdTimerInterval) {
+  window._wdTimerInterval = setInterval(updateWithdrawalTimers, 1000);
+}
+
 function renderWithdrawals() {
   const hWd = document.getElementById('homeTotalWithdrawn');
   if (hWd) {
@@ -3490,15 +3522,15 @@ function renderWithdrawals() {
   const hasAcceptedNormal = acceptedItems.some(i => (i.walletType || 'normal') !== 'fast');
   const hasAcceptedFast = acceptedItems.some(i => i.walletType === 'fast');
 
-  const normalHours = getUserTier() === 'none' ? 72 : 24;
+  const normalHours = getUserTier() === 'none' ? 72 : 36;
   if (acceptedItems.length > 0) {
     alertBox.classList.remove('hidden');
     if (hasAcceptedFast && !hasAcceptedNormal) {
       alertBox.textContent = '⚡ Your Fast Withdrawal request has been ACCEPTED. Priority payout will be credited to your bank account shortly.';
     } else if (hasAcceptedFast && hasAcceptedNormal) {
-      alertBox.textContent = `⚡ Fast Withdrawal accepted (priority payout shortly) & Normal Withdrawal accepted (within ${normalHours} hours).`;
+      alertBox.textContent = `⚡ Fast Withdrawal accepted (priority payout shortly) & Normal Withdrawal accepted (${normalHours}-hour live countdown active).`;
     } else {
-      alertBox.textContent = `Your withdrawal request has been ACCEPTED. The amount will be credited to your bank account within ${normalHours} hours.`;
+      alertBox.textContent = `Your withdrawal request has been ACCEPTED. Amount will be credited to your bank account within ${normalHours} hours (live countdown below).`;
     }
   } else {
     alertBox.classList.add('hidden');
@@ -3514,10 +3546,18 @@ function renderWithdrawals() {
     let extraNote = '';
     if (item.status === 'ACCEPTED') {
       tagClass = 'acceptedTag';
-      const itemHours = Number(item.payoutHours || (getUserTier() === 'none' ? 72 : 24));
-      extraNote = item.walletType === 'fast'
-        ? '<div class="notice-box">⚡ Fast Withdrawal Accepted! Priority payout — will be credited to your account shortly.</div>'
-        : `<div class="notice-box">Accepted! Amount will be credited to your account within ${itemHours} hours.</div>`;
+      const rawHrs = Number(item.payoutHours || 0);
+      const itemHours = item.walletType === 'fast'
+        ? 0
+        : (rawHrs === 72 || item.userTier === 'none' ? 72 : 36);
+      if (item.walletType === 'fast') {
+        extraNote = '<div class="notice-box">⚡ Fast Withdrawal Accepted! Priority payout — will be credited to your account shortly.</div>';
+      } else {
+        const startMs = getWithdrawalStartMs(item);
+        const targetMs = startMs + itemHours * 3600 * 1000;
+        const remMs = targetMs - Date.now();
+        extraNote = `<div class="notice-box wd-timer-box" data-target="${targetMs}" data-hours="${itemHours}">${formatWithdrawalTimerHtml(remMs, itemHours)}</div>`;
+      }
     } else if (item.status === 'CANCEL REQUESTED') {
       tagClass = 'processingTag';
       extraNote = '<div class="notice-box">Cancel request sent to Admin for approval.</div>';
@@ -3786,7 +3826,7 @@ window.confirmWithdraw = async function() {
   const walletType = pendingWithdrawWalletType || 'normal';
 
   const tierNow = getUserTier();
-  const payoutHours = walletType === 'fast' ? 0 : (tierNow === 'none' ? 72 : 24);
+  const payoutHours = walletType === 'fast' ? 0 : (tierNow === 'none' ? 72 : 36);
   const txnId = generateTxnId();
   const gst = calcWithdrawalGst(amount);
   await addDoc(collection(db, 'withdrawals'), {
@@ -4540,7 +4580,7 @@ function getAutoReplyText(msgText) {
       return header +
         '🏦 Your Premium Withdrawal Benefits:\n' +
         '• ⚡ Fast Withdrawal: UNLOCKED (Priority Payout)\n' +
-        '• Normal Withdrawal: Up to ₹1,00,000/day (24h payout)\n' +
+        '• Normal Withdrawal: Up to ₹1,00,000/day (36h payout countdown)\n' +
         '• Status Guide: PROCESSING → ACCEPTED → SUCCESSFUL\n' +
         '• Track live TXN ID & Bill in Account → Withdrawal History.' +
         footer;
@@ -4548,7 +4588,7 @@ function getAutoReplyText(msgText) {
     if (isActive) {
       return header +
         '🏦 Your Active Pass Withdrawal Info:\n' +
-        '• Normal Withdrawal: Up to ₹50,000/day (24h payout)\n' +
+        '• Normal Withdrawal: Up to ₹50,000/day (36h payout countdown)\n' +
         '• Upgrade to 👑 Premium (₹500 extra) for ₹1,00,000/day + ⚡ Fast Withdrawal.\n' +
         '• Status Guide: PROCESSING → ACCEPTED → SUCCESSFUL\n' +
         '• Check Account → Withdrawal History for live status & TXN receipt.' +
@@ -4558,7 +4598,7 @@ function getAutoReplyText(msgText) {
       '🏦 Withdrawal Guide (Free User):\n' +
       '• Daily Limit: Up to ₹10,000/day (72h payout)\n' +
       '• Upgrade via ☰ Menu → Membership Pass:\n' +
-      '  - Active Pass (₹500): ₹50,000/day • 24h payout\n' +
+      '  - Active Pass (₹500): ₹50,000/day • 36h payout\n' +
       '  - Premium Pass (₹1,000): ₹1,00,000/day • ⚡ Fast Withdrawal\n' +
       '• Check Account → Withdrawal History for live status.' +
       footer;
@@ -4608,7 +4648,7 @@ function getAutoReplyText(msgText) {
       '• Open the Packages tab at the bottom to buy or check Active/Expired timers.\n' +
       '• When a package timer ends, its value credits automatically to your wallet.\n' +
       '• Membership Pass (30 Days — in ☰ Menu):\n' +
-      '  - 🛡️ Active ₹500: ₹50,000/day (24h) + Award Codes\n' +
+      '  - 🛡️ Active ₹500: ₹50,000/day (36h) + Award Codes\n' +
       '  - 👑 Premium ₹1,000: ₹1,00,000/day + ⚡ Fast Withdrawal + VIP Support' +
       footer;
   }
