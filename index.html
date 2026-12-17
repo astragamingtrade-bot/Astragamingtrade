@@ -265,7 +265,7 @@ margin-bottom:18px;
 
 .auth-tabs .btn{margin-top:0}
 
-body.logged-out footer{display:none!important}
+body.logged-out footer, body.admin-only-mode footer{display:none!important}
 
 footer{
 position:fixed;
@@ -1569,6 +1569,7 @@ window.handleAuth = async function() {
 
 window.logout = async function() {
   adminUnlockedThisSession = false;
+  document.body.classList.remove('admin-only-mode');
   document.getElementById('maintenanceOverlay')?.classList.add('hidden');
   await signOut(auth);
 };
@@ -1741,6 +1742,7 @@ onAuthStateChanged(auth, async (user) => {
 
   if (!user) {
     document.body.classList.add('logged-out');
+    document.body.classList.remove('admin-only-mode');
     show('login');
     return;
   }
@@ -1837,6 +1839,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   document.body.classList.remove('logged-out');
+  document.body.classList.toggle('admin-only-mode', isAdminUser);
   show(isAdminUser ? 'admin' : 'home');
 });
 
@@ -1848,8 +1851,10 @@ window.show = function(id) {
   ];
   if (!pages.includes(id)) return;
   if (id !== 'login' && !currentUser) id = 'login';
+  if (isAdminUser && id !== 'admin') id = 'admin';
 
   document.body.classList.toggle('logged-out', !currentUser);
+  document.body.classList.toggle('admin-only-mode', Boolean(currentUser && isAdminUser));
 
   document.querySelectorAll('main > section').forEach(s => {
     s.classList.toggle('hidden', s.id !== id);
@@ -4498,19 +4503,121 @@ window.deleteChatMessage = async function(uid, msgId) {
 
 function getAutoReplyText(msgText) {
   const t = String(msgText || '').toLowerCase();
+  const tier = getUserTier();
+  const uidCode = userData.userCode || '-';
+  const isVip = tier === 'premium';
+  const isActive = tier === 'active';
+
+  const header = isVip
+    ? `👑 VIP Priority Support (ID: ${uidCode})\n`
+    : (isActive ? `🛡️ Active Pass Support (ID: ${uidCode})\n` : `💬 Astragamingtrade Support (ID: ${uidCode})\n`);
+
+  const footer = isVip
+    ? '\n\n⚡ Your message is marked VIP Priority. Our Admin will personally review and reply ASAP!'
+    : '\n\n📩 Our Admin team has received your message and will check & reply personally shortly.';
+
   if (/\b(deposit|add money|recharge|qr|upi|payment|paid|screenshot)\b/.test(t)) {
-    return '💰 Deposit Help: Go to Account → Add Money, scan the QR, and send your payment screenshot here using the 📷 button. Our Admin team has received your message and will verify & update your wallet shortly.';
+    if (isVip) {
+      return header +
+        '💰 Priority Deposit Steps:\n' +
+        '1. Open Account → Add Money & pay via the live QR.\n' +
+        '2. Send your payment screenshot right here using 📷.\n' +
+        '3. Mention your paid amount (optional) for fastest verification.\n' +
+        '• Balance is credited directly to your Package Wallet after verification.' +
+        footer;
+    }
+    return header +
+      '💰 How to Deposit (Add Money):\n' +
+      '1. Go to Account → Package Wallet → Add Money.\n' +
+      '2. Scan the live QR code and complete your payment.\n' +
+      '3. Tap 📷 below to upload your payment screenshot here.\n' +
+      '• Once verified by Admin, your Package Wallet balance updates automatically.' +
+      footer;
   }
-  if (/\b(withdraw|withdrawal|payout|bank|pending|accepted|money not received)\b/.test(t)) {
-    return '🏦 Withdrawal Help:\n• Free Users: Up to ₹10,000/day (72h payout)\n• Active Pass (₹500): Up to ₹50,000/day (24h)\n• Premium Pass (₹1,000): Up to ₹1,00,000/day + Fast Withdrawal\nOur Admin team will check your request status and reply personally shortly.';
+
+  if (/\b(withdraw|withdrawal|payout|pending|accepted|money not received|fast)\b/.test(t)) {
+    if (isVip) {
+      return header +
+        '🏦 Your Premium Withdrawal Benefits:\n' +
+        '• ⚡ Fast Withdrawal: UNLOCKED (Priority Payout)\n' +
+        '• Normal Withdrawal: Up to ₹1,00,000/day (24h payout)\n' +
+        '• Status Guide: PROCESSING → ACCEPTED → SUCCESSFUL\n' +
+        '• Track live TXN ID & Bill in Account → Withdrawal History.' +
+        footer;
+    }
+    if (isActive) {
+      return header +
+        '🏦 Your Active Pass Withdrawal Info:\n' +
+        '• Normal Withdrawal: Up to ₹50,000/day (24h payout)\n' +
+        '• Upgrade to 👑 Premium (₹500 extra) for ₹1,00,000/day + ⚡ Fast Withdrawal.\n' +
+        '• Status Guide: PROCESSING → ACCEPTED → SUCCESSFUL\n' +
+        '• Check Account → Withdrawal History for live status & TXN receipt.' +
+        footer;
+    }
+    return header +
+      '🏦 Withdrawal Guide (Free User):\n' +
+      '• Daily Limit: Up to ₹10,000/day (72h payout)\n' +
+      '• Upgrade via ☰ Menu → Membership Pass:\n' +
+      '  - Active Pass (₹500): ₹50,000/day • 24h payout\n' +
+      '  - Premium Pass (₹1,000): ₹1,00,000/day • ⚡ Fast Withdrawal\n' +
+      '• Check Account → Withdrawal History for live status.' +
+      footer;
   }
+
+  if (/\b(bank|ifsc|account number|holder|upi id|change bank)\b/.test(t)) {
+    return header +
+      '🏛️ Bank Account Setup / Update:\n' +
+      '1. Go to Account → tap the ☰ menu icon (top-right).\n' +
+      '2. Tap 👁 VIEW next to Bank Account.\n' +
+      '3. Enter Holder Name, Bank Name, Account Number & IFSC.\n' +
+      '4. Tap SAVE / UPDATE BANK.\n' +
+      '• Always double-check Account No. & IFSC before requesting a withdrawal.' +
+      footer;
+  }
+
   if (/\b(gst|tax|cut|charge|bill|receipt|invoice|txn)\b/.test(t)) {
-    return '🧾 GST & Bill Info:\n• Withdrawals up to ₹10,000: 24% GST\n• Withdrawals ₹10,001+: 18% GST\nYou can view your TXN ID & Bill anytime inside Account → Withdrawal History. Our Admin will reply if you need further help.';
+    return header +
+      '🧾 GST Deduction & Bill Details:\n' +
+      '• ₹1 to ₹10,000 withdrawal: 24% GST deducted\n' +
+      '• ₹10,001 & above withdrawal: 18% GST deducted\n' +
+      '• Live Net Payable amount appears automatically before you confirm.\n' +
+      '• View your full Tax Receipt & TXN ID in Account → Withdrawal History → VIEW BILL.' +
+      footer;
   }
-  if (/\b(package|pkg|pass|membership|premium|active pass|redeem|award|code)\b/.test(t)) {
-    return '📦 Packages & Pass Info: Open the Packages tab at the bottom to buy or track Active/Expired packages. For Membership Pass (₹500 / ₹1,000) and Bank Details, tap ☰ in My Account. Our Admin will assist you personally shortly.';
+
+  if (/\b(redeem|award|gift|code|bonus)\b/.test(t)) {
+    if (isVip || isActive) {
+      return header +
+        '🎁 Redeem / Award Code Help:\n' +
+        '1. Open Account → Redeem Award Code.\n' +
+        '2. Enter your code (check uppercase letters) and tap REDEEM.\n' +
+        '• Balance is added instantly to your Withdraw Wallet.\n' +
+        '• Single-use personal codes work only for the assigned User ID/Email.' +
+        footer;
+    }
+    return header +
+      '🎁 Award Code Info:\n' +
+      '• Award/Redeem Codes require an Active Pass (₹500) or Premium Pass (₹1,000).\n' +
+      '• Tap ☰ Menu in Account → Membership Pass to unlock codes & higher limits.' +
+      footer;
   }
-  return '';
+
+  if (/\b(package|pkg|pass|membership|premium|active pass|buy|expire)\b/.test(t)) {
+    return header +
+      '📦 Packages & Membership Guide:\n' +
+      '• Open the Packages tab at the bottom to buy or check Active/Expired timers.\n' +
+      '• When a package timer ends, its value credits automatically to your wallet.\n' +
+      '• Membership Pass (30 Days — in ☰ Menu):\n' +
+      '  - 🛡️ Active ₹500: ₹50,000/day (24h) + Award Codes\n' +
+      '  - 👑 Premium ₹1,000: ₹1,00,000/day + ⚡ Fast Withdrawal + VIP Support' +
+      footer;
+  }
+
+  return header +
+    (isVip
+      ? 'Thanks for contacting VIP Support! Tell us your issue (Deposit, Withdrawal, Package, or Bank) or send a screenshot with 📷.'
+      : 'Thanks for messaging us! Tell us your issue (Deposit, Withdrawal, Package, GST, or Bank) or send a screenshot with 📷.') +
+    footer;
 }
 
 window.sendQuickChatTopic = async function(topic) {
