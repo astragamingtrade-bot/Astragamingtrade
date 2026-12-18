@@ -1072,16 +1072,21 @@ astragamingtrade@gmail.com
 <section id="markets" class="hidden">
   <div class="panel" style="margin-bottom:12px">
     <div class="top" style="margin-bottom:8px">
-      <h1 style="margin:0">📈 TRENDING MARKETS</h1>
+      <h1 style="margin:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd33d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="16 7 21 7 21 12"></polyline></svg>TRENDING MARKETS</h1>
       <span class="pill" style="color:var(--green);border-color:rgba(36,209,126,0.4)">LIVE DATA</span>
     </div>
-    <p class="muted" style="margin:0 0 10px">Real public market candlestick charts via TradingView (IST timezone).</p>
+    <p class="muted" style="margin:0 0 10px">Live candlestick charts.</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px" id="marketTabBtns">
       <button type="button" class="btn" id="mktBtn_BTC" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('BINANCE:BTCUSDT','BTC','Bitcoin (BTC/USDT)')">₿ BITCOIN</button>
       <button type="button" class="btn secondary" id="mktBtn_SENSEX" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('BSE:SENSEX','SENSEX','BSE SENSEX')">SENSEX</button>
-      <button type="button" class="btn secondary" id="mktBtn_NIFTY" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('NSE:NIFTY','NIFTY','NIFTY 50')">NIFTY 50</button>
-      <button type="button" class="btn secondary" id="mktBtn_BANKNIFTY" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('NSE:BANKNIFTY','BANKNIFTY','BANK NIFTY')">BANK NIFTY</button>
+      <button type="button" class="btn secondary" id="mktBtn_ETH" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('BINANCE:ETHUSDT','ETH','Ethereum (ETH/USDT)')">Ξ ETHEREUM</button>
+      <button type="button" class="btn secondary" id="mktBtn_USDINR" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('FX_IDC:USDINR','USDINR','USD / INR')">$ USD/INR</button>
       <button type="button" class="btn secondary" id="mktBtn_GOLD" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('OANDA:XAUUSD','GOLD','Gold (XAU/USD)')">GOLD</button>
+      <button type="button" class="btn secondary" id="mktBtn_SILVER" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('OANDA:XAGUSD','SILVER','Silver (XAG/USD)')">SILVER</button>
+      <button type="button" class="btn secondary" id="mktBtn_SOL" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('BINANCE:SOLUSDT','SOL','Solana (SOL/USDT)')">SOLANA</button>
+      <button type="button" class="btn secondary" id="mktBtn_OIL" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('TVC:USOIL','OIL','Crude Oil (USOIL)')">CRUDE OIL</button>
+      <button type="button" class="btn secondary" id="mktBtn_NAS100" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('OANDA:NAS100USD','NAS100','NASDAQ 100')">NASDAQ 100</button>
+      <button type="button" class="btn secondary" id="mktBtn_EURUSD" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('FX_IDC:EURUSD','EURUSD','EUR / USD')">EUR/USD</button>
     </div>
   </div>
   <div class="panel" style="margin-bottom:12px;padding:10px">
@@ -1092,7 +1097,7 @@ astragamingtrade@gmail.com
     <div style="border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0c0c0c;height:400px">
       <iframe id="tvMarketIframe" title="Live Market Chart" style="width:100%;height:100%;border:0;background:#0c0c0c" loading="lazy" allowfullscreen></iframe>
     </div>
-    <p class="muted" style="margin:8px 4px 0;font-size:11px">Real-time public market data via TradingView. Informational viewing only — NSE/BSE feeds may be delayed or restricted on free embeds.</p>
+    <p class="muted" style="margin:8px 4px 0;font-size:11px"><a href="https://www.tradingview.com/chart/?symbol=NSE%3ANIFTY" target="_blank" rel="noopener noreferrer" style="color:var(--g);font-weight:700;text-decoration:none">NIFTY 50 ↗</a> • <a href="https://www.tradingview.com/chart/?symbol=NSE%3ABANKNIFTY" target="_blank" rel="noopener noreferrer" style="color:var(--g);font-weight:700;text-decoration:none">BANK NIFTY ↗</a></p>
   </div>
 </section>
 </main>
@@ -1293,7 +1298,7 @@ astragamingtrade@gmail.com
 </button>
 
 <button data-p="markets" onclick="show('markets')">
-<span>📈</span>Markets
+<span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 2px"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="16 7 21 7 21 12"></polyline></svg></span>Markets
 </button>
 
 <button data-p="account" onclick="show('account')">
@@ -4933,12 +4938,13 @@ window.selectMarketSymbol = function(symbol, btnKey, label) {
   if (lbl) lbl.textContent = label || symbol;
   if (ext) ext.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol);
   if (iframe) {
+    const interval = (symbol === 'BSE:SENSEX') ? 'D' : '15';
     iframe.src = 'https://s.tradingview.com/widgetembed/?frameElementId=tv_chart'
       + '&symbol=' + encodeURIComponent(symbol)
-      + '&interval=15&hidesidetoolbar=1&symboledit=0&saveimage=0'
+      + '&interval=' + interval + '&hidesidetoolbar=1&symboledit=0&saveimage=0'
       + '&toolbarbg=0c0c0c&theme=dark&style=1&timezone=Asia%2FKolkata&locale=en';
   }
-  ['BTC', 'SENSEX', 'NIFTY', 'BANKNIFTY', 'GOLD'].forEach(k => {
+  ['BTC', 'SENSEX', 'ETH', 'USDINR', 'GOLD', 'SILVER', 'SOL', 'OIL', 'NAS100', 'EURUSD'].forEach(k => {
     const b = document.getElementById('mktBtn_' + k);
     if (b) b.className = (k === btnKey) ? 'btn' : 'btn secondary';
   });
