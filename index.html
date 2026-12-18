@@ -437,6 +437,15 @@ textarea:focus{outline:1px solid var(--g)}
 #astraToast .at-b{color:#e6e6e6;font-size:12px;line-height:1.35}
 
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "b19da14f-6cd1-43c8-b65f-7d1c36ed57ac",
+    });
+  });
+</script>
 </head>
 
 <body class="logged-out">
@@ -1834,6 +1843,11 @@ onAuthStateChanged(auth, async (user) => {
 
   if (!user) {
     try { localStorage.removeItem('astra_logged_in'); } catch (_) {}
+    if (window.OneSignalDeferred) {
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try { await OneSignal.logout(); } catch (_) {}
+      });
+    }
     document.body.classList.add('logged-out');
     document.body.classList.remove('admin-only-mode');
     show('login');
@@ -1841,6 +1855,11 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   try { localStorage.setItem('astra_logged_in', '1'); } catch (_) {}
+  if (window.OneSignalDeferred) {
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      try { await OneSignal.login(user.uid); } catch (_) {}
+    });
+  }
 
   startQrListener();
 
