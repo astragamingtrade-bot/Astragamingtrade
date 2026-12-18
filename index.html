@@ -430,6 +430,12 @@ textarea:focus{outline:1px solid var(--g)}
 #appSplash .sp-title{color:#ffd33d;font-weight:900;font-size:18px;letter-spacing:1.5px}
 #appSplash .sp-sub{color:#888;font-size:12px}
 
+
+#astraToast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-120px);z-index:99998;width:min(92vw,420px);background:#121212;border:1px solid #ffd33d;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,0.65);color:#fff;transition:transform .28s ease,opacity .28s ease;opacity:0;pointer-events:none}
+#astraToast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#astraToast .at-t{color:#ffd33d;font-weight:800;font-size:13px;margin-bottom:2px}
+#astraToast .at-b{color:#e6e6e6;font-size:12px;line-height:1.35}
+
 </style>
 </head>
 
@@ -439,6 +445,8 @@ textarea:focus{outline:1px solid var(--g)}
   <div class="sp-title">♛ ASTRAGAMINGTRADE</div>
   <div class="sp-sub">Loading your account...</div>
 </div>
+<div id="astraToast" role="status" aria-live="polite"><div class="at-t" id="astraToastTitle"></div><div class="at-b" id="astraToastBody"></div></div>
+
 
 
 <header>
@@ -1780,7 +1788,17 @@ function startQrListener() {
 
   if (unsubHomePosts) unsubHomePosts();
   unsubHomePosts = onSnapshot(query(collection(db, 'homePosts'), orderBy('createdAtMs', 'desc')), (snap) => {
-    homePostsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const nextPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (_notifHomeInit && !isAdminUser) {
+      nextPosts.forEach(p => {
+        if (!_notifHomeIds.has(p.id)) {
+          sendAstraNotification('📰 New Update Posted!', p.title || 'Check Daily Updates & News inside AstraGaming.', 'post-' + p.id);
+        }
+      });
+    }
+    _notifHomeIds = new Set(nextPosts.map(p => p.id));
+    _notifHomeInit = true;
+    homePostsList = nextPosts;
     renderHomePosts();
     renderAdminHomePosts();
   }, (err) => {
@@ -1853,9 +1871,39 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
+  _notifBalInit = false;
+  _notifBalMap = {};
   unsubUser = onSnapshot(userRef, (docSnap) => {
     if (!docSnap.exists()) return;
     userData = docSnap.data();
+
+    const nextBal = {
+      withdrawWallet: Number(userData.withdrawWallet || 0),
+      packageWallet: Number(userData.packageWallet || 0),
+      fastWithdrawWallet: Number(userData.fastWithdrawWallet || 0)
+    };
+    if (_notifBalInit && !isAdminUser) {
+      const labels = {
+        withdrawWallet: 'Withdrawal Wallet',
+        packageWallet: 'Package Wallet',
+        fastWithdrawWallet: 'Fast Withdrawal Wallet'
+      };
+      const changes = [];
+      for (const k of Object.keys(nextBal)) {
+        const prevVal = Number(_notifBalMap[k] || 0);
+        const curVal = nextBal[k];
+        if (prevVal !== curVal) {
+          const diff = curVal - prevVal;
+          const sign = diff > 0 ? '+' : '-';
+          changes.push(labels[k] + ' ' + sign + '₹' + Math.abs(diff).toLocaleString('en-IN') + ' (Now: ₹' + curVal.toLocaleString('en-IN') + ')');
+        }
+      }
+      if (changes.length > 0) {
+        sendAstraNotification('💳 Wallet Balance Updated', changes.join(' • '), 'bal-' + Date.now());
+      }
+    }
+    _notifBalMap = nextBal;
+    _notifBalInit = true;
 
     const tierNow = getUserTier();
     const vipBadge = document.getElementById('supportVipBadge');
@@ -1883,16 +1931,56 @@ onAuthStateChanged(auth, async (user) => {
   });
 
   const pkgQ = query(collection(db, 'users', user.uid, 'packages'), orderBy('purchaseDate', 'desc'));
+  _notifPkgInit = false;
+  _notifPkgStatusMap = {};
   unsubPackages = onSnapshot(pkgQ, (qSnap) => {
-    userPackages = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const nextPkgs = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (_notifPkgInit && !isAdminUser) {
+      nextPkgs.forEach(p => {
+        const prevSt = String(_notifPkgStatusMap[p.id] || '').toUpperCase();
+        const curSt = String(p.status || '').toUpperCase();
+        if (prevSt && prevSt !== 'EXPIRED' && curSt === 'EXPIRED') {
+          const pkgName = p.name || p.title || 'Your package';
+          sendAstraNotification(
+            '📦 Package Expired',
+            pkgName + ' has expired. Check your Withdrawal Wallet for payout details.',
+            'pkg-exp-' + p.id
+          );
+        }
+      });
+    }
+    const pMap = {};
+    nextPkgs.forEach(p => { pMap[p.id] = String(p.status || '').toUpperCase(); });
+    _notifPkgStatusMap = pMap;
+    _notifPkgInit = true;
+    userPackages = nextPkgs;
     renderPackages();
   });
 
   const wQ = query(collection(db, 'withdrawals'), where('uid', '==', user.uid));
+  _notifWdInit = false;
+  _notifWdStatusMap = {};
   unsubWithdrawals = onSnapshot(wQ, (qSnap) => {
-    withdrawalItems = qSnap.docs
+    const nextWd = qSnap.docs
       .map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    if (_notifWdInit && !isAdminUser) {
+      nextWd.forEach(w => {
+        const prev = _notifWdStatusMap[w.id];
+        if (prev && prev !== w.status) {
+          sendAstraNotification(
+            '💰 Withdrawal ' + w.status,
+            'Your withdrawal of ₹' + Number(w.amount || 0).toLocaleString('en-IN') + ' is now ' + w.status + '.',
+            'wd-' + w.id + '-' + w.status
+          );
+        }
+      });
+    }
+    const map = {};
+    nextWd.forEach(w => { map[w.id] = w.status; });
+    _notifWdStatusMap = map;
+    _notifWdInit = true;
+    withdrawalItems = nextWd;
     renderWithdrawals();
   });
 
@@ -4602,8 +4690,21 @@ function startUserSupportChatListener() {
   if (!currentUser) return;
   if (unsubSupportChat) { unsubSupportChat(); unsubSupportChat = null; }
   const scQ = query(collection(db, 'users', currentUser.uid, 'supportChat'), orderBy('createdAtMs', 'asc'));
+  _notifChatInit = false;
+  _notifChatIds = new Set();
   unsubSupportChat = onSnapshot(scQ, (qSnap) => {
-    supportChatItems = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const nextMsgs = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (_notifChatInit && !isAdminUser) {
+      nextMsgs.forEach(m => {
+        if (!_notifChatIds.has(m.id) && m.sender === 'admin') {
+          const preview = (m.text || (m.imageData ? 'Sent you an image' : 'New reply from Support')).slice(0, 80);
+          sendAstraNotification('💬 New Support Reply', preview, 'chat-' + m.id);
+        }
+      });
+    }
+    _notifChatIds = new Set(nextMsgs.map(m => m.id));
+    _notifChatInit = true;
+    supportChatItems = nextMsgs;
     renderUserSupportChat();
   }, (err) => {
     console.warn('Support chat listener:', err);
@@ -4999,6 +5100,57 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+
+// === LIVE SYSTEM & IN-APP NOTIFICATIONS (100% FREE) ===
+let _notifHomeInit = false;
+let _notifHomeIds = new Set();
+let _notifWdInit = false;
+let _notifWdStatusMap = {};
+let _notifChatInit = false;
+let _notifChatIds = new Set();
+let _notifBalInit = false;
+let _notifBalMap = {};
+let _notifPkgInit = false;
+let _notifPkgStatusMap = {};
+let _toastTimer = null;
+
+function showAstraToast(title, body) {
+  const el = document.getElementById('astraToast');
+  const tEl = document.getElementById('astraToastTitle');
+  const bEl = document.getElementById('astraToastBody');
+  if (!el || !tEl || !bEl) return;
+  tEl.textContent = title || 'AstraGaming';
+  bEl.textContent = body || '';
+  el.classList.add('show');
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+}
+
+function sendAstraNotification(title, body, tag) {
+  showAstraToast(title, body);
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opts = {
+    body: body || '',
+    icon: './icon-192.png.jpeg',
+    badge: './icon-192.png.jpeg',
+    tag: tag || ('astra-' + Date.now()),
+    vibrate: [150, 80, 150],
+    renotify: true
+  };
+  if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+    navigator.serviceWorker.ready
+      .then((reg) => reg.showNotification(title, opts))
+      .catch(() => { try { new Notification(title, opts); } catch (_) {} });
+  } else {
+    try { new Notification(title, opts); } catch (_) {}
+  }
+}
+
+function requestAstraNotifOnce() {
+  if (!('Notification' in window) || Notification.permission !== 'default') return;
+  Notification.requestPermission().catch(() => {});
+}
+document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
 
 </script>
 
