@@ -1253,6 +1253,21 @@ astragamingtrade@gmail.com
   </div>
 </div>
 
+<!-- MARKETS / TRENDING LIVE DATA -->
+<section id="markets" class="hidden">
+  <div class="panel" style="margin-bottom:12px">
+    <div class="top" style="margin-bottom:8px">
+      <h1 style="margin:0">📈 TRENDING MARKETS</h1>
+      <span class="pill" style="color:var(--green);border-color:rgba(36,209,126,0.4)">LIVE DATA</span>
+    </div>
+    <p class="muted" style="margin:0">Real-time public market charts for SENSEX, NIFTY 50, Bitcoin, Bank NIFTY, and Gold via TradingView.</p>
+  </div>
+  <div class="panel" style="margin-bottom:12px">
+    <div id="tvMarketWrap" style="border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#0c0c0c;min-height:360px"></div>
+    <p class="muted" style="margin:8px 0 0;font-size:11px">Public market data powered by TradingView. Informational viewing only — NSE/BSE feeds may have exchange delays.</p>
+  </div>
+</section>
+
 <footer>
 <button data-p="home" onclick="show('home')">
 <span>⌂</span>Home
@@ -1260,6 +1275,10 @@ astragamingtrade@gmail.com
 
 <button data-p="packages" onclick="show('packages')">
 <span>♛</span>Packages
+</button>
+
+<button data-p="markets" onclick="show('markets')">
+<span>📈</span>Markets
 </button>
 
 <button data-p="account" onclick="show('account')">
@@ -1869,6 +1888,7 @@ window.show = function(id) {
 
   window.scrollTo(0, 0);
   if (id === 'activePackages' || id === 'expiredPackages') renderPackages();
+  if (id === 'markets') loadTradingViewMarketWatch();
   if (id === 'withdrawalHistory') renderWithdrawals();
   if (id === 'account') updateBalance();
   if (id === 'home') renderHomePosts();
@@ -2873,7 +2893,7 @@ window.adminRecoverPackage = async function(uid, pkgId) {
       }
 
       if (pData.credited) {
-        const targetField = pData.payoutWallet === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
+        const targetField = pData.creditedWallet || (pData.payoutWallet === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet');
         const curBal = Number(uSnap.data()[targetField] || 0);
         tx.update(userRef, { [targetField]: Math.max(0, curBal - Number(pData.value || 0)) });
       }
@@ -2953,7 +2973,7 @@ window.adminExpirePackage = async function(uid, pkgId, creditWallet, val) {
       });
 
       if (creditWallet && !pData.credited) {
-        const targetField = pData.payoutWallet === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
+        const targetField = 'withdrawWallet';
         const curBal = Number(uSnap.data()[targetField] || 0);
         tx.update(userRef, { [targetField]: curBal + Number(pData.value || 0) });
       }
@@ -3202,7 +3222,7 @@ window.confirmBuyPackage = async function(mode) {
         paidFromPkg: useFromPkg,
         paidFromWd: useFromWd,
         paidFromFast: useFromFast,
-        payoutWallet: isSpecialOffer ? 'fast' : 'normal',
+        payoutWallet: 'normal',
         status: 'ACTIVE',
         credited: false,
         purchaseDate: now,
@@ -3381,7 +3401,7 @@ async function autoExpirePackage(item) {
       if (pData.expiresAt && Date.now() < pData.expiresAt) return;
 
       tx.update(pkgRef, { status: 'EXPIRED', credited: true });
-      const targetField = pData.payoutWallet === 'fast' ? 'fastWithdrawWallet' : 'withdrawWallet';
+      const targetField = 'withdrawWallet';
       const curBal = Number(uSnap.data()[targetField] || 0);
       tx.update(userRef, { [targetField]: curBal + Number(pData.value || 0) });
     });
@@ -4675,12 +4695,26 @@ window.sendQuickChatTopic = async function(topic) {
 };
 
 // === HOME DAILY UPDATES / YOUTUBE-STYLE POSTS ===
-function parseYouTubeEmbedUrl(url) {
+function extractYouTubeId(url) {
   const s = String(url || '').trim();
   if (!s) return '';
-  let m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
-  if (m && m[1]) return 'https://www.youtube.com/embed/' + m[1];
+  const patterns = [
+    /[?&]v=([A-Za-z0-9_-]{11})/,
+    /youtu\.be\/([A-Za-z0-9_-]{11})/,
+    /youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/,
+    /youtube\.com\/live\/([A-Za-z0-9_-]{11})/,
+    /youtube\.com\/embed\/([A-Za-z0-9_-]{11})/
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (m && m[1]) return m[1];
+  }
   return '';
+}
+
+function parseYouTubeEmbedUrl(url) {
+  const id = extractYouTubeId(url);
+  return id ? ('https://www.youtube.com/embed/' + id) : '';
 }
 
 window.onAdminPostTypeChange = function() {
@@ -4832,7 +4866,10 @@ window.renderHomePosts = function() {
     if (p.mediaType === 'image' && p.mediaUrl) {
       mediaHtml = `<div class="yt-media"><img src="${p.mediaUrl}" alt="${escapeChatHtml(p.title || 'Update')}" onclick="openImgLightbox(this.src)"></div>`;
     } else if (p.mediaType === 'youtube' && p.mediaUrl) {
-      mediaHtml = `<div class="yt-media"><div class="yt-media-ratio"><iframe src="${escapeChatHtml(p.mediaUrl)}" allowfullscreen loading="lazy"></iframe></div></div>`;
+      const vidId = extractYouTubeId(p.mediaUrl);
+      const embedSrc = vidId ? `https://www.youtube.com/embed/${vidId}?rel=0&playsinline=1` : p.mediaUrl;
+      const watchHref = vidId ? `https://www.youtube.com/watch?v=${vidId}` : p.mediaUrl;
+      mediaHtml = `<div class="yt-media"><div class="yt-media-ratio"><iframe src="${embedSrc}" title="${escapeChatHtml(p.title || 'YouTube Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div><div style="text-align:right;margin-top:6px"><a href="${watchHref}" target="_blank" rel="noopener noreferrer" style="color:var(--g);font-size:12px;font-weight:700;text-decoration:none">▶ Watch on YouTube</a></div>`;
     }
     const dt = p.createdAtMs ? new Date(p.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
     const descHtml = p.description ? `<p class="yt-desc">${escapeChatHtml(p.description)}</p>` : '';
@@ -4872,6 +4909,63 @@ window.renderAdminHomePosts = function() {
       </div>`;
   }).join('');
 };
+
+let _tvMarketLoaded = false;
+function loadTradingViewMarketWatch() {
+  if (_tvMarketLoaded) return;
+  const wrap = document.getElementById('tvMarketWrap');
+  if (!wrap) return;
+  _tvMarketLoaded = true;
+  wrap.innerHTML = '';
+  const container = document.createElement('div');
+  container.className = 'tradingview-widget-container';
+  const inner = document.createElement('div');
+  inner.className = 'tradingview-widget-container__widget';
+  container.appendChild(inner);
+  const script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
+  script.async = true;
+  script.textContent = JSON.stringify({
+    symbols: [
+      ['SENSEX', 'BSE:SENSEX|1D'],
+      ['NIFTY 50', 'NSE:NIFTY|1D'],
+      ['BITCOIN', 'BINANCE:BTCUSDT|1D'],
+      ['BANK NIFTY', 'NSE:BANKNIFTY|1D'],
+      ['GOLD', 'OANDA:XAUUSD|1D']
+    ],
+    chartOnly: false,
+    width: '100%',
+    height: 360,
+    locale: 'en',
+    colorTheme: 'dark',
+    autosize: false,
+    showVolume: false,
+    showMA: false,
+    hideDateRanges: false,
+    hideMarketStatus: false,
+    hideSymbolLogo: false,
+    scalePosition: 'right',
+    scaleMode: 'Normal',
+    fontFamily: '-apple-system, BlinkMacSystemFont, Trebuchet MS, Roboto, Ubuntu, sans-serif',
+    fontSize: '11',
+    noTimeScale: false,
+    valuesTracking: '1',
+    changeMode: 'price-and-percent',
+    chartType: 'area',
+    lineWidth: 2,
+    lineColor: '#24d17e',
+    topColor: 'rgba(36, 209, 126, 0.28)',
+    bottomColor: 'rgba(36, 209, 126, 0.0)',
+    backgroundColor: '#0c0c0c',
+    gridLineColor: 'rgba(255, 255, 255, 0.06)',
+    fontColor: '#cccccc',
+    headerFontSize: 'medium',
+    dateRanges: ['1d|5', '5d|15', '1m|60', '6m|1D', 'ytd|1D', '12m|1D', 'all|1M']
+  });
+  container.appendChild(script);
+  wrap.appendChild(container);
+}
 
 </script>
 
