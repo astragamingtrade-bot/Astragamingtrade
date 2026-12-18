@@ -3551,8 +3551,10 @@ function renderWithdrawals() {
       if (item.walletType === 'fast') {
         extraNote = '<div class="notice-box">⚡ Fast Withdrawal Accepted! Priority payout — will be credited to your account shortly.</div>';
       } else {
+        const hasAcceptedAt = !!(item?.acceptedAt?.toMillis || item?.acceptedAt?.toDate);
         const startMs = getWithdrawalStartMs(item);
-        const targetMs = startMs + itemHours * 3600 * 1000;
+        const effectiveHours = (!hasAcceptedAt && itemHours === 24) ? 36 : itemHours;
+        const targetMs = startMs + effectiveHours * 3600 * 1000;
         const remMs = targetMs - Date.now();
         extraNote = `<div class="notice-box wd-timer-box" data-target="${targetMs}" data-hours="${itemHours}">${formatWithdrawalTimerHtml(remMs, itemHours)}</div>`;
       }
