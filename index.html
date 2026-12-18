@@ -2101,13 +2101,6 @@ window.redeemAwardCode = async function() {
     alert('Your account is restricted. Please contact Support.');
     return;
   }
-  if (getUserTier() === 'none') {
-    const msgEl = document.getElementById('userRedeemMsg');
-    msgEl.classList.remove('hidden');
-    msgEl.style.color = 'var(--red)';
-    msgEl.textContent = 'Active Pass (₹500) or Premium Pass (₹1,000) is required to redeem Award Codes.';
-    return;
-  }
   const inp = document.getElementById('userRedeemInput');
   const msgEl = document.getElementById('userRedeemMsg');
   const code = (inp ? inp.value : '').trim().toUpperCase();
@@ -2123,6 +2116,12 @@ window.redeemAwardCode = async function() {
   if (!found) {
     msgEl.style.color = 'var(--red)';
     msgEl.textContent = 'Invalid redeem code.';
+    return;
+  }
+  // Personal (single) codes work for ALL users even without Active/Premium Pass
+  if (found.type !== 'single' && getUserTier() === 'none') {
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = 'Active Pass (₹500) or Premium Pass (₹1,000) is required to redeem Public Award Codes.';
     return;
   }
   if (found.type === 'single') {
