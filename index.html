@@ -2668,6 +2668,7 @@ window.acceptWithdrawal = async function(wId) {
     });
     logAdminAction(`Accepted ₹${Number(w.amount || 0).toLocaleString('en-IN')} withdrawal (${w.userEmail || w.uid})`);
     const pHrs = w.walletType === 'fast' ? 'Fast payout shortly' : ((Number(w.payoutHours) === 36 ? 24 : Number(w.payoutHours || (w.userTier === 'none' ? 72 : 24))) + ' hours countdown started');
+    sendOneSignalPush('💰 Withdrawal Accepted', 'Your withdrawal of ₹' + Number(w.amount || 0).toLocaleString('en-IN') + ' has been accepted! (' + pHrs + ')', w.uid);
     alert('Accepted! Balance deducted and user notified (' + pHrs + ').');
   } catch (e) {
     alert(e.message || 'Error accepting withdrawal.');
@@ -2696,6 +2697,7 @@ window.approveCancelWithdrawal = async function(wId) {
       tx.update(wRef, { status: 'CANCELLED' });
     });
     logAdminAction(`Approved cancel & refunded ₹${Number(w.amount || 0).toLocaleString('en-IN')} (${w.userEmail || w.uid})`);
+    sendOneSignalPush('↩️ Withdrawal Cancelled', '₹' + Number(w.amount || 0).toLocaleString('en-IN') + ' has been refunded to your Withdrawal Wallet.', w.uid);
     alert('Cancel approved! Amount refunded to user wallet.');
   } catch (e) {
     alert(e.message || 'Error approving cancel request.');
@@ -2727,6 +2729,7 @@ window.rejectAndRefundWithdrawal = async function(wId, targetStatus) {
       tx.update(wRef, { status: targetStatus || 'REJECTED' });
     });
     logAdminAction(`Rejected & refunded ₹${Number(w.amount || 0).toLocaleString('en-IN')} (${w.userEmail || w.uid})`);
+    sendOneSignalPush('❌ Withdrawal ' + (targetStatus || 'REJECTED'), '₹' + Number(w.amount || 0).toLocaleString('en-IN') + ' has been refunded to your Withdrawal Wallet.', w.uid);
     alert('Rejected and amount refunded to user wallet!');
   } catch (e) {
     alert(e.message || 'Error rejecting and refunding withdrawal.');
@@ -2739,6 +2742,7 @@ window.setWithdrawalStatus = async function(wId, status) {
   if (!confirm(`Confirm: Change withdrawal ${amtText} status to ${status}?`)) return;
   try {
     await updateDoc(doc(db, 'withdrawals', wId), { status });
+    if (w && w.uid) sendOneSignalPush('💰 Withdrawal ' + status, 'Your withdrawal of ' + amtText + ' is now ' + status + '.', w.uid);
     logAdminAction(`Changed withdrawal ${amtText} to ${status}`);
   } catch (e) {
     alert(e.message || 'Error updating withdrawal status.');
@@ -2952,6 +2956,7 @@ window.adminAdjustWallet = async function(uid, sign) {
     });
     if (amtInput) amtInput.value = '';
     logAdminAction(`${actionWord} ₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'to' : 'from'} ${labelMap[field]} (${uid})`);
+    sendOneSignalPush('💳 Wallet Balance Updated', (sign > 0 ? '+' : '-') + '₹' + amt.toLocaleString('en-IN') + ' in your ' + labelMap[field] + '.', uid);
     alert(`${labelMap[field]} updated!`);
   } catch (e) {
     alert(e.message || 'Error updating wallet.');
@@ -3144,6 +3149,7 @@ window.adminExpirePackage = async function(uid, pkgId, creditWallet, val) {
         tx.update(userRef, { [targetField]: curBal + Number(pData.value || 0) });
       }
     });
+    sendOneSignalPush('📦 Package Expired', creditWallet ? ('Your package expired and ₹' + Number(val || 0).toLocaleString('en-IN') + ' has been credited to your Withdrawal Wallet.') : 'Your package has expired. Check your account for details.', uid);
     alert(creditWallet ? 'Package expired and wallet credited!' : 'Package expired!');
   } catch (e) {
     alert(e.message || 'Error expiring package.');
@@ -3165,6 +3171,7 @@ window.saveUserWallets = async function(uid) {
       withdrawWallet: wdVal,
       fastWithdrawWallet: fwdVal
     });
+    sendOneSignalPush('💳 Wallet Balance Updated', 'Package: ₹' + pkgVal.toLocaleString('en-IN') + ' • Withdraw: ₹' + wdVal.toLocaleString('en-IN') + ' • Fast: ₹' + fwdVal.toLocaleString('en-IN'), uid);
     alert('Wallets updated!');
   } catch (e) {
     alert(e.message || 'Error updating wallets.');
@@ -4426,6 +4433,7 @@ window.sendAdminSupportReply = async function() {
       lastSupportMsg: 'Admin: ' + (text || '📷 Image'),
       supportUnreadForAdmin: false
     });
+    sendOneSignalPush('💬 New Support Reply', (text ? text.slice(0, 100) : '📷 Sent you an image'), adminActiveChatUid);
     if (inp) inp.value = '';
     clearAdminChatImage();
   } catch (e) {
@@ -4989,6 +4997,7 @@ window.saveAdminHomePost = async function() {
         createdAtMs: nowMs,
         createdAt: serverTimestamp()
       });
+      sendOneSignalPush('📰 New Update Posted!', title + (description ? ' — ' + description.slice(0, 80) : ''), 'ALL');
       logAdminAction(`Published Home post: ${title}`);
     }
     resetAdminPostForm();
@@ -5163,6 +5172,22 @@ function sendAstraNotification(title, body, tag) {
   } else {
     try { new Notification(title, opts); } catch (_) {}
   }
+}
+
+const ASTRA_PUSH_WORKER_URL = 'https://astragaming-push.astragamingtrade.workers.dev';
+function sendOneSignalPush(title, body, targetUid, url) {
+  try {
+    fetch(ASTRA_PUSH_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: String(title || 'AstraGaming'),
+        body: String(body || ''),
+        targetUid: targetUid || 'ALL',
+        url: url || 'https://astragamingtrade.site'
+      })
+    }).catch(() => {});
+  } catch (_) {}
 }
 
 function requestAstraNotifOnce() {
