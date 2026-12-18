@@ -1260,11 +1260,24 @@ astragamingtrade@gmail.com
       <h1 style="margin:0">📈 TRENDING MARKETS</h1>
       <span class="pill" style="color:var(--green);border-color:rgba(36,209,126,0.4)">LIVE DATA</span>
     </div>
-    <p class="muted" style="margin:0">Real-time public market charts for SENSEX, NIFTY 50, Bitcoin, Bank NIFTY, and Gold via TradingView.</p>
+    <p class="muted" style="margin:0 0 10px">Real public market candlestick charts via TradingView (IST timezone).</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px" id="marketTabBtns">
+      <button type="button" class="btn" id="mktBtn_BTC" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('BINANCE:BTCUSDT','BTC','Bitcoin (BTC/USDT)')">₿ BITCOIN</button>
+      <button type="button" class="btn secondary" id="mktBtn_SENSEX" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('BSE:SENSEX','SENSEX','BSE SENSEX')">SENSEX</button>
+      <button type="button" class="btn secondary" id="mktBtn_NIFTY" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('NSE:NIFTY','NIFTY','NIFTY 50')">NIFTY 50</button>
+      <button type="button" class="btn secondary" id="mktBtn_BANKNIFTY" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('NSE:BANKNIFTY','BANKNIFTY','BANK NIFTY')">BANK NIFTY</button>
+      <button type="button" class="btn secondary" id="mktBtn_GOLD" style="width:auto;margin:0;padding:8px 12px;font-size:12px" onclick="selectMarketSymbol('OANDA:XAUUSD','GOLD','Gold (XAU/USD)')">GOLD</button>
+    </div>
   </div>
-  <div class="panel" style="margin-bottom:12px">
-    <div id="tvMarketWrap" style="border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#0c0c0c;min-height:360px"></div>
-    <p class="muted" style="margin:8px 0 0;font-size:11px">Public market data powered by TradingView. Informational viewing only — NSE/BSE feeds may have exchange delays.</p>
+  <div class="panel" style="margin-bottom:12px;padding:10px">
+    <div class="top" style="margin-bottom:8px;padding:0 4px">
+      <strong id="marketActiveLabel" class="gold" style="font-size:14px">Bitcoin (BTC/USDT)</strong>
+      <a id="marketExternalLink" href="https://www.tradingview.com/chart/?symbol=BINANCE:BTCUSDT" target="_blank" rel="noopener noreferrer" style="color:var(--g);font-size:11px;font-weight:700;text-decoration:none">↗ Open Full Chart</a>
+    </div>
+    <div style="border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0c0c0c;height:400px">
+      <iframe id="tvMarketIframe" title="Live Market Chart" style="width:100%;height:100%;border:0;background:#0c0c0c" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <p class="muted" style="margin:8px 4px 0;font-size:11px">Real-time public market data via TradingView. Informational viewing only — NSE/BSE feeds may be delayed or restricted on free embeds.</p>
   </div>
 </section>
 
@@ -4911,62 +4924,29 @@ window.renderAdminHomePosts = function() {
 };
 
 let _tvMarketLoaded = false;
+window.selectMarketSymbol = function(symbol, btnKey, label) {
+  const iframe = document.getElementById('tvMarketIframe');
+  const lbl = document.getElementById('marketActiveLabel');
+  const ext = document.getElementById('marketExternalLink');
+  if (lbl) lbl.textContent = label || symbol;
+  if (ext) ext.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol);
+  if (iframe) {
+    iframe.src = 'https://s.tradingview.com/widgetembed/?frameElementId=tv_chart'
+      + '&symbol=' + encodeURIComponent(symbol)
+      + '&interval=15&hidesidetoolbar=1&symboledit=0&saveimage=0'
+      + '&toolbarbg=0c0c0c&theme=dark&style=1&timezone=Asia%2FKolkata&locale=en';
+  }
+  ['BTC', 'SENSEX', 'NIFTY', 'BANKNIFTY', 'GOLD'].forEach(k => {
+    const b = document.getElementById('mktBtn_' + k);
+    if (b) b.className = (k === btnKey) ? 'btn' : 'btn secondary';
+  });
+};
+
 function loadTradingViewMarketWatch() {
   if (_tvMarketLoaded) return;
-  const wrap = document.getElementById('tvMarketWrap');
-  if (!wrap) return;
   _tvMarketLoaded = true;
-  wrap.innerHTML = '';
-  const container = document.createElement('div');
-  container.className = 'tradingview-widget-container';
-  const inner = document.createElement('div');
-  inner.className = 'tradingview-widget-container__widget';
-  container.appendChild(inner);
-  const script = document.createElement('script');
-  script.type = 'text/javascript';
-  script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
-  script.async = true;
-  script.textContent = JSON.stringify({
-    symbols: [
-      ['SENSEX', 'BSE:SENSEX|1D'],
-      ['NIFTY 50', 'NSE:NIFTY|1D'],
-      ['BITCOIN', 'BINANCE:BTCUSDT|1D'],
-      ['BANK NIFTY', 'NSE:BANKNIFTY|1D'],
-      ['GOLD', 'OANDA:XAUUSD|1D']
-    ],
-    chartOnly: false,
-    width: '100%',
-    height: 360,
-    locale: 'en',
-    colorTheme: 'dark',
-    autosize: false,
-    showVolume: false,
-    showMA: false,
-    hideDateRanges: false,
-    hideMarketStatus: false,
-    hideSymbolLogo: false,
-    scalePosition: 'right',
-    scaleMode: 'Normal',
-    fontFamily: '-apple-system, BlinkMacSystemFont, Trebuchet MS, Roboto, Ubuntu, sans-serif',
-    fontSize: '11',
-    noTimeScale: false,
-    valuesTracking: '1',
-    changeMode: 'price-and-percent',
-    chartType: 'area',
-    lineWidth: 2,
-    lineColor: '#24d17e',
-    topColor: 'rgba(36, 209, 126, 0.28)',
-    bottomColor: 'rgba(36, 209, 126, 0.0)',
-    backgroundColor: '#0c0c0c',
-    gridLineColor: 'rgba(255, 255, 255, 0.06)',
-    fontColor: '#cccccc',
-    headerFontSize: 'medium',
-    dateRanges: ['1d|5', '5d|15', '1m|60', '6m|1D', 'ytd|1D', '12m|1D', 'all|1M']
-  });
-  container.appendChild(script);
-  wrap.appendChild(container);
+  window.selectMarketSymbol('BINANCE:BTCUSDT', 'BTC', 'Bitcoin (BTC/USDT)');
 }
-
 </script>
 
 </body>
