@@ -1250,6 +1250,19 @@ astragamingtrade@gmail.com
 </div>
 </div>
 
+<!-- CANCEL WITHDRAWAL CONFIRMATION MODAL -->
+<div id="cancelWithdrawModal" class="modal-overlay hidden" onclick="if(event.target===this)closeCancelWithdrawModal()">
+  <div class="modal-box" style="max-width:400px;width:94%">
+    <h2 style="margin-top:0;color:var(--red)">⚠️ CANCEL WITHDRAWAL?</h2>
+    <div id="cancelModalSummary" style="margin:10px 0;font-size:13px;line-height:1.5"></div>
+    <div class="wd-confirm-warn" id="cancelModalWarn">Are you sure you want to cancel this withdrawal?</div>
+    <div class="modal-actions">
+      <button class="btn secondary" type="button" onclick="closeCancelWithdrawModal()">NO, KEEP IT</button>
+      <button class="btn btn-red" id="cancelConfirmYesBtn" type="button" onclick="confirmCancelWithdrawal()">YES, CANCEL</button>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN EDIT WITHDRAWAL MODAL -->
 <div id="adminEditWithdrawModal" class="modal-overlay hidden" onclick="if(event.target===this)closeAdminEditWithdrawModal()">
   <div class="modal-box" style="max-width:440px;width:94%;max-height:90vh;overflow-y:auto">
@@ -2713,6 +2726,20 @@ window.renderAdminWithdrawals = function() {
         <p>Account Number: <strong>${w.account}</strong></p>
         <p>IFSC Code: <strong>${w.ifsc}</strong></p>
         ${renderWithdrawalBillMiniHtml(w)}
+        ${(() => {
+          if (w.status !== 'ACCEPTED') return '';
+          if (w.walletType === 'fast') {
+            return '<div class="notice-box" style="margin:8px 0">⚡ Fast Withdrawal Accepted — Priority payout pending.</div>';
+          }
+          const rawHrs = Number(w.payoutHours || 0);
+          const itemHours = (rawHrs === 72 || w.userTier === 'none') ? 72 : 24;
+          const hasAcceptedAt = !!(w?.acceptedAt?.toMillis || w?.acceptedAt?.toDate);
+          const startMs = getWithdrawalStartMs(w);
+          const effectiveHours = (!hasAcceptedAt && itemHours === 24) ? 36 : itemHours;
+          const targetMs = startMs + effectiveHours * 3600 * 1000;
+          const remMs = targetMs - Date.now();
+          return `<div class="notice-box wd-timer-box" style="margin:8px 0" data-target="${targetMs}" data-hours="${itemHours}">${formatWithdrawalTimerHtml(remMs, itemHours)}</div>`;
+        })()}
         <div class="recordTime">TXN: <strong class="gold">${getTxnId(w)}</strong> • ${dt}</div>
         <div class="grid" style="margin-top:8px">
           <button class="btn secondary" style="margin-top:0;padding:8px;font-size:12px" onclick="copyBankDetails('${w.id}')">📋 COPY BANK</button>
@@ -4122,15 +4149,52 @@ window.requestWithdraw = function() {
   document.getElementById('withdrawModal').classList.remove('hidden');
 };
 
-window.cancelWithdrawal = async function(wId) {
+let pendingCancelWithdrawId = null;
+
+window.cancelWithdrawal = function(wId) {
   if (!currentUser || !wId) return;
   const item = withdrawalItems.find(x => x.id === wId);
-  const isAccepted = item && item.status === 'ACCEPTED';
-  const confirmMsg = isAccepted
-    ? 'This withdrawal is already accepted. Send a cancel request to Admin?'
-    : 'Cancel this withdrawal request? The amount will be returned to your Withdraw Wallet.';
-  if (!confirm(confirmMsg)) {
+  if (!item) return;
+  pendingCancelWithdrawId = wId;
+  const isAccepted = item.status === 'ACCEPTED';
+  const sumEl = document.getElementById('cancelModalSummary');
+  const warnEl = document.getElementById('cancelModalWarn');
+  const yesBtn = document.getElementById('cancelConfirmYesBtn');
+  if (sumEl) {
+    sumEl.innerHTML =
+      'Amount: <strong class="gold">₹' + Number(item.amount || 0).toLocaleString('en-IN') + '</strong><br>' +
+      'TXN: <strong class="gold">' + escAstraText(getTxnId(item)) + '</strong><br>' +
+      'Status: <strong>' + escAstraText(item.status) + '</strong>';
+  }
+  if (warnEl) {
+    warnEl.innerHTML = isAccepted
+      ? 'This withdrawal is already <strong>ACCEPTED</strong>. Confirming will send a <strong>cancel request to Admin</strong> for approval.'
+      : 'Confirming will <strong>cancel this withdrawal immediately</strong> and keep the amount in your Withdraw Wallet.';
+  }
+  if (yesBtn) {
+    yesBtn.disabled = false;
+    yesBtn.textContent = isAccepted ? 'YES, REQUEST CANCEL' : 'YES, CANCEL';
+  }
+  const modal = document.getElementById('cancelWithdrawModal');
+  if (modal) modal.classList.remove('hidden');
+};
+
+window.closeCancelWithdrawModal = function() {
+  pendingCancelWithdrawId = null;
+  const modal = document.getElementById('cancelWithdrawModal');
+  if (modal) modal.classList.add('hidden');
+};
+
+window.confirmCancelWithdrawal = async function() {
+  const wId = pendingCancelWithdrawId;
+  if (!currentUser || !wId) {
+    closeCancelWithdrawModal();
     return;
+  }
+  const yesBtn = document.getElementById('cancelConfirmYesBtn');
+  if (yesBtn) {
+    yesBtn.disabled = true;
+    yesBtn.textContent = 'CANCELLING...';
   }
   try {
     let finalStatus = 'CANCELLED';
@@ -4150,10 +4214,12 @@ window.cancelWithdrawal = async function(wId) {
         throw new Error('This withdrawal can no longer be cancelled.');
       }
     });
+    closeCancelWithdrawModal();
     alert(finalStatus === 'CANCELLED'
       ? 'Withdrawal cancelled! Amount is now available in your Withdraw Wallet.'
       : 'Cancel request sent to Admin for approval.');
   } catch (e) {
+    closeCancelWithdrawModal();
     alert(e.message || 'Could not cancel withdrawal.');
   }
 };
@@ -4284,7 +4350,7 @@ window.generateTxnId = function() {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
-  const rand = Math.floor(100000 + Math.random() * 900000);
+  const rand = Math.floor(100000 + Math.random() * 500000); // 6-digit under 600,000
   return `AGT-${y}${m}${day}-${rand}`;
 };
 
