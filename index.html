@@ -436,6 +436,81 @@ textarea:focus{outline:1px solid var(--g)}
 #astraToast .at-t{color:#ffd33d;font-weight:800;font-size:13px;margin-bottom:2px}
 #astraToast .at-b{color:#e6e6e6;font-size:12px;line-height:1.35}
 
+
+/* === Withdrawal Step Tracker + Admin Note + Pinned Strip + Double-Check Modal === */
+.pinned-notice-strip{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 12px;margin-bottom:12px;
+  border-radius:12px;
+  border:1px solid rgba(255,211,61,0.55);
+  background:linear-gradient(90deg,rgba(255,211,61,0.16),rgba(20,16,4,0.96),rgba(255,211,61,0.10));
+  color:#fff2bd;font-size:13px;font-weight:600;line-height:1.35;
+  box-shadow:0 4px 14px rgba(0,0,0,0.35);
+}
+.pinned-notice-badge{
+  flex:0 0 auto;background:var(--g);color:#000;
+  font-size:10px;font-weight:800;letter-spacing:0.5px;
+  padding:2px 7px;border-radius:999px;text-transform:uppercase;
+}
+.wd-steps{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin:10px 0 8px;padding:10px 8px;
+  border-radius:10px;border:1px solid #262626;background:#0a0a0a;
+  position:relative;
+}
+.wd-step{
+  flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;
+  position:relative;z-index:1;font-size:10px;font-weight:700;color:#6e6e6e;
+}
+.wd-step::after{
+  content:'';position:absolute;top:11px;left:50%;width:100%;height:2px;
+  background:#2d2d2d;z-index:-1;
+}
+.wd-step:last-child::after{display:none;}
+.wd-step.done::after{background:var(--green);}
+.wd-step.active::after{background:linear-gradient(90deg,var(--g),#2d2d2d);}
+.wd-step.err::after{background:rgba(255,87,87,0.45);}
+.wd-step-dot{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:#191919;border:2px solid #3c3c3c;color:#777;
+  font-size:11px;font-weight:800;margin-bottom:5px;
+}
+.wd-step.done{color:#9bf0be;}
+.wd-step.done .wd-step-dot{background:rgba(46,204,113,0.18);border-color:var(--green);color:var(--green);}
+.wd-step.active{color:var(--g);}
+.wd-step.active .wd-step-dot{background:rgba(255,211,61,0.18);border-color:var(--g);color:var(--g);box-shadow:0 0 10px rgba(255,211,61,0.35);}
+.wd-step.err{color:#ff9a9a;}
+.wd-step.err .wd-step-dot{background:rgba(255,87,87,0.18);border-color:var(--red);color:var(--red);}
+.wd-admin-note{
+  margin-top:8px;padding:8px 10px;border-radius:9px;
+  border:1px solid rgba(255,211,61,0.45);
+  border-left:3px solid var(--g);
+  background:rgba(255,211,61,0.08);
+  color:#fff2bd;font-size:12px;line-height:1.4;
+}
+.wd-confirm-bank{
+  margin-top:8px;padding:10px 12px;border-radius:10px;
+  border:1px solid rgba(255,211,61,0.45);background:#0c0c0c;
+  font-size:13px;line-height:1.55;
+}
+.wd-confirm-mono{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:0.6px;color:var(--g);font-weight:800;font-size:14px;
+}
+.wd-confirm-warn{
+  margin:10px 0 8px;padding:8px 10px;border-radius:8px;
+  border:1px solid rgba(255,180,50,0.45);background:rgba(255,170,0,0.08);
+  color:#ffe3a3;font-size:12px;line-height:1.4;
+}
+.wd-confirm-check{
+  display:flex;align-items:flex-start;gap:8px;
+  margin:8px 0 12px;cursor:pointer;
+  font-size:12px;color:#e8e8e8;line-height:1.4;
+}
+.wd-confirm-check input{
+  width:17px;height:17px;margin-top:1px;flex:0 0 auto;accent-color:var(--g);cursor:pointer;
+}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -499,12 +574,12 @@ textarea:focus{outline:1px solid var(--g)}
 
 <!-- HOME / DAILY UPDATES -->
 <section id="home" class="hidden">
+<div id="userNoticeBanner" class="pinned-notice-strip hidden"><span class="pinned-notice-badge">📢 NOTICE</span><span id="userNoticeBannerText" style="flex:1"></span></div>
 <div class="panel" style="margin-bottom:12px">
   <div class="top" style="margin-bottom:8px">
     <h1 style="margin:0">📰 DAILY UPDATES &amp; NEWS</h1>
     <span class="pill">LIVE FEED</span>
   </div>
-  <div id="userNoticeBanner" class="notice-box hidden" style="margin-bottom:12px;border-color:var(--g);background:rgba(255,211,61,0.12);color:#fff2bd"></div>
   <div id="userBlockedBanner" class="notice-box hidden" style="margin-bottom:12px;border-color:var(--red);background:rgba(255,87,87,0.14);color:#ffd4d4">Your account is currently restricted by Admin. Please contact Support.</div>
   <p class="muted" style="margin:0">Latest updates, announcements, photos, and videos from Astragamingtrade Gaming Zone.</p>
 </div>
@@ -1159,13 +1234,18 @@ astragamingtrade@gmail.com
 
 <!-- CONFIRM WITHDRAW MODAL -->
 <div id="withdrawModal" class="modal-overlay hidden">
-<div class="modal-box">
-<h2>CONFIRM WITHDRAWAL</h2>
-<p id="modalSummary"></p>
-<p class="muted">Do you want to confirm this withdrawal request?</p>
+<div class="modal-box" style="max-width:420px;width:94%">
+<h2 style="margin-top:0">⚠️ DOUBLE-CHECK WITHDRAWAL</h2>
+<div id="modalSummary"></div>
+<div class="wd-confirm-warn">Please verify your <strong>Account Number</strong> and <strong>IFSC Code</strong> carefully. Wrong details can delay your payout.</div>
+<label class="wd-confirm-check" for="wdDoubleCheckBox">
+  <input type="checkbox" id="wdDoubleCheckBox" onchange="toggleWithdrawConfirmBtn()">
+  <span>I have double-checked my Bank Account Number &amp; IFSC Code.</span>
+</label>
 <div class="modal-actions">
 <button class="btn secondary" type="button" onclick="closeWithdrawModal()">CANCEL</button>
-<button class="btn" type="button" onclick="confirmWithdraw()">CONFIRM</button>
+<button class="btn secondary" type="button" onclick="editBankFromWithdrawModal()">EDIT BANK</button>
+<button class="btn" id="wdConfirmSubmitBtn" type="button" onclick="confirmWithdraw()" disabled style="opacity:0.45">CONFIRM</button>
 </div>
 </div>
 </div>
@@ -1378,7 +1458,8 @@ import {
   orderBy,
   onSnapshot,
   runTransaction,
-  serverTimestamp
+  serverTimestamp,
+  increment
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // ==========================================
@@ -1773,9 +1854,11 @@ function startQrListener() {
       maintenance: Boolean(d.maintenance)
     };
     const banner = document.getElementById('userNoticeBanner');
+    const bannerTxt = document.getElementById('userNoticeBannerText');
     if (banner) {
       banner.classList.toggle('hidden', !siteNotice.enabled || !siteNotice.text);
-      banner.textContent = '📢 ' + siteNotice.text;
+      if (bannerTxt) bannerTxt.textContent = siteNotice.text;
+      else banner.textContent = '📢 ' + siteNotice.text;
     }
     const maintEl = document.getElementById('maintenanceOverlay');
     if (maintEl) {
@@ -2637,11 +2720,39 @@ window.renderAdminWithdrawals = function() {
           <button class="btn secondary" style="margin-top:0;padding:8px;font-size:12px" onclick="openAdminEditWithdrawModal('${w.id}')">✏️ EDIT</button>
           <button class="btn btn-red" style="margin-top:0;padding:8px;font-size:12px" onclick="adminDeleteWithdrawal('${w.id}')">🗑 DELETE</button>
         </div>
+        <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+          <input id="wdNote_${w.id}" type="text" placeholder="Admin note for user (e.g. Bank hold 24-48h)..." value="${escAstraText(w.adminNote || '')}" style="flex:1;padding:8px 10px;background:#101010;border:1px solid #444;border-radius:8px;color:#fff;font-size:12px">
+          <button class="btn secondary" style="margin-top:0;padding:8px 10px;font-size:11px;white-space:nowrap;width:auto" onclick="saveWithdrawalNote('${w.id}')">💾 NOTE</button>
+        </div>
         ${actions}
       </div>
     `;
   }).join('');
 }
+
+window.saveWithdrawalNote = async function(wId) {
+  const inp = document.getElementById('wdNote_' + wId);
+  if (!inp) return;
+  const note = inp.value.trim();
+  const w = adminWithdrawals.find(x => x.id === wId);
+  try {
+    await updateDoc(doc(db, 'withdrawals', wId), {
+      adminNote: note,
+      adminNoteUpdatedAt: serverTimestamp()
+    });
+    if (note && w && w.uid) {
+      sendOneSignalPush('📝 Update on Your Withdrawal', note, w.uid);
+    }
+    if (typeof showAstraToast === 'function') {
+      showAstraToast('Saved', note ? 'Admin note saved & sent to user.' : 'Admin note cleared.');
+    } else {
+      alert(note ? 'Admin note saved!' : 'Admin note cleared.');
+    }
+    logAdminAction(`${note ? 'Added' : 'Cleared'} note on withdrawal ${w ? '₹' + Number(w.amount || 0).toLocaleString('en-IN') : wId}`);
+  } catch (e) {
+    alert(e.message || 'Error saving note.');
+  }
+};
 
 window.acceptWithdrawal = async function(wId) {
   const w = adminWithdrawals.find(x => x.id === wId);
@@ -3698,6 +3809,44 @@ if (!window._wdTimerInterval) {
   window._wdTimerInterval = setInterval(updateWithdrawalTimers, 1000);
 }
 
+function escAstraText(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderWithdrawalStepTracker(item) {
+  const st = String(item?.status || 'PROCESSING').toUpperCase();
+  let s1 = 'done', s2 = 'active', s3 = '';
+  let l1 = 'Submitted', l2 = 'Processing', l3 = 'Completed';
+  let i1 = '✓', i2 = '2', i3 = '3';
+  if (st === 'ACCEPTED') {
+    s1 = 'done'; s2 = 'active'; s3 = '';
+    l2 = 'Accepted'; i2 = '●';
+  } else if (st === 'CANCEL REQUESTED') {
+    s1 = 'done'; s2 = 'err'; s3 = '';
+    l2 = 'Cancel Req.'; i2 = '!';
+  } else if (st === 'SUCCESSFUL') {
+    s1 = 'done'; s2 = 'done'; s3 = 'done';
+    l2 = 'Accepted'; l3 = 'Completed'; i2 = '✓'; i3 = '✓';
+  } else if (st === 'REJECTED' || st === 'CANCELLED') {
+    s1 = 'done'; s2 = 'err'; s3 = '';
+    l2 = st === 'REJECTED' ? 'Rejected' : 'Cancelled';
+    l3 = 'Closed';
+    i2 = '✕'; i3 = '–';
+  }
+  return `
+    <div class="wd-steps" aria-label="Withdrawal status steps">
+      <div class="wd-step ${s1}"><div class="wd-step-dot">${i1}</div><div>${l1}</div></div>
+      <div class="wd-step ${s2}"><div class="wd-step-dot">${i2}</div><div>${l2}</div></div>
+      <div class="wd-step ${s3}"><div class="wd-step-dot">${i3}</div><div>${l3}</div></div>
+    </div>
+  `;
+}
+
 function renderWithdrawals() {
   const hWd = document.getElementById('homeTotalWithdrawn');
   if (hWd) {
@@ -3779,13 +3928,15 @@ function renderWithdrawals() {
           <span class="${tagClass}">● ${item.status}</span>
         </div>
         ${wTag}
-        <p>Account Holder: ${item.holder}</p>
+        ${renderWithdrawalStepTracker(item)}
+        <p>Account Holder: ${escAstraText(item.holder)}</p>
         <p>Bank Name: ${item.bankName}</p>
         <p>Account Number: ${item.account}</p>
         <p>IFSC Code: ${item.ifsc}</p>
         ${renderWithdrawalBillMiniHtml(item)}
         <div class="recordTime">TXN: <strong class="gold">${getTxnId(item)}</strong> • ${dt}</div>
         <button class="btn secondary" style="margin-top:8px;padding:8px;font-size:12px" onclick="openBillModal('${item.id}', false)">🧾 VIEW BILL / RECEIPT</button>
+        ${(item.adminNote && String(item.adminNote).trim()) ? `<div class="wd-admin-note"><strong>📝 Admin Note:</strong> ${escAstraText(item.adminNote)}</div>` : ''}
         ${extraNote}
         ${cancelBtn}
       </div>
@@ -3951,15 +4102,23 @@ window.requestWithdraw = function() {
   const walletLabel = walletType === 'fast' ? '⚡ Fast Withdrawal (Priority)' : 'Withdraw Wallet (Normal)';
   const gst = calcWithdrawalGst(amount);
   document.getElementById('modalSummary').innerHTML =
-    'Wallet: <strong class="gold">' + walletLabel + '</strong><br>' +
-    'Bank: <strong>' + bankName + ' (' + account + ')</strong><br>' +
-    'Account Holder: <strong>' + holder + '</strong>' +
+    '<div style="font-size:12px;color:#bbb">Wallet: <strong class="gold">' + escAstraText(walletLabel) + '</strong></div>' +
+    '<div class="wd-confirm-bank">' +
+      '<div>Holder: <strong>' + escAstraText(holder) + '</strong></div>' +
+      '<div>Bank: <strong>' + escAstraText(bankName) + '</strong></div>' +
+      '<div>Account No: <span class="wd-confirm-mono">' + escAstraText(account) + '</span></div>' +
+      '<div>IFSC Code: <span class="wd-confirm-mono">' + escAstraText(ifsc) + '</span></div>' +
+    '</div>' +
     '<div class="gst-box" style="margin-top:8px">' +
       '<div class="gst-row"><span>Withdrawal Amount</span><strong>₹' + gst.gross.toLocaleString('en-IN') + '</strong></div>' +
       '<div class="gst-row"><span>GST Deduction (' + gst.gstRate + '%)</span><strong style="color:var(--red)">-₹' + gst.gstAmount.toLocaleString('en-IN') + '</strong></div>' +
       '<div class="gst-row total"><span>Net Payable to Bank</span><span>₹' + gst.netAmount.toLocaleString('en-IN') + '</span></div>' +
     '</div>';
 
+  const chk = document.getElementById('wdDoubleCheckBox');
+  const cBtn = document.getElementById('wdConfirmSubmitBtn');
+  if (chk) chk.checked = false;
+  if (cBtn) { cBtn.disabled = true; cBtn.style.opacity = '0.45'; }
   document.getElementById('withdrawModal').classList.remove('hidden');
 };
 
@@ -4005,7 +4164,34 @@ window.closeWithdrawModal = function() {
   document.getElementById('withdrawModal').classList.add('hidden');
 };
 
+window.toggleWithdrawConfirmBtn = function() {
+  const chk = document.getElementById('wdDoubleCheckBox');
+  const cBtn = document.getElementById('wdConfirmSubmitBtn');
+  if (!cBtn) return;
+  const ok = !!(chk && chk.checked);
+  cBtn.disabled = !ok;
+  cBtn.style.opacity = ok ? '1' : '0.45';
+};
+
+window.editBankFromWithdrawModal = function() {
+  closeWithdrawModal();
+  if (typeof window.openAccountMenu === 'function') {
+    window.openAccountMenu();
+    const wrap = document.getElementById('drawerBankFormWrap');
+    const btn = document.getElementById('drawerBankToggleBtn');
+    if (wrap && wrap.classList.contains('hidden')) {
+      wrap.classList.remove('hidden');
+      if (btn) btn.textContent = '▲ HIDE';
+    }
+  }
+};
+
 window.confirmWithdraw = async function() {
+  const chk = document.getElementById('wdDoubleCheckBox');
+  if (chk && !chk.checked) {
+    alert('Please tick the box to confirm you double-checked your Bank Account Number & IFSC Code.');
+    return;
+  }
   if (!currentUser || pendingWithdrawAmount <= 0) {
     closeWithdrawModal();
     return;
@@ -4994,6 +5180,7 @@ window.saveAdminHomePost = async function() {
         description,
         mediaType,
         mediaUrl,
+        views: 0,
         createdAtMs: nowMs,
         createdAt: serverTimestamp()
       });
@@ -5060,6 +5247,8 @@ window.renderHomePosts = function() {
       mediaHtml = `<div class="yt-media"><div class="yt-media-ratio"><iframe src="${embedSrc}" title="${escapeChatHtml(p.title || 'YouTube Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div><div style="text-align:right;margin-top:6px"><a href="${watchHref}" target="_blank" rel="noopener noreferrer" style="color:var(--g);font-size:12px;font-weight:700;text-decoration:none">▶ Watch on YouTube</a></div>`;
     }
     const dt = p.createdAtMs ? new Date(p.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+    const vCount = Math.max(0, Number(p.views || 0));
+    const vLabel = vCount.toLocaleString('en-IN') + (vCount === 1 ? ' view' : ' views');
     const descHtml = p.description ? `<p class="yt-desc">${escapeChatHtml(p.description)}</p>` : '';
     return `
       <article class="yt-card">
@@ -5067,11 +5256,30 @@ window.renderHomePosts = function() {
         <div class="yt-body">
           <h3 class="yt-title">${escapeChatHtml(p.title || 'Update')}</h3>
           ${descHtml}
-          <div class="yt-meta">♛ Astragamingtrade • ${escapeChatHtml(dt)}</div>
+          <div class="yt-meta">♛ Astragamingtrade • ${escapeChatHtml(dt)} • 👁 ${vLabel}</div>
         </div>
       </article>`;
   }).join('');
+  recordHomePostViews();
 };
+
+function recordHomePostViews() {
+  if (!currentUser || isAdminUser || !homePostsList.length) return;
+  let viewed = [];
+  try { viewed = JSON.parse(localStorage.getItem('astra_viewed_posts') || '[]'); } catch (_) { viewed = []; }
+  if (!Array.isArray(viewed)) viewed = [];
+  const seenSet = new Set(viewed);
+  let changed = false;
+  homePostsList.forEach(p => {
+    if (!p || !p.id || seenSet.has(p.id)) return;
+    seenSet.add(p.id);
+    changed = true;
+    updateDoc(doc(db, 'homePosts', p.id), { views: increment(1) }).catch(() => {});
+  });
+  if (changed) {
+    try { localStorage.setItem('astra_viewed_posts', JSON.stringify(Array.from(seenSet).slice(-500))); } catch (_) {}
+  }
+}
 
 window.renderAdminHomePosts = function() {
   const box = document.getElementById('adminPostsList');
@@ -5082,12 +5290,13 @@ window.renderAdminHomePosts = function() {
   }
   box.innerHTML = homePostsList.map(p => {
     const badge = p.mediaType === 'youtube' ? '▶️ Video' : (p.mediaType === 'image' ? '📷 Photo' : '📰 News');
+    const vCount = Math.max(0, Number(p.views || 0));
     const dt = p.createdAtMs ? new Date(p.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
     return `
       <div class="post-admin-item">
         <div class="top">
           <strong class="gold" style="font-size:14px">${escapeChatHtml(p.title || 'Untitled')}</strong>
-          <span class="muted" style="font-size:11px">${badge} • ${escapeChatHtml(dt)}</span>
+          <span class="muted" style="font-size:11px">${badge} • 👁 ${vCount.toLocaleString('en-IN')} • ${escapeChatHtml(dt)}</span>
         </div>
         ${p.description ? `<p class="muted" style="margin:6px 0;font-size:12px">${escapeChatHtml(p.description).slice(0, 140)}</p>` : ''}
         <div class="grid" style="margin-top:8px">
