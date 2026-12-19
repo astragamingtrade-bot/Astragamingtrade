@@ -5247,8 +5247,6 @@ window.renderHomePosts = function() {
       mediaHtml = `<div class="yt-media"><div class="yt-media-ratio"><iframe src="${embedSrc}" title="${escapeChatHtml(p.title || 'YouTube Video')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div><div style="text-align:right;margin-top:6px"><a href="${watchHref}" target="_blank" rel="noopener noreferrer" style="color:var(--g);font-size:12px;font-weight:700;text-decoration:none">▶ Watch on YouTube</a></div>`;
     }
     const dt = p.createdAtMs ? new Date(p.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
-    const vCount = Math.max(0, Number(p.views || 0));
-    const vLabel = vCount.toLocaleString('en-IN') + (vCount === 1 ? ' view' : ' views');
     const descHtml = p.description ? `<p class="yt-desc">${escapeChatHtml(p.description)}</p>` : '';
     return `
       <article class="yt-card">
@@ -5256,30 +5254,11 @@ window.renderHomePosts = function() {
         <div class="yt-body">
           <h3 class="yt-title">${escapeChatHtml(p.title || 'Update')}</h3>
           ${descHtml}
-          <div class="yt-meta">♛ Astragamingtrade • ${escapeChatHtml(dt)} • 👁 ${vLabel}</div>
+          <div class="yt-meta">♛ Astragamingtrade • ${escapeChatHtml(dt)}</div>
         </div>
       </article>`;
   }).join('');
-  recordHomePostViews();
 };
-
-function recordHomePostViews() {
-  if (!currentUser || isAdminUser || !homePostsList.length) return;
-  let viewed = [];
-  try { viewed = JSON.parse(localStorage.getItem('astra_viewed_posts') || '[]'); } catch (_) { viewed = []; }
-  if (!Array.isArray(viewed)) viewed = [];
-  const seenSet = new Set(viewed);
-  let changed = false;
-  homePostsList.forEach(p => {
-    if (!p || !p.id || seenSet.has(p.id)) return;
-    seenSet.add(p.id);
-    changed = true;
-    updateDoc(doc(db, 'homePosts', p.id), { views: increment(1) }).catch(() => {});
-  });
-  if (changed) {
-    try { localStorage.setItem('astra_viewed_posts', JSON.stringify(Array.from(seenSet).slice(-500))); } catch (_) {}
-  }
-}
 
 window.renderAdminHomePosts = function() {
   const box = document.getElementById('adminPostsList');
@@ -5290,13 +5269,12 @@ window.renderAdminHomePosts = function() {
   }
   box.innerHTML = homePostsList.map(p => {
     const badge = p.mediaType === 'youtube' ? '▶️ Video' : (p.mediaType === 'image' ? '📷 Photo' : '📰 News');
-    const vCount = Math.max(0, Number(p.views || 0));
     const dt = p.createdAtMs ? new Date(p.createdAtMs).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
     return `
       <div class="post-admin-item">
         <div class="top">
           <strong class="gold" style="font-size:14px">${escapeChatHtml(p.title || 'Untitled')}</strong>
-          <span class="muted" style="font-size:11px">${badge} • 👁 ${vCount.toLocaleString('en-IN')} • ${escapeChatHtml(dt)}</span>
+          <span class="muted" style="font-size:11px">${badge} • ${escapeChatHtml(dt)}</span>
         </div>
         ${p.description ? `<p class="muted" style="margin:6px 0;font-size:12px">${escapeChatHtml(p.description).slice(0, 140)}</p>` : ''}
         <div class="grid" style="margin-top:8px">
