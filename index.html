@@ -710,6 +710,26 @@ textarea:focus{outline:1px solid var(--g)}
   background:rgba(6,18,13,0.9);border:1px solid rgba(255,211,61,0.3);
   font-size:12px;line-height:1.45;
 }
+
+/* === CHRISTMAS MUSIC BOX RINGTONE TOGGLE === */
+.xmas-music-btn{
+  position:fixed;top:12px;right:12px;z-index:960;
+  display:flex;align-items:center;gap:5px;
+  padding:7px 11px;border-radius:999px;
+  background:rgba(193,18,31,0.88);
+  border:1.5px solid var(--g);
+  color:#fff3c4;font-size:12px;font-weight:800;
+  box-shadow:0 4px 14px rgba(0,0,0,0.45);
+  cursor:pointer;backdrop-filter:blur(6px);
+}
+.xmas-music-btn.playing{
+  background:linear-gradient(135deg,#1b6b4c,#c1121f);
+  animation:xmasPulse 1.8s ease-in-out infinite;
+}
+@keyframes xmasPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,211,61,0.55),0 4px 14px rgba(0,0,0,0.45);}
+  50%{box-shadow:0 0 0 7px rgba(255,211,61,0),0 4px 14px rgba(0,0,0,0.45);}
+}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -724,6 +744,7 @@ textarea:focus{outline:1px solid var(--g)}
 
 <body class="logged-out">
 <div id="xmasSnowLayer" class="xmas-snow-layer" aria-hidden="true"></div>
+<button type="button" id="xmasMusicBtn" class="xmas-music-btn" onclick="toggleXmasMusic(event)" aria-label="Toggle Christmas music">🔕 <span>Jingle</span></button>
 <div id="appSplash">
   <img src="./icon-192.png.jpeg" alt="AstraGaming">
   <div class="sp-title">♛ ASTRAGAMINGTRADE</div>
@@ -5300,121 +5321,188 @@ window.deleteChatMessage = async function(uid, msgId) {
 };
 
 function getAutoReplyText(msgText) {
-  const t = String(msgText || '').toLowerCase();
+  const t = String(msgText || '').toLowerCase().trim();
   const tier = getUserTier();
   const uidCode = userData.userCode || '-';
   const isVip = tier === 'premium';
   const isActive = tier === 'active';
+  const wBal = Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
+  const pBal = Number(userData.packageWallet || 0).toLocaleString('en-IN');
+  const activeWds = (Array.isArray(withdrawalItems) ? withdrawalItems : []).filter(w =>
+    w.status === 'PROCESSING' || w.status === 'ACCEPTED' || w.status === 'CANCEL REQUESTED'
+  );
+  const hasAny = (arr) => arr.some(k => t.includes(k));
 
   const header = isVip
-    ? `👑 VIP Priority Support (ID: ${uidCode})\n`
-    : (isActive ? `🛡️ Active Pass Support (ID: ${uidCode})\n` : `💬 Astragamingtrade Support (ID: ${uidCode})\n`);
+    ? `👑 AstraGaming VIP Assistant (ID: ${uidCode})\n`
+    : (isActive ? `🛡️ AstraGaming Smart Support (ID: ${uidCode})\n` : `🤖 AstraGaming Smart Support (ID: ${uidCode})\n`);
 
   const footer = isVip
-    ? '\n\n⚡ Your message is marked VIP Priority. Our Admin will personally review and reply ASAP!'
-    : '\n\n📩 Our Admin team has received your message and will check & reply personally shortly.';
+    ? '\n\n⚡ VIP Priority: Admin has been alerted and will reply personally shortly.'
+    : '\n\n📩 Our Admin team has also received your message and will reply personally if needed.';
 
-  if (/\b(deposit|add money|recharge|qr|upi|payment|paid|screenshot)\b/.test(t)) {
-    if (isVip) {
-      return header +
-        '💰 Priority Deposit Steps:\n' +
-        '1. Open Account → Add Money & pay via the live QR.\n' +
-        '2. Send your payment screenshot right here using 📷.\n' +
-        '3. Mention your paid amount (optional) for fastest verification.\n' +
-        '• Balance is credited directly to your Package Wallet after verification.' +
-        footer;
-    }
+  // 1. Greetings
+  if (/^(hi|hii+|hello|hey+|hlo|hy+|namaste|salam|assalam|good morning|good afternoon|good evening|kaise ho|kya haal)[!.?\s]*$/i.test(t)) {
     return header +
-      '💰 How to Deposit (Add Money):\n' +
-      '1. Go to Account → Package Wallet → Add Money.\n' +
-      '2. Scan the live QR code and complete your payment.\n' +
-      '3. Tap 📷 below to upload your payment screenshot here.\n' +
-      '• Once verified by Admin, your Package Wallet balance updates automatically.' +
+      `Hello ${userData.name || 'Member'}! How can I help you today?\n` +
+      'You can ask me about:\n' +
+      '• Withdrawal status, delays & cancel\n' +
+      '• Add Money / QR & payment screenshot\n' +
+      '• Christmas Prize Spin (25 Dec) & Delivery Address\n' +
+      '• Balance, GST slabs, Packages & Redeem Codes' +
       footer;
   }
 
-  if (/\b(withdraw|withdrawal|payout|pending|accepted|money not received|fast)\b/.test(t)) {
+  // 2. Balance / Wallet Live Check
+  if (hasAny(['balance', 'wallet', 'kitna paisa', 'kitna pessa', 'my money', 'meri wallet', 'balence'])) {
+    return header +
+      '💰 Your Live Wallet Summary:\n' +
+      `• Withdraw Wallet: ₹${wBal}\n` +
+      `• Package Wallet: ₹${pBal}\n` +
+      `• Active Withdrawals: ${activeWds.length}\n` +
+      `• Plan: ${isVip ? '👑 Premium Pass' : (isActive ? '🛡️ Active Pass' : 'Free User')}` +
+      footer;
+  }
+
+  // 3. Christmas Prize Spin / Delivery Address
+  if (hasAny(['spin', 'speen', 'wheel', 'christmas', 'xmas', '25 dec', 'laptop', 'fridge', 'washing', 'fan', 'watch', 'prize', 'delivery', 'address', 'adress', 'order', 'flipkart', 'amazon'])) {
+    return header +
+      '🎄 Christmas Prize Spin & Delivery Info:\n' +
+      '• Prizes: Mobile, Laptop, Fridge, Washing Machine, Fan & Watch.\n' +
+      '• Status: Locked with live countdown — unlocks automatically on 25 Dec 2026 (12:00 AM IST).\n' +
+      '• Delivery Address: Open the Home tab → scroll under the Spin Wheel → tap "DELIVERY ADDRESS FOR PRIZE ORDER" to enter Name, Mobile, Alt Mobile, Pincode & full address.\n' +
+      '• Track status right there: PENDING → ORDERED → DELIVERED.' +
+      footer;
+  }
+
+  // 4. Sunday / Holiday / Investigation / Temporary Pause / Delay
+  if (hasAny(['sunday', 'holiday', 'bank band', 'bank closed', 'investigation', 'hold', 'late', 'delay', '5 day', '5 din', 'nahi aaya', 'ni aaya', 'kab aayega', 'kab ayega'])) {
+    return header +
+      '⏳ Payout Timing & Delay Help:\n' +
+      '• Banks are closed on Sundays & bank holidays — settlements resume on the next working day.\n' +
+      '• If a withdrawal is delayed over 5 days, please cancel and resubmit your request so it enters the fresh queue (should credit within 48h once accepted).\n' +
+      `• You currently have ${activeWds.length} active withdrawal(s). Check Account → Withdrawal History for your 3-step tracker & live Admin Notes.` +
+      footer;
+  }
+
+  // 5. Cancel Withdrawal / Refund
+  if (hasAny(['cancel', 'cencel', 'refund', 'wapas', 'reject'])) {
+    return header +
+      '🔄 Cancel / Refund Guide:\n' +
+      '1. Go to Account → Withdrawal History.\n' +
+      '2. Tap CANCEL WITHDRAWAL (if PROCESSING) or REQUEST CANCEL (if ACCEPTED).\n' +
+      '3. Confirm inside the popup window.\n' +
+      '• Cancelled PROCESSING requests return immediately to your Withdraw Wallet.' +
+      footer;
+  }
+
+  // 6. Deposit / Add Money / QR Locked / Screenshot
+  if (hasAny(['deposit', 'add money', 'recharge', 'qr', 'upi', 'payment', 'paid', 'screenshot', 'utr', 'ss', 'add kiya', 'pay kiya', 'lock'])) {
+    return header +
+      '💰 Add Money / Deposit Guide:\n' +
+      '1. Go to Account → Package Wallet → Add Money.\n' +
+      '2. If the QR shows "Temporarily Locked — Under Verification", please wait until verification completes.\n' +
+      '3. After paying via the live QR, tap 📷 below to send a clear payment screenshot (showing UTR/TXN ID, amount & date/time).\n' +
+      '• Balance is credited to your Package Wallet after Admin verification.' +
+      footer;
+  }
+
+  // 7. Withdrawal Status & Limits
+  if (hasAny(['withdraw', 'withdrawal', 'pessa', 'paisa', 'payout', 'pending', 'accepted', 'fast'])) {
+    const activeLine = activeWds.length > 0
+      ? `• Live Active Requests: ${activeWds.length} (check 3-step tracker in Account → Withdrawal History).\n`
+      : '';
     if (isVip) {
       return header +
-        '🏦 Your Premium Withdrawal Benefits:\n' +
+        '🏦 Your Premium Withdrawal Info:\n' + activeLine +
         '• ⚡ Fast Withdrawal: UNLOCKED (Priority Payout)\n' +
-        '• Normal Withdrawal: Up to ₹1,00,000/day (24h payout countdown)\n' +
-        '• Status Guide: PROCESSING → ACCEPTED → SUCCESSFUL\n' +
-        '• Track live TXN ID & Bill in Account → Withdrawal History.' +
+        '• Normal Limit: Up to ₹1,00,000/day (24h countdown)\n' +
+        '• Steps: Submitted → Accepted → Completed' +
         footer;
     }
     if (isActive) {
       return header +
-        '🏦 Your Active Pass Withdrawal Info:\n' +
-        '• Normal Withdrawal: Up to ₹50,000/day (24h payout countdown)\n' +
-        '• Upgrade to 👑 Premium (₹500 extra) for ₹1,00,000/day + ⚡ Fast Withdrawal.\n' +
-        '• Status Guide: PROCESSING → ACCEPTED → SUCCESSFUL\n' +
-        '• Check Account → Withdrawal History for live status & TXN receipt.' +
+        '🏦 Your Active Pass Withdrawal Info:\n' + activeLine +
+        '• Daily Limit: Up to ₹50,000/day (24h countdown)\n' +
+        '• Upgrade to 👑 Premium for ₹1,00,000/day + ⚡ Fast Withdrawal.\n' +
+        '• Steps: Submitted → Accepted → Completed' +
         footer;
     }
     return header +
-      '🏦 Withdrawal Guide (Free User):\n' +
+      '🏦 Withdrawal Guide (Free User):\n' + activeLine +
       '• Daily Limit: Up to ₹10,000/day (72h payout)\n' +
-      '• Upgrade via ☰ Menu → Membership Pass:\n' +
-      '  - Active Pass (₹500): ₹50,000/day • 24h payout\n' +
-      '  - Premium Pass (₹1,000): ₹1,00,000/day • ⚡ Fast Withdrawal\n' +
-      '• Check Account → Withdrawal History for live status.' +
+      '• Active Pass (₹500): ₹50,000/day • 24h payout\n' +
+      '• Premium Pass (₹1,000): ₹1,00,000/day • ⚡ Fast Withdrawal\n' +
+      '• Always double-check Account No. & IFSC in the confirmation popup.' +
       footer;
   }
 
-  if (/\b(bank|ifsc|account number|holder|upi id|change bank)\b/.test(t)) {
+  // 8. Bank Account / Wrong Account / IFSC
+  if (hasAny(['bank', 'ifsc', 'account number', 'holder', 'galat', 'wrong', 'change bank'])) {
     return header +
-      '🏛️ Bank Account Setup / Update:\n' +
-      '1. Go to Account → tap the ☰ menu icon (top-right).\n' +
-      '2. Tap 👁 VIEW next to Bank Account.\n' +
-      '3. Enter Holder Name, Bank Name, Account Number & IFSC.\n' +
-      '4. Tap SAVE / UPDATE BANK.\n' +
-      '• Always double-check Account No. & IFSC before requesting a withdrawal.' +
+      '🏛️ Bank Account Setup / Check:\n' +
+      '1. Go to Account → tap ☰ Menu (top-right).\n' +
+      '2. Tap 👁 VIEW next to Bank Account to check or update Holder Name, Bank, Account No. & IFSC.\n' +
+      '3. Always verify digits carefully in the Double-Check popup before confirming any withdrawal.' +
       footer;
   }
 
-  if (/\b(gst|tax|cut|charge|bill|receipt|invoice|txn)\b/.test(t)) {
+  // 9. GST / Tax / Bill / TXN
+  if (hasAny(['gst', 'tax', 'cut', 'charge', 'bill', 'receipt', 'invoice', 'txn'])) {
     return header +
-      '🧾 GST Deduction & Bill Details:\n' +
-      '• ₹1 to ₹10,000 withdrawal: 24% GST deducted\n' +
-      '• ₹10,001 & above withdrawal: 18% GST deducted\n' +
-      '• Live Net Payable amount appears automatically before you confirm.\n' +
-      '• View your full Tax Receipt & TXN ID in Account → Withdrawal History → VIEW BILL.' +
+      '🧾 GST Deduction & Tax Bill:\n' +
+      '• ₹1 to ₹10,000 withdrawal: 24% GST\n' +
+      '• ₹10,001 & above withdrawal: 18% GST\n' +
+      '• Net Payable is shown automatically before confirming.\n' +
+      '• Tap VIEW BILL / RECEIPT on any withdrawal to view your TXN receipt.' +
       footer;
   }
 
-  if (/\b(redeem|award|gift|code|bonus)\b/.test(t)) {
-    if (isVip || isActive) {
-      return header +
-        '🎁 Redeem / Award Code Help:\n' +
-        '1. Open Account → Redeem Award Code.\n' +
-        '2. Enter your code (check uppercase letters) and tap REDEEM.\n' +
-        '• Balance is added instantly to your Withdraw Wallet.\n' +
-        '• Single-use personal codes work only for the assigned User ID/Email.' +
-        footer;
-    }
+  // 10. Redeem / Award / Gift Code
+  if (hasAny(['redeem', 'award', 'gift', 'code', 'bonus', 'promo'])) {
     return header +
-      '🎁 Award Code Info:\n' +
-      '• Award/Redeem Codes require an Active Pass (₹500) or Premium Pass (₹1,000).\n' +
-      '• Tap ☰ Menu in Account → Membership Pass to unlock codes & higher limits.' +
+      '🎁 Redeem / Award Code Help:\n' +
+      '1. Open Account → Redeem Award Code.\n' +
+      '2. Enter the code carefully in UPPERCASE and tap REDEEM.\n' +
+      '• Reward credits directly to your Withdraw Wallet.\n' +
+      '• Personal single-use codes work only for the assigned User ID/Email (no Pass required).' +
       footer;
   }
 
-  if (/\b(package|pkg|pass|membership|premium|active pass|buy|expire)\b/.test(t)) {
+  // 11. Packages / Membership / Expired
+  if (hasAny(['package', 'pkg', 'pass', 'membership', 'premium', 'buy', 'expire', 'active'])) {
     return header +
       '📦 Packages & Membership Guide:\n' +
-      '• Open the Packages tab at the bottom to buy or check Active/Expired timers.\n' +
-      '• When a package timer ends, its value credits automatically to your wallet.\n' +
-      '• Membership Pass (30 Days — in ☰ Menu):\n' +
-      '  - 🛡️ Active ₹500: ₹50,000/day (24h) + Award Codes\n' +
-      '  - 👑 Premium ₹1,000: ₹1,00,000/day + ⚡ Fast Withdrawal + VIP Support' +
+      '• Open the Packages tab below to buy or view Active/Expired timers.\n' +
+      '• When a package expires, its payout credits automatically to your Withdraw Wallet.\n' +
+      '• 30-Day Membership Passes (in ☰ Menu): Active (₹500) & Premium (₹1,000).' +
       footer;
   }
 
+  // 12. App Install / Notifications
+  if (hasAny(['app', 'install', 'download', 'notification', 'alert', 'push', 'allow'])) {
+    return header +
+      '🔔 Official App & Live Alerts:\n' +
+      '• Open astragamingtrade.site in Google Chrome → tap Menu → "Add to Home screen" / "Install app".\n' +
+      '• When the notification popup appears, tap "Allow" to receive instant withdrawal, post & support alerts.' +
+      footer;
+  }
+
+  // 13. Login / Password / Restricted
+  if (hasAny(['password', 'forgot', 'login', 'signin', 'block', 'restrict', 'ban'])) {
+    return header +
+      '🔐 Account Access Help:\n' +
+      '• Forgot Password? Tap "Forgot Password?" on the login screen to receive a reset email.\n' +
+      '• Account restricted? Please describe your issue here so Admin can review and assist you.' +
+      footer;
+  }
+
+  // Smart Fallback
   return header +
-    (isVip
-      ? 'Thanks for contacting VIP Support! Tell us your issue (Deposit, Withdrawal, Package, or Bank) or send a screenshot with 📷.'
-      : 'Thanks for messaging us! Tell us your issue (Deposit, Withdrawal, Package, GST, or Bank) or send a screenshot with 📷.') +
+    'I received your message! For an instant answer, try asking about:\n' +
+    '• "balance" • "withdrawal time" • "gst" • "add money"\n' +
+    '• "christmas spin" • "delivery address" • "redeem code" • "bank"\n' +
+    'You can also upload a screenshot using 📷 below.' +
     footer;
 }
 
@@ -6054,6 +6142,112 @@ window.setXmasClaimStatus = async function(uid, status) {
 setInterval(() => {
   if (typeof renderXmasSavedAddress === 'function') renderXmasSavedAddress();
 }, 3000);
+
+// === CHRISTMAS MUSIC-BOX RINGTONE (WEB AUDIO API — NO MP3 NEEDED) ===
+(function initXmasRingtone() {
+  let ctx = null;
+  let playing = false;
+  let timerId = null;
+  let stepIdx = 0;
+
+  // Jingle Bells chorus frequencies (Hz) and durations (ms)
+  const N = { E5:659.25, G5:783.99, C5:523.25, D5:587.33, F5:698.46, R:0 };
+  const MELODY = [
+    [N.E5,260],[N.E5,260],[N.E5,520],
+    [N.E5,260],[N.E5,260],[N.E5,520],
+    [N.E5,260],[N.G5,260],[N.C5,340],[N.D5,180],[N.E5,780],[N.R,160],
+    [N.F5,260],[N.F5,260],[N.F5,360],[N.F5,180],
+    [N.F5,260],[N.E5,260],[N.E5,260],[N.E5,140],[N.E5,140],
+    [N.E5,260],[N.D5,260],[N.D5,260],[N.E5,260],[N.D5,520],[N.G5,560],[N.R,260],
+    [N.E5,260],[N.E5,260],[N.E5,520],
+    [N.E5,260],[N.E5,260],[N.E5,520],
+    [N.E5,260],[N.G5,260],[N.C5,340],[N.D5,180],[N.E5,780],[N.R,160],
+    [N.F5,260],[N.F5,260],[N.F5,360],[N.F5,180],
+    [N.F5,260],[N.E5,260],[N.E5,260],[N.E5,140],[N.E5,140],
+    [N.G5,260],[N.G5,260],[N.F5,260],[N.D5,260],[N.C5,860],[N.R,900]
+  ];
+
+  function playBell(freq, durMs) {
+    if (!ctx || freq <= 0) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const harm = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    harm.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    harm.frequency.setValueAtTime(freq * 2, now);
+    const dur = Math.max(0.18, durMs / 1000);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.15);
+    const hGain = ctx.createGain();
+    hGain.gain.setValueAtTime(0.015, now);
+    hGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.7);
+    osc.connect(gain);
+    harm.connect(hGain);
+    hGain.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    harm.start(now);
+    osc.stop(now + dur * 1.2);
+    harm.stop(now + dur * 0.8);
+  }
+
+  function updateBtn() {
+    const b = document.getElementById('xmasMusicBtn');
+    if (!b) return;
+    b.classList.toggle('playing', playing);
+    b.innerHTML = playing ? '🎵 <span>Playing</span>' : '🔕 <span>Jingle</span>';
+  }
+
+  function tick() {
+    if (!playing) return;
+    const [freq, dur] = MELODY[stepIdx % MELODY.length];
+    playBell(freq, dur);
+    stepIdx = (stepIdx + 1) % MELODY.length;
+    timerId = setTimeout(tick, dur);
+  }
+
+  function startMusic() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (_) { return; }
+    if (playing) return;
+    playing = true;
+    updateBtn();
+    tick();
+  }
+
+  function stopMusic() {
+    playing = false;
+    if (timerId) { clearTimeout(timerId); timerId = null; }
+    updateBtn();
+  }
+
+  window.toggleXmasMusic = function(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (playing) {
+      try { localStorage.setItem('astra_xmas_music_muted', '1'); } catch (_) {}
+      stopMusic();
+    } else {
+      try { localStorage.setItem('astra_xmas_music_muted', '0'); } catch (_) {}
+      startMusic();
+    }
+  };
+
+  // Auto-start softly on first user tap (unless user previously muted it)
+  function onFirstTap() {
+    let muted = false;
+    try { muted = localStorage.getItem('astra_xmas_music_muted') === '1'; } catch (_) {}
+    if (!muted && !playing) startMusic();
+    document.removeEventListener('pointerdown', onFirstTap);
+  }
+  document.addEventListener('pointerdown', onFirstTap, { passive: true });
+})();
 </script>
 
 </body>
