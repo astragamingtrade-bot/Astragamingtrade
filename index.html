@@ -6144,82 +6144,11 @@ setInterval(() => {
   if (typeof renderXmasSavedAddress === 'function') renderXmasSavedAddress();
 }, 3000);
 
-// === CHRISTMAS FESTIVE MUSIC (AUTO-PLAYS MP3 IF PRESENT, ELSE BUILT-IN UPBEAT CHIME) ===
+// === CHRISTMAS RINGTONE (REAL christmas.mp3 — ALWAYS ON BY DEFAULT PER VISIT) ===
 (function initXmasRingtone() {
   let mutedThisSession = false;
   let playing = false;
-  let usingSynth = false;
-  let ac = null;
-  let timerId = null;
-  let stepIdx = 0;
   const audio = document.getElementById('xmasAudioEl');
-
-  // Rich upbeat "We Wish You a Merry Christmas" (warm celesta + soft bass + light sleigh shimmer)
-  const N = {
-    C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
-    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, R:0
-  };
-  // [melody, bass, ms, shimmer]
-  const SCORE = [
-    [N.G4, N.C4, 300, 1],
-    [N.C5, N.C4, 300, 0], [N.C5, 0, 160, 0], [N.D5, 0, 160, 1], [N.C5, 0, 160, 0], [N.B4, 0, 160, 0],
-    [N.A4, N.F4, 300, 1], [N.A4, 0, 300, 0], [N.A4, 0, 300, 1],
-    [N.D5, N.G4, 300, 1], [N.D5, 0, 160, 0], [N.E5, 0, 160, 1], [N.D5, 0, 160, 0], [N.C5, 0, 160, 0],
-    [N.B4, N.G4, 300, 1], [N.G4, 0, 300, 0], [N.G4, 0, 300, 1],
-    [N.E5, N.A4, 300, 1], [N.E5, 0, 160, 0], [N.F5, 0, 160, 1], [N.E5, 0, 160, 0], [N.D5, 0, 160, 0],
-    [N.C5, N.F4, 300, 1], [N.A4, 0, 300, 0], [N.G4, 0, 160, 0], [N.G4, 0, 160, 0],
-    [N.A4, N.F4, 300, 1], [N.D5, N.G4, 300, 1], [N.B4, N.G4, 300, 1], [N.C5, N.C4, 620, 1], [N.R, 0, 260, 0],
-    // Part 2 (joyful refrain)
-    [N.G4, N.C4, 300, 1],
-    [N.C5, N.C4, 300, 1], [N.C5, 0, 300, 0], [N.C5, 0, 300, 1],
-    [N.B4, N.G4, 600, 1], [N.B4, 0, 300, 0],
-    [N.C5, N.A4, 300, 1], [N.B4, 0, 300, 0], [N.A4, N.F4, 300, 1],
-    [N.G4, N.G4, 600, 1], [N.D5, N.G4, 300, 1],
-    [N.E5, N.C4, 300, 1], [N.D5, 0, 160, 0], [N.D5, 0, 160, 0], [N.C5, 0, 160, 0], [N.C5, 0, 160, 0],
-    [N.G5, N.G4, 300, 1], [N.G4, 0, 300, 0], [N.G4, 0, 160, 0], [N.G4, 0, 160, 0],
-    [N.A4, N.F4, 300, 1], [N.D5, N.G4, 300, 1], [N.B4, N.G4, 300, 1], [N.C5, N.C4, 720, 1], [N.R, 0, 500, 0]
-  ];
-
-  function playNote(freq, bass, durMs, shimmer) {
-    if (!ac) return;
-    const now = ac.currentTime;
-    const dur = Math.max(0.18, durMs / 1000);
-    if (freq > 0) {
-      // Warm celesta tone (fundamental + gentle octave harmonic)
-      const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain();
-      o1.type = 'triangle'; o2.type = 'sine';
-      o1.frequency.setValueAtTime(freq, now);
-      o2.frequency.setValueAtTime(freq * 2, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.065, now + 0.018);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.15);
-      g2.gain.setValueAtTime(0.018, now);
-      g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.7);
-      o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(ac.destination);
-      o1.start(now); o2.start(now);
-      o1.stop(now + dur * 1.2); o2.stop(now + dur * 0.8);
-    }
-    if (bass > 0) {
-      // Soft warm bass pad
-      const ob = ac.createOscillator(), gb = ac.createGain();
-      ob.type = 'sine'; ob.frequency.setValueAtTime(bass / 2, now);
-      gb.gain.setValueAtTime(0.0001, now);
-      gb.gain.linearRampToValueAtTime(0.04, now + 0.04);
-      gb.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.32, dur * 1.4));
-      ob.connect(gb); gb.connect(ac.destination);
-      ob.start(now); ob.stop(now + Math.max(0.36, dur * 1.5));
-    }
-    if (shimmer) {
-      // Tiny soft sleigh-bell sparkle
-      const os = ac.createOscillator(), gs = ac.createGain();
-      os.type = 'sine'; os.frequency.setValueAtTime(3520, now);
-      gs.gain.setValueAtTime(0.0001, now);
-      gs.gain.linearRampToValueAtTime(0.008, now + 0.008);
-      gs.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-      os.connect(gs); gs.connect(ac.destination);
-      os.start(now); os.stop(now + 0.1);
-    }
-  }
 
   function updateBtn() {
     const b = document.getElementById('xmasMusicBtn');
@@ -6229,89 +6158,41 @@ setInterval(() => {
     b.innerHTML = isOn ? '🎵 <span>Music ON</span>' : '🔇 <span>Muted</span>';
   }
 
-  function synthTick() {
-    if (!playing || !usingSynth || mutedThisSession) return;
-    const [m, bs, d, sh] = SCORE[stepIdx % SCORE.length];
-    playNote(m, bs, d, sh);
-    stepIdx = (stepIdx + 1) % SCORE.length;
-    timerId = setTimeout(synthTick, d);
-  }
-
-  function startSynth() {
-    if (mutedThisSession) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-    } catch (_) { return; }
-    usingSynth = true;
-    playing = true;
-    updateBtn();
-    if (!timerId) synthTick();
-  }
-
-  function stopAll() {
-    playing = false;
-    if (audio) audio.pause();
-    if (timerId) { clearTimeout(timerId); timerId = null; }
-    updateBtn();
-  }
-
   function tryPlay() {
-    if (mutedThisSession) return;
-    if (audio && !usingSynth) {
-      audio.volume = 0.45;
-      const pr = audio.play();
-      if (pr && typeof pr.then === 'function') {
-        pr.then(() => {
-          playing = true;
-          updateBtn();
-        }).catch(() => {
-          // If MP3 missing/404, seamlessly switch to upbeat built-in Christmas music
-          if (audio.error || audio.networkState === 3) {
-            startSynth();
-          } else {
-            playing = false;
-            updateBtn();
-          }
-        });
-        return;
-      }
+    if (!audio || mutedThisSession) return;
+    audio.volume = 0.45;
+    const pr = audio.play();
+    if (pr && typeof pr.then === 'function') {
+      pr.then(() => {
+        playing = true;
+        updateBtn();
+      }).catch(() => {
+        // Browser autoplay blocked until first user tap/click (e.g. Login tap)
+        playing = false;
+        updateBtn();
+      });
     }
-    startSynth();
-  }
-
-  if (audio) {
-    audio.addEventListener('error', () => {
-      if (!mutedThisSession && !usingSynth) startSynth();
-    });
   }
 
   window.toggleXmasMusic = function(ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     mutedThisSession = !mutedThisSession;
     if (mutedThisSession) {
-      stopAll();
+      if (audio) audio.pause();
+      playing = false;
     } else {
-      usingSynth ? startSynth() : tryPlay();
+      tryPlay();
     }
     updateBtn();
   };
 
-  // Start ON by default every time someone opens/logs in
+  // Start ON by default whenever user opens or logs in
   updateBtn();
   tryPlay();
 
-  // Trigger immediately on first tap/click if Chrome blocks pre-tap autoplay
+  // Trigger immediately on first tap/click anywhere (like Login button) if autoplay was blocked
   function onFirstTap() {
-    if (!mutedThisSession && !playing) {
-      if (audio && !audio.error && audio.networkState !== 3 && !usingSynth) {
-        tryPlay();
-      } else {
-        startSynth();
-      }
-    }
+    if (!mutedThisSession && !playing) tryPlay();
     document.removeEventListener('pointerdown', onFirstTap);
   }
   document.addEventListener('pointerdown', onFirstTap, { passive: true });
