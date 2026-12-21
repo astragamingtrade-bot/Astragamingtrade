@@ -744,7 +744,8 @@ textarea:focus{outline:1px solid var(--g)}
 
 <body class="logged-out">
 <div id="xmasSnowLayer" class="xmas-snow-layer" aria-hidden="true"></div>
-<button type="button" id="xmasMusicBtn" class="xmas-music-btn" onclick="toggleXmasMusic(event)" aria-label="Toggle Christmas music">🔕 <span>Jingle</span></button>
+<button type="button" id="xmasMusicBtn" class="xmas-music-btn" onclick="toggleXmasMusic(event)" aria-label="Toggle Christmas music">🎵 <span>Music ON</span></button>
+<audio id="xmasAudioEl" src="./christmas.mp3" loop preload="auto"></audio>
 <div id="appSplash">
   <img src="./icon-192.png.jpeg" alt="AstraGaming">
   <div class="sp-title">♛ ASTRAGAMINGTRADE</div>
@@ -6143,107 +6144,55 @@ setInterval(() => {
   if (typeof renderXmasSavedAddress === 'function') renderXmasSavedAddress();
 }, 3000);
 
-// === CHRISTMAS MUSIC-BOX RINGTONE (WEB AUDIO API — NO MP3 NEEDED) ===
+// === CHRISTMAS RINGTONE (REAL christmas.mp3 — ALWAYS ON BY DEFAULT PER VISIT) ===
 (function initXmasRingtone() {
-  let ctx = null;
+  let mutedThisSession = false;
   let playing = false;
-  let timerId = null;
-  let stepIdx = 0;
-
-  // Jingle Bells chorus frequencies (Hz) and durations (ms)
-  const N = { E5:659.25, G5:783.99, C5:523.25, D5:587.33, F5:698.46, R:0 };
-  const MELODY = [
-    [N.E5,260],[N.E5,260],[N.E5,520],
-    [N.E5,260],[N.E5,260],[N.E5,520],
-    [N.E5,260],[N.G5,260],[N.C5,340],[N.D5,180],[N.E5,780],[N.R,160],
-    [N.F5,260],[N.F5,260],[N.F5,360],[N.F5,180],
-    [N.F5,260],[N.E5,260],[N.E5,260],[N.E5,140],[N.E5,140],
-    [N.E5,260],[N.D5,260],[N.D5,260],[N.E5,260],[N.D5,520],[N.G5,560],[N.R,260],
-    [N.E5,260],[N.E5,260],[N.E5,520],
-    [N.E5,260],[N.E5,260],[N.E5,520],
-    [N.E5,260],[N.G5,260],[N.C5,340],[N.D5,180],[N.E5,780],[N.R,160],
-    [N.F5,260],[N.F5,260],[N.F5,360],[N.F5,180],
-    [N.F5,260],[N.E5,260],[N.E5,260],[N.E5,140],[N.E5,140],
-    [N.G5,260],[N.G5,260],[N.F5,260],[N.D5,260],[N.C5,860],[N.R,900]
-  ];
-
-  function playBell(freq, durMs) {
-    if (!ctx || freq <= 0) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const harm = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    harm.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    harm.frequency.setValueAtTime(freq * 2, now);
-    const dur = Math.max(0.18, durMs / 1000);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.15);
-    const hGain = ctx.createGain();
-    hGain.gain.setValueAtTime(0.015, now);
-    hGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.7);
-    osc.connect(gain);
-    harm.connect(hGain);
-    hGain.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    harm.start(now);
-    osc.stop(now + dur * 1.2);
-    harm.stop(now + dur * 0.8);
-  }
+  const audio = document.getElementById('xmasAudioEl');
 
   function updateBtn() {
     const b = document.getElementById('xmasMusicBtn');
     if (!b) return;
-    b.classList.toggle('playing', playing);
-    b.innerHTML = playing ? '🎵 <span>Playing</span>' : '🔕 <span>Jingle</span>';
+    const isOn = !mutedThisSession;
+    b.classList.toggle('playing', isOn && playing);
+    b.innerHTML = isOn ? '🎵 <span>Music ON</span>' : '🔇 <span>Muted</span>';
   }
 
-  function tick() {
-    if (!playing) return;
-    const [freq, dur] = MELODY[stepIdx % MELODY.length];
-    playBell(freq, dur);
-    stepIdx = (stepIdx + 1) % MELODY.length;
-    timerId = setTimeout(tick, dur);
-  }
-
-  function startMusic() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!ctx) ctx = new AC();
-      if (ctx.state === 'suspended') ctx.resume();
-    } catch (_) { return; }
-    if (playing) return;
-    playing = true;
-    updateBtn();
-    tick();
-  }
-
-  function stopMusic() {
-    playing = false;
-    if (timerId) { clearTimeout(timerId); timerId = null; }
-    updateBtn();
+  function tryPlay() {
+    if (!audio || mutedThisSession) return;
+    audio.volume = 0.45;
+    const pr = audio.play();
+    if (pr && typeof pr.then === 'function') {
+      pr.then(() => {
+        playing = true;
+        updateBtn();
+      }).catch(() => {
+        // Browser autoplay blocked until first user tap/click (e.g. Login tap)
+        playing = false;
+        updateBtn();
+      });
+    }
   }
 
   window.toggleXmasMusic = function(ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
-    if (playing) {
-      try { localStorage.setItem('astra_xmas_music_muted', '1'); } catch (_) {}
-      stopMusic();
+    mutedThisSession = !mutedThisSession;
+    if (mutedThisSession) {
+      if (audio) audio.pause();
+      playing = false;
     } else {
-      try { localStorage.setItem('astra_xmas_music_muted', '0'); } catch (_) {}
-      startMusic();
+      tryPlay();
     }
+    updateBtn();
   };
 
-  // Auto-start softly on first user tap (unless user previously muted it)
+  // Start ON by default whenever user opens or logs in
+  updateBtn();
+  tryPlay();
+
+  // Trigger immediately on first tap/click anywhere (like Login button) if autoplay was blocked
   function onFirstTap() {
-    let muted = false;
-    try { muted = localStorage.getItem('astra_xmas_music_muted') === '1'; } catch (_) {}
-    if (!muted && !playing) startMusic();
+    if (!mutedThisSession && !playing) tryPlay();
     document.removeEventListener('pointerdown', onFirstTap);
   }
   document.addEventListener('pointerdown', onFirstTap, { passive: true });
