@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#091a14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,19 +19,26 @@
 :root{
 color-scheme:dark;
 --g:#ffd33d;
---bg:#050505;
---line:#705919;
---green:#24d17e;
---red:#ff5757;
---orange:#e5a52b;
+--bg:#081611;
+--line:#9e2a2b;
+--green:#26d07c;
+--red:#e63946;
+--orange:#f0a830;
 --blue:#4da6ff;
+--xmas-pine:#0d231b;
+--xmas-red:#c1121f;
 }
 
 *{box-sizing:border-box}
 
 body{
 margin:0;
-background:var(--bg);
+background:
+  radial-gradient(circle at 12% 8%, rgba(193,18,31,0.22), transparent 36%),
+  radial-gradient(circle at 88% 12%, rgba(255,211,61,0.14), transparent 34%),
+  radial-gradient(circle at 50% 95%, rgba(22,110,72,0.26), transparent 45%),
+  var(--bg);
+background-attachment:fixed;
 color:#f7f7f7;
 font-family:Arial,sans-serif;
 }
@@ -39,8 +46,12 @@ font-family:Arial,sans-serif;
 header{
 text-align:center;
 padding:24px 12px 18px;
-background:radial-gradient(ellipse at top,#302300,#070707 70%);
-border-bottom:1px solid var(--line);
+background:
+  radial-gradient(ellipse at top, rgba(193,18,31,0.42), rgba(11,34,25,0.96) 62%, #07140f 100%);
+border-bottom:2px solid var(--g);
+box-shadow:0 4px 24px rgba(193,18,31,0.22);
+position:relative;
+overflow:hidden;
 }
 
 .brand{
@@ -172,22 +183,25 @@ input:focus{outline:1px solid var(--g)}
 .hidden{display:none!important}
 
 .qr{
-background:#fff;
-color:#222;
+background:transparent;
+color:#ddd;
 border-radius:14px;
-min-height:200px;
-display:flex;
-align-items:center;
-justify-content:center;
+display:table;
+margin:12px auto 0;
 text-align:center;
-padding:18px;
+padding:0;
+overflow:hidden;
+max-width:100%;
 overflow-wrap:anywhere;
 }
 
 .qr img{
+display:block;
 max-width:100%;
-width:260px;
+width:auto;
+max-height:360px;
 height:auto;
+border-radius:14px;
 }
 
 .center{text-align:center}
@@ -511,6 +525,191 @@ textarea:focus{outline:1px solid var(--g)}
 .wd-confirm-check input{
   width:17px;height:17px;margin-top:1px;flex:0 0 auto;accent-color:var(--g);cursor:pointer;
 }
+
+/* === CHRISTMAS THEME OVERRIDES === */
+.panel, .pkg, .packageRecord, .yt-card, .modal-box{
+  background:linear-gradient(165deg, rgba(16,40,31,0.95), rgba(9,22,17,0.98)) !important;
+  border-color:rgba(255,211,61,0.42) !important;
+  box-shadow:0 6px 22px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,211,61,0.12);
+}
+.btn:not(.secondary):not(.btn-red):not(.btn-green):not(.btn-blue){
+  background:linear-gradient(135deg,#e63946,#b5172a 55%,#d4a017 140%) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,211,61,0.55) !important;
+  box-shadow:0 4px 14px rgba(230,57,70,0.3);
+}
+.pill{
+  background:rgba(193,18,31,0.28) !important;
+  border:1px solid rgba(255,211,61,0.6) !important;
+  color:var(--g) !important;
+}
+.bottom-nav, nav.bottom-nav, .nav-bar{
+  background:linear-gradient(180deg,#11261e,#07130e) !important;
+  border-top:1px solid rgba(255,211,61,0.45) !important;
+}
+.xmas-ribbon{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:8px;padding:4px 12px;border-radius:999px;
+  background:rgba(193,18,31,0.32);border:1px solid rgba(255,211,61,0.6);
+  color:#fff3c4;font-size:11px;font-weight:800;letter-spacing:0.6px;
+}
+
+/* === LIGHTWEIGHT SNOWFALL === */
+.xmas-snow-layer{
+  position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden;
+}
+.xmas-flake{
+  position:absolute;top:-16px;color:#fff;font-size:13px;opacity:0.5;
+  text-shadow:0 0 6px rgba(255,255,255,0.6);
+  animation:xmasFall linear infinite;
+  user-select:none;
+}
+@keyframes xmasFall{
+  0%{transform:translateY(-20px) translateX(0) rotate(0deg);}
+  100%{transform:translateY(108vh) translateX(26px) rotate(360deg);}
+}
+
+/* === CHRISTMAS SPIN WHEEL CARD === */
+.xmas-spin-card{
+  position:relative;margin-bottom:14px;padding:16px 14px;
+  border-radius:16px;
+  background:
+    radial-gradient(circle at top right, rgba(255,211,61,0.16), transparent 46%),
+    radial-gradient(circle at bottom left, rgba(193,18,31,0.28), transparent 48%),
+    linear-gradient(160deg,#122d22,#091712) !important;
+  border:1.5px solid rgba(255,211,61,0.65) !important;
+  text-align:center;overflow:hidden;
+}
+.xmas-spin-title{
+  margin:0;font-size:18px;font-weight:900;color:var(--g);letter-spacing:0.4px;
+}
+.xmas-spin-sub{
+  margin:4px 0 12px;font-size:12px;color:#d6e5de;
+}
+.xmas-wheel-wrap{
+  position:relative;width:270px;height:270px;margin:0 auto 14px;
+  display:flex;align-items:center;justify-content:center;
+}
+.xmas-wheel-pointer{
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  width:0;height:0;z-index:8;
+  border-left:12px solid transparent;border-right:12px solid transparent;
+  border-top:22px solid var(--g);
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,0.65));
+}
+.xmas-wheel{
+  width:100%;height:100%;border-radius:50%;
+  border:5px solid var(--g);
+  box-shadow:0 0 0 4px #9e1b24, 0 10px 28px rgba(0,0,0,0.6);
+  background:conic-gradient(
+    #c1121f 0deg 60deg,
+    #14533c 60deg 120deg,
+    #9e1b24 120deg 180deg,
+    #1b6b4c 180deg 240deg,
+    #c1121f 240deg 300deg,
+    #14533c 300deg 360deg
+  );
+  position:relative;
+  transition:transform 4.2s cubic-bezier(0.16, 0.85, 0.22, 1);
+}
+.xmas-wheel-label{
+  position:absolute;left:50%;top:50%;
+  width:88px;text-align:center;
+  color:#fff;font-size:10px;font-weight:800;line-height:1.15;
+  text-shadow:0 1px 4px rgba(0,0,0,0.85);
+  transform-origin:0 0;
+  pointer-events:none;
+}
+.xmas-wheel-label svg{
+  filter:drop-shadow(0 1px 4px rgba(0,0,0,0.75));
+  margin-bottom:2px;
+}
+.xmas-wheel-hub{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:52px;height:52px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#ffe57a,#c99400);
+  border:3px solid #fff3c4;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;z-index:6;box-shadow:0 4px 12px rgba(0,0,0,0.55);
+}
+.xmas-lock-overlay{
+  position:absolute;inset:0;border-radius:50%;
+  background:rgba(5,16,12,0.72);
+  backdrop-filter:blur(2px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:7;padding:18px;text-align:center;
+  border:2px dashed rgba(255,211,61,0.7);
+}
+.xmas-lock-icon{font-size:32px;margin-bottom:4px;}
+.xmas-lock-text{font-size:12px;font-weight:800;color:var(--g);letter-spacing:0.4px;}
+.xmas-countdown{
+  margin-top:5px;padding:4px 10px;border-radius:999px;
+  background:rgba(193,18,31,0.65);border:1px solid rgba(255,211,61,0.65);
+  color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;font-weight:800;
+}
+.xmas-prize-chips{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px;
+}
+.xmas-prize-chip{
+  font-size:11px;font-weight:700;color:#fff3c4;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,211,61,0.35);
+  padding:4px 8px;border-radius:999px;
+}
+
+/* === AMAZON/FLIPKART STYLE DELIVERY ADDRESS FORM === */
+.xmas-addr-wrap{
+  margin-top:14px;padding-top:14px;
+  border-top:1px dashed rgba(255,211,61,0.4);
+  text-align:left;
+}
+.xmas-addr-toggle{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;border-radius:10px;
+  background:rgba(255,211,61,0.1);border:1px solid rgba(255,211,61,0.45);
+  color:var(--g);font-size:12px;font-weight:800;cursor:pointer;
+}
+.xmas-addr-form{
+  margin-top:10px;padding:12px;border-radius:12px;
+  background:rgba(5,16,12,0.85);border:1px solid rgba(255,211,61,0.35);
+}
+.xmas-addr-form label{
+  display:block;font-size:11px;font-weight:700;color:#d6e5de;margin:8px 0 3px;
+}
+.xmas-addr-form input, .xmas-addr-form textarea{
+  width:100%;padding:9px 10px;border-radius:8px;
+  background:#0a1c16;border:1px solid rgba(255,211,61,0.35);
+  color:#fff;font-size:13px;font-family:inherit;
+}
+.xmas-addr-form textarea{resize:vertical;min-height:56px;}
+.xmas-addr-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.xmas-addr-types{
+  display:flex;gap:8px;margin-top:4px;
+}
+.xmas-type-pill{
+  flex:1;padding:8px;border-radius:8px;text-align:center;
+  background:#0a1c16;border:1px solid rgba(255,211,61,0.35);
+  color:#cfe0d8;font-size:12px;font-weight:700;cursor:pointer;
+}
+.xmas-type-pill.active{
+  background:rgba(193,18,31,0.45);border-color:var(--g);color:#fff;
+}
+.xmas-saved-addr{
+  margin-top:10px;padding:11px 12px;border-radius:10px;
+  background:rgba(38,208,124,0.08);border:1px solid rgba(38,208,124,0.45);
+  font-size:12px;line-height:1.5;color:#e8f5ee;
+}
+.xmas-claim-admin{
+  margin-bottom:14px;padding:12px;border-radius:12px;
+  border:1px solid rgba(255,211,61,0.45);background:rgba(193,18,31,0.12);
+}
+.xmas-claim-item{
+  margin-top:8px;padding:10px;border-radius:10px;
+  background:rgba(6,18,13,0.9);border:1px solid rgba(255,211,61,0.3);
+  font-size:12px;line-height:1.45;
+}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -524,6 +723,7 @@ textarea:focus{outline:1px solid var(--g)}
 </head>
 
 <body class="logged-out">
+<div id="xmasSnowLayer" class="xmas-snow-layer" aria-hidden="true"></div>
 <div id="appSplash">
   <img src="./icon-192.png.jpeg" alt="AstraGaming">
   <div class="sp-title">♛ ASTRAGAMINGTRADE</div>
@@ -536,6 +736,7 @@ textarea:focus{outline:1px solid var(--g)}
 <header>
 <div class="brand" onclick="secretAdminTap()" style="cursor:pointer">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
+<div class="xmas-ribbon">🎄 MERRY CHRISTMAS SPECIAL EDITION 🎅</div>
 </header>
 
 <main>
@@ -575,6 +776,102 @@ textarea:focus{outline:1px solid var(--g)}
 <!-- HOME / DAILY UPDATES -->
 <section id="home" class="hidden">
 <div id="userNoticeBanner" class="pinned-notice-strip hidden"><span class="pinned-notice-badge">📢 NOTICE</span><span id="userNoticeBannerText" style="flex:1"></span></div>
+
+<!-- CHRISTMAS SPECIAL SPIN WHEEL (UNLOCKS 25 DEC 2026) -->
+<div class="panel xmas-spin-card" id="xmasSpinCard">
+  <h2 class="xmas-spin-title">🎄 CHRISTMAS PRIZE SPIN 🎁</h2>
+  <p class="xmas-spin-sub">Special holiday lucky wheel — unlocks on <strong>25 December 2026</strong>!</p>
+  <div class="xmas-wheel-wrap">
+    <div class="xmas-wheel-pointer"></div>
+    <div id="xmasWheel" class="xmas-wheel">
+      <div class="xmas-wheel-label" style="transform:rotate(-60deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><br>Mobile</div>
+      <div class="xmas-wheel-label" style="transform:rotate(0deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><br>Laptop</div>
+      <div class="xmas-wheel-label" style="transform:rotate(60deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="6" y1="10" x2="18" y2="10"/><line x1="9" y1="6" x2="9" y2="8"/><line x1="9" y1="13" x2="9" y2="16"/></svg><br>Fridge</div>
+      <div class="xmas-wheel-label" style="transform:rotate(120deg) translate(30px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><line x1="7" y1="5" x2="7.01" y2="5"/><line x1="10" y1="5" x2="10.01" y2="5"/></svg><br>Washing<br>Machine</div>
+      <div class="xmas-wheel-label" style="transform:rotate(180deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="M12 16v5"/><path d="M8 21h8"/><path d="M12 10l2-2"/><path d="M12 10l-2-2"/><path d="M12 10v3"/></svg><br>Fan</div>
+      <div class="xmas-wheel-label" style="transform:rotate(240deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><polyline points="12 10 12 12 13.5 13"/><path d="M9 3h6l-1 4h-4z"/><path d="M9 21h6l-1-4h-4z"/></svg><br>Watch</div>
+    </div>
+    <div class="xmas-wheel-hub">🎅</div>
+    <div id="xmasLockOverlay" class="xmas-lock-overlay">
+      <div class="xmas-lock-icon">🔒</div>
+      <div class="xmas-lock-text">UNLOCKS 25 DEC 2026</div>
+      <div id="xmasCountdown" class="xmas-countdown">Loading...</div>
+    </div>
+  </div>
+  <div class="xmas-prize-chips">
+    <span class="xmas-prize-chip">📱 Mobile</span>
+    <span class="xmas-prize-chip">💻 Laptop</span>
+    <span class="xmas-prize-chip">🧊 Fridge</span>
+    <span class="xmas-prize-chip">🧺 Washing Machine</span>
+    <span class="xmas-prize-chip">🌀 Fan</span>
+    <span class="xmas-prize-chip">⌚ Watch</span>
+  </div>
+  <button id="xmasSpinBtn" type="button" class="btn" style="margin-top:0" onclick="handleXmasSpin()">🔒 LOCKED — OPENS 25 DEC</button>
+  <p id="xmasSpinResult" class="muted" style="margin:8px 0 0;font-size:12px">Event spins unlock automatically on Christmas Day (12:00 AM IST).</p>
+
+  <!-- DELIVERY ADDRESS FORM (AMAZON / FLIPKART STYLE) -->
+  <div class="xmas-addr-wrap" id="xmasAddrWrap">
+    <button type="button" class="xmas-addr-toggle" onclick="toggleXmasAddrForm()">
+      <span>📦 DELIVERY ADDRESS FOR PRIZE ORDER</span>
+      <span id="xmasAddrToggleIcon">▼</span>
+    </button>
+
+    <div id="xmasSavedAddrCard" class="xmas-saved-addr hidden"></div>
+
+    <form id="xmasAddrForm" class="xmas-addr-form hidden" onsubmit="return submitXmasAddress(event)">
+      <div id="xmasAddrPrizeLabel" style="font-size:12px;color:var(--g);font-weight:800;margin-bottom:4px">Prize: Will attach automatically after 25 Dec spin</div>
+
+      <label for="xmFullName">Full Name *</label>
+      <input id="xmFullName" type="text" placeholder="Enter receiver's full name" required>
+
+      <div class="xmas-addr-row">
+        <div>
+          <label for="xmPhone">Mobile Number *</label>
+          <input id="xmPhone" type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile" required>
+        </div>
+        <div>
+          <label for="xmAltPhone">Alt. Mobile Number</label>
+          <input id="xmAltPhone" type="tel" maxlength="10" placeholder="Optional 10-digit">
+        </div>
+      </div>
+
+      <div class="xmas-addr-row">
+        <div>
+          <label for="xmPincode">Pincode *</label>
+          <input id="xmPincode" type="tel" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit pincode" required>
+        </div>
+        <div>
+          <label for="xmCity">City / District *</label>
+          <input id="xmCity" type="text" placeholder="City / District" required>
+        </div>
+      </div>
+
+      <label for="xmAddress">House No., Building, Street, Village *</label>
+      <textarea id="xmAddress" placeholder="Full delivery address" required></textarea>
+
+      <div class="xmas-addr-row">
+        <div>
+          <label for="xmLandmark">Area / Colony / Landmark</label>
+          <input id="xmLandmark" type="text" placeholder="Near temple / school (optional)">
+        </div>
+        <div>
+          <label for="xmState">State *</label>
+          <input id="xmState" type="text" placeholder="State" required>
+        </div>
+      </div>
+
+      <label>Address Type</label>
+      <div class="xmas-addr-types">
+        <div id="xmTypeHome" class="xmas-type-pill active" onclick="selectXmasAddrType('Home')">🏠 Home</div>
+        <div id="xmTypeWork" class="xmas-type-pill" onclick="selectXmasAddrType('Work')">🏢 Work</div>
+      </div>
+      <input type="hidden" id="xmAddrType" value="Home">
+
+      <button type="submit" id="xmSubmitBtn" class="btn" style="margin-top:12px">📦 SAVE &amp; SEND ADDRESS REQUEST</button>
+      <p id="xmAddrMsg" class="muted hidden" style="margin:6px 0 0;font-size:12px"></p>
+    </form>
+  </div>
+</div>
 <div class="panel" style="margin-bottom:12px">
   <div class="top" style="margin-bottom:8px">
     <h1 style="margin:0">📰 DAILY UPDATES &amp; NEWS</h1>
@@ -1010,6 +1307,7 @@ astragamingtrade@gmail.com
 <button class="btn secondary" id="uFlt_BAL" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BAL')">HAS ₹</button>
 <button class="btn secondary" id="uFlt_BLK" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BLK')">BLOCKED</button>
 </div>
+<div id="adminXmasClaimsBox" class="xmas-claim-admin hidden"></div>
 <div id="adminUsersList"></div>
 </div>
 
@@ -2930,6 +3228,7 @@ window.toggleBlockUser = async function(uid, shouldBlock, email) {
 };
 
 window.renderAdminUsers = function() {
+  if (typeof renderAdminXmasClaims === 'function') renderAdminXmasClaims();
   if (typeof updateAdminDashboardStats === 'function') updateAdminDashboardStats();
   const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
   const box = document.getElementById('adminUsersList');
@@ -5449,6 +5748,312 @@ function requestAstraNotifOnce() {
 }
 document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
 
+
+// === CHRISTMAS SNOWFALL + 25 DEC LOCKED PRIZE SPIN WHEEL ===
+(function initChristmasUpdate() {
+  const snowLayer = document.getElementById('xmasSnowLayer');
+  if (snowLayer && !snowLayer.dataset.ready) {
+    snowLayer.dataset.ready = '1';
+    const symbols = ['❄', '❅', '✦', '•'];
+    for (let i = 0; i < 18; i++) {
+      const f = document.createElement('span');
+      f.className = 'xmas-flake';
+      f.textContent = symbols[i % symbols.length];
+      f.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+      f.style.fontSize = (9 + Math.random() * 10).toFixed(1) + 'px';
+      f.style.opacity = (0.28 + Math.random() * 0.42).toFixed(2);
+      f.style.animationDuration = (7 + Math.random() * 9).toFixed(1) + 's';
+      f.style.animationDelay = (-Math.random() * 10).toFixed(1) + 's';
+      snowLayer.appendChild(f);
+    }
+  }
+
+  const UNLOCK_MS = new Date('2026-12-25T00:00:00+05:30').getTime();
+  const PRIZES = ['📱 Mobile', '💻 Laptop', '🧊 Fridge', '🧺 Washing Machine', '🌀 Fan', '⌚ Watch'];
+  const SEG_ANGLES = [30, 90, 150, 210, 270, 330];
+  let _xmasSpinning = false;
+  let _xmasRot = 0;
+
+  function updateXmasLockState() {
+    const rem = UNLOCK_MS - Date.now();
+    const overlay = document.getElementById('xmasLockOverlay');
+    const cd = document.getElementById('xmasCountdown');
+    const btn = document.getElementById('xmasSpinBtn');
+    const res = document.getElementById('xmasSpinResult');
+    if (rem > 0) {
+      const d = Math.floor(rem / 86400000);
+      const h = Math.floor((rem % 86400000) / 3600000);
+      const m = Math.floor((rem % 3600000) / 60000);
+      const s = Math.floor((rem % 60000) / 1000);
+      if (cd) cd.textContent = `${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+      if (overlay) overlay.classList.remove('hidden');
+      if (btn) btn.textContent = '🔒 LOCKED — OPENS 25 DEC';
+    } else {
+      if (overlay) overlay.classList.add('hidden');
+      let saved = '';
+      try { saved = localStorage.getItem('astra_xmas_spin_2026') || ''; } catch (_) {}
+      if (saved) {
+        if (btn) { btn.textContent = '🎁 SPIN COMPLETED'; btn.disabled = true; btn.style.opacity = '0.65'; }
+        if (res && !_xmasSpinning) res.innerHTML = '🎉 Your Christmas Spin result: <strong class="gold">' + saved + '</strong> (Event prize subject to AstraGaming terms).';
+      } else {
+        if (btn && !_xmasSpinning) { btn.textContent = '🎄 SPIN NOW!'; btn.disabled = false; btn.style.opacity = '1'; }
+        if (res && !_xmasSpinning) res.textContent = '🎅 Merry Christmas! Tap SPIN NOW to try your luck (1 spin per device).';
+      }
+    }
+  }
+
+  window.handleXmasSpin = function() {
+    if (Date.now() < UNLOCK_MS) {
+      if (typeof showAstraToast === 'function') {
+        showAstraToast('🎄 Locked', 'Christmas Spin unlocks on 25 December 2026!');
+      } else {
+        alert('🔒 Christmas Prize Spin unlocks on 25 December 2026 (12:00 AM IST)!');
+      }
+      return;
+    }
+    let saved = '';
+    try { saved = localStorage.getItem('astra_xmas_spin_2026') || ''; } catch (_) {}
+    if (saved) {
+      alert('You already used your Christmas Spin! Result: ' + saved);
+      return;
+    }
+    if (_xmasSpinning) return;
+    _xmasSpinning = true;
+    const btn = document.getElementById('xmasSpinBtn');
+    const wheel = document.getElementById('xmasWheel');
+    const res = document.getElementById('xmasSpinResult');
+    if (btn) { btn.disabled = true; btn.textContent = 'SPINNING...'; }
+    const winIdx = Math.floor(Math.random() * PRIZES.length);
+    const targetSegAngle = SEG_ANGLES[winIdx];
+    const desiredMod = (360 - targetSegAngle) % 360;
+    const curMod = ((_xmasRot % 360) + 360) % 360;
+    const delta = (desiredMod - curMod + 360) % 360;
+    _xmasRot += 360 * 6 + delta;
+    if (wheel) wheel.style.transform = `rotate(${_xmasRot}deg)`;
+    setTimeout(() => {
+      _xmasSpinning = false;
+      const prize = PRIZES[winIdx];
+      try { localStorage.setItem('astra_xmas_spin_2026', prize); } catch (_) {}
+      if (res) res.innerHTML = '🎉 Congratulations! You landed on <strong class="gold">' + prize + '</strong> (Subject to AstraGaming event terms).';
+      if (btn) { btn.textContent = '🎁 SPIN COMPLETED'; btn.disabled = true; btn.style.opacity = '0.65'; }
+      if (typeof showAstraToast === 'function') showAstraToast('🎁 Christmas Spin!', 'You landed on ' + prize);
+    }, 4350);
+  };
+
+  updateXmasLockState();
+  setInterval(updateXmasLockState, 1000);
+})();
+
+// === CHRISTMAS DELIVERY ADDRESS (AMAZON/FLIPKART STYLE) & ADMIN CLAIMS ===
+window.toggleXmasAddrForm = function(forceOpen) {
+  const form = document.getElementById('xmasAddrForm');
+  const icon = document.getElementById('xmasAddrToggleIcon');
+  if (!form) return;
+  const open = (typeof forceOpen === 'boolean') ? forceOpen : form.classList.contains('hidden');
+  form.classList.toggle('hidden', !open);
+  if (icon) icon.textContent = open ? '▲' : '▼';
+  if (open) hydrateXmasAddrForm();
+};
+
+window.selectXmasAddrType = function(type) {
+  const inp = document.getElementById('xmAddrType');
+  if (inp) inp.value = type;
+  document.getElementById('xmTypeHome')?.classList.toggle('active', type === 'Home');
+  document.getElementById('xmTypeWork')?.classList.toggle('active', type === 'Work');
+};
+
+function hydrateXmasAddrForm() {
+  const c = (userData && userData.xmasClaim) ? userData.xmasClaim : null;
+  let spinPrize = '';
+  try { spinPrize = localStorage.getItem('astra_xmas_spin_2026') || ''; } catch (_) {}
+  const prizeLbl = document.getElementById('xmasAddrPrizeLabel');
+  if (prizeLbl) {
+    const showPrize = (c && c.prize) || spinPrize;
+    prizeLbl.textContent = showPrize
+      ? ('Prize: ' + showPrize)
+      : 'Prize: Will attach automatically after 25 Dec spin';
+  }
+  if (!c) return;
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el && !el.value) el.value = val || ''; };
+  setVal('xmFullName', c.fullName);
+  setVal('xmPhone', c.phone);
+  setVal('xmAltPhone', c.altPhone);
+  setVal('xmPincode', c.pincode);
+  setVal('xmCity', c.city);
+  setVal('xmAddress', c.address);
+  setVal('xmLandmark', c.landmark);
+  setVal('xmState', c.state);
+  selectXmasAddrType(c.addressType === 'Work' ? 'Work' : 'Home');
+}
+
+window.renderXmasSavedAddress = function() {
+  const card = document.getElementById('xmasSavedAddrCard');
+  if (!card) return;
+  const c = (userData && userData.xmasClaim) ? userData.xmasClaim : null;
+  if (!c || !c.fullName) {
+    card.classList.add('hidden');
+    return;
+  }
+  const st = String(c.status || 'PENDING').toUpperCase();
+  const stColor = st === 'DELIVERED' ? 'var(--green)' : (st === 'ORDERED' ? 'var(--blue)' : 'var(--g)');
+  card.classList.remove('hidden');
+  card.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+      '<strong class="gold">📦 Saved Delivery Address (' + escAstraText(c.addressType || 'Home') + ')</strong>' +
+      '<span style="font-size:11px;font-weight:800;color:' + stColor + '">● ' + escAstraText(st) + '</span>' +
+    '</div>' +
+    (c.prize ? '<div>Prize: <strong class="gold">' + escAstraText(c.prize) + '</strong></div>' : '') +
+    '<div><strong>' + escAstraText(c.fullName) + '</strong> • ' + escAstraText(c.phone) + (c.altPhone ? ' / ' + escAstraText(c.altPhone) : '') + '</div>' +
+    '<div>' + escAstraText(c.address) + (c.landmark ? ', ' + escAstraText(c.landmark) : '') + '</div>' +
+    '<div>' + escAstraText(c.city) + ', ' + escAstraText(c.state) + ' - <strong>' + escAstraText(c.pincode) + '</strong></div>' +
+    '<button type="button" class="btn secondary" style="margin-top:8px;padding:7px;font-size:11px" onclick="toggleXmasAddrForm(true)">✏️ EDIT ADDRESS</button>';
+};
+
+window.submitXmasAddress = async function(e) {
+  e.preventDefault();
+  if (!currentUser) {
+    alert('Please login first to save your delivery address.');
+    return false;
+  }
+  const fullName = document.getElementById('xmFullName').value.trim();
+  const phone = document.getElementById('xmPhone').value.trim().replace(/\D/g, '');
+  const altPhone = document.getElementById('xmAltPhone').value.trim().replace(/\D/g, '');
+  const pincode = document.getElementById('xmPincode').value.trim().replace(/\D/g, '');
+  const city = document.getElementById('xmCity').value.trim();
+  const address = document.getElementById('xmAddress').value.trim();
+  const landmark = document.getElementById('xmLandmark').value.trim();
+  const state = document.getElementById('xmState').value.trim();
+  const addressType = document.getElementById('xmAddrType').value === 'Work' ? 'Work' : 'Home';
+  const msg = document.getElementById('xmAddrMsg');
+
+  if (!fullName || phone.length !== 10 || pincode.length !== 6 || !city || !address || !state) {
+    if (msg) {
+      msg.classList.remove('hidden');
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'Please fill all required fields (10-digit Mobile & 6-digit Pincode).';
+    }
+    return false;
+  }
+  if (altPhone && altPhone.length !== 10) {
+    if (msg) {
+      msg.classList.remove('hidden');
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'Alternative mobile number must be 10 digits (or leave blank).';
+    }
+    return false;
+  }
+
+  let prize = (userData && userData.xmasClaim && userData.xmasClaim.prize) ? userData.xmasClaim.prize : '';
+  try { if (!prize) prize = localStorage.getItem('astra_xmas_spin_2026') || ''; } catch (_) {}
+
+  const btn = document.getElementById('xmSubmitBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'SAVING...'; }
+  try {
+    const claimObj = {
+      prize: prize || 'Pending 25 Dec Spin',
+      fullName,
+      phone,
+      altPhone,
+      pincode,
+      address,
+      landmark,
+      city,
+      state,
+      addressType,
+      status: (userData && userData.xmasClaim && userData.xmasClaim.status) || 'PENDING',
+      submittedAtMs: Date.now()
+    };
+    await updateDoc(doc(db, 'users', currentUser.uid), { xmasClaim: claimObj });
+    userData.xmasClaim = claimObj;
+    renderXmasSavedAddress();
+    document.getElementById('xmasAddrForm')?.classList.add('hidden');
+    const icon = document.getElementById('xmasAddrToggleIcon');
+    if (icon) icon.textContent = '▼';
+    if (typeof showAstraToast === 'function') {
+      showAstraToast('📦 Address Saved!', 'Your delivery address request has been sent.');
+    } else {
+      alert('Delivery address saved and sent to Admin!');
+    }
+  } catch (err) {
+    alert(err.message || 'Could not save address.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '📦 SAVE & SEND ADDRESS REQUEST'; }
+  }
+  return false;
+};
+
+window.renderAdminXmasClaims = function() {
+  const box = document.getElementById('adminXmasClaimsBox');
+  if (!box || !Array.isArray(adminUsers)) return;
+  const claims = adminUsers.filter(u => u && u.xmasClaim && u.xmasClaim.fullName);
+  if (!claims.length) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  box.innerHTML = `<div class="top" style="margin-bottom:6px">
+      <strong class="gold">🎁 CHRISTMAS PRIZE ADDRESS REQUESTS (${claims.length})</strong>
+    </div>` + claims.map(u => {
+    const c = u.xmasClaim;
+    const st = String(c.status || 'PENDING').toUpperCase();
+    const stCol = st === 'DELIVERED' ? 'var(--green)' : (st === 'ORDERED' ? 'var(--blue)' : 'var(--g)');
+    return `<div class="xmas-claim-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <strong class="gold">${escAstraText(c.prize || 'Christmas Prize')}</strong>
+        <span style="font-size:11px;font-weight:800;color:${stCol}">● ${escAstraText(st)}</span>
+      </div>
+      <div style="margin-top:3px"><strong>${escAstraText(c.fullName)}</strong> (${escAstraText(c.addressType || 'Home')})</div>
+      <div>📞 ${escAstraText(c.phone)}${c.altPhone ? ' / Alt: ' + escAstraText(c.altPhone) : ''}</div>
+      <div>📍 ${escAstraText(c.address)}${c.landmark ? ', ' + escAstraText(c.landmark) : ''}, ${escAstraText(c.city)}, ${escAstraText(c.state)} - <strong>${escAstraText(c.pincode)}</strong></div>
+      <div class="muted" style="font-size:11px">User: ${escAstraText(u.email || u.id)}</div>
+      <div class="grid-3" style="margin-top:8px;gap:6px">
+        <button type="button" class="btn secondary" style="margin-top:0;padding:7px;font-size:10px" onclick="copyXmasAddress('${u.id}')">📋 COPY</button>
+        <button type="button" class="btn btn-blue" style="margin-top:0;padding:7px;font-size:10px" onclick="setXmasClaimStatus('${u.id}','ORDERED')">ORDERED</button>
+        <button type="button" class="btn btn-green" style="margin-top:0;padding:7px;font-size:10px" onclick="setXmasClaimStatus('${u.id}','DELIVERED')">DELIVERED</button>
+      </div>
+    </div>`;
+  }).join('');
+};
+
+window.copyXmasAddress = function(uid) {
+  const u = (adminUsers || []).find(x => x.id === uid);
+  if (!u || !u.xmasClaim) return;
+  const c = u.xmasClaim;
+  const text = [
+    `Prize: ${c.prize || ''}`,
+    `Name: ${c.fullName}`,
+    `Mobile: ${c.phone}${c.altPhone ? ' / Alt: ' + c.altPhone : ''}`,
+    `Address: ${c.address}${c.landmark ? ', ' + c.landmark : ''}`,
+    `City: ${c.city}, State: ${c.state} - ${c.pincode}`,
+    `Type: ${c.addressType || 'Home'}`
+  ].join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (typeof showAstraToast === 'function') showAstraToast('Copied!', 'Address copied to clipboard.');
+      else alert('Address copied!');
+    }).catch(() => alert(text));
+  } else {
+    alert(text);
+  }
+};
+
+window.setXmasClaimStatus = async function(uid, status) {
+  const u = (adminUsers || []).find(x => x.id === uid);
+  if (!u || !u.xmasClaim) return;
+  try {
+    await updateDoc(doc(db, 'users', uid), { 'xmasClaim.status': status });
+    if (typeof sendOneSignalPush === 'function') {
+      sendOneSignalPush('🎁 Christmas Prize Update', `Your prize order status is now ${status}.`, uid);
+    }
+    logAdminAction(`Updated Xmas prize order for ${u.email || uid} to ${status}`);
+  } catch (e) {
+    alert(e.message || 'Error updating status.');
+  }
+};
+
+setInterval(() => {
+  if (typeof renderXmasSavedAddress === 'function') renderXmasSavedAddress();
+}, 3000);
 </script>
 
 </body>
