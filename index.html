@@ -587,7 +587,7 @@ textarea:focus{outline:1px solid var(--g)}
   margin:4px 0 12px;font-size:12px;color:#d6e5de;
 }
 .xmas-wheel-wrap{
-  position:relative;width:270px;height:270px;margin:0 auto 14px;
+  position:relative;width:min(300px,84vw);height:min(300px,84vw);margin:0 auto 14px;
   display:flex;align-items:center;justify-content:center;
 }
 .xmas-wheel-pointer{
@@ -602,27 +602,32 @@ textarea:focus{outline:1px solid var(--g)}
   border:5px solid var(--g);
   box-shadow:0 0 0 4px #9e1b24, 0 10px 28px rgba(0,0,0,0.6);
   background:conic-gradient(
-    #c1121f 0deg 60deg,
-    #14533c 60deg 120deg,
-    #9e1b24 120deg 180deg,
-    #1b6b4c 180deg 240deg,
-    #c1121f 240deg 300deg,
-    #14533c 300deg 360deg
+    #c1121f 0deg 36deg,
+    #14533c 36deg 72deg,
+    #9e1b24 72deg 108deg,
+    #1b6b4c 108deg 144deg,
+    #c1121f 144deg 180deg,
+    #14533c 180deg 216deg,
+    #9e1b24 216deg 252deg,
+    #1b6b4c 252deg 288deg,
+    #1d4e89 288deg 324deg,
+    #b8860b 324deg 360deg
   );
   position:relative;
   transition:transform 4.2s cubic-bezier(0.16, 0.85, 0.22, 1);
 }
 .xmas-wheel-label{
   position:absolute;left:50%;top:50%;
-  width:88px;text-align:center;
-  color:#fff;font-size:10px;font-weight:800;line-height:1.15;
-  text-shadow:0 1px 4px rgba(0,0,0,0.85);
+  width:92px;text-align:center;
+  color:#fff;font-size:8.5px;font-weight:800;line-height:1.1;
+  text-shadow:0 1px 4px rgba(0,0,0,0.9);
   transform-origin:0 0;
   pointer-events:none;
 }
 .xmas-wheel-label svg{
-  filter:drop-shadow(0 1px 4px rgba(0,0,0,0.75));
-  margin-bottom:2px;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,0.8));
+  margin-bottom:1px;
+  display:inline-block;
 }
 .xmas-wheel-hub{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -713,15 +718,16 @@ textarea:focus{outline:1px solid var(--g)}
 
 /* === CHRISTMAS MUSIC BOX RINGTONE TOGGLE === */
 .xmas-music-btn{
-  position:fixed;top:12px;right:12px;z-index:960;
+  position:fixed;top:8px;right:8px;z-index:960;
   display:flex;align-items:center;gap:5px;
-  padding:7px 11px;border-radius:999px;
+  padding:5px 10px;border-radius:999px;
   background:rgba(193,18,31,0.88);
   border:1.5px solid var(--g);
-  color:#fff3c4;font-size:12px;font-weight:800;
+  color:#fff3c4;font-size:11px;font-weight:800;
   box-shadow:0 4px 14px rgba(0,0,0,0.45);
   cursor:pointer;backdrop-filter:blur(6px);
 }
+@media(max-width:520px){header{padding-top:42px !important;}}
 .xmas-music-btn.playing{
   background:linear-gradient(135deg,#1b6b4c,#c1121f);
   animation:xmasPulse 1.8s ease-in-out infinite;
@@ -745,7 +751,6 @@ textarea:focus{outline:1px solid var(--g)}
 <body class="logged-out">
 <div id="xmasSnowLayer" class="xmas-snow-layer" aria-hidden="true"></div>
 <button type="button" id="xmasMusicBtn" class="xmas-music-btn" onclick="toggleXmasMusic(event)" aria-label="Toggle Christmas music">🎵 <span>Music ON</span></button>
-<audio id="xmasAudioEl" src="./mixkit-christmas-gifts-862.mp3" loop preload="auto"></audio>
 <div id="appSplash">
   <img src="./icon-192.png.jpeg" alt="AstraGaming">
   <div class="sp-title">♛ ASTRAGAMINGTRADE</div>
@@ -806,12 +811,16 @@ textarea:focus{outline:1px solid var(--g)}
   <div class="xmas-wheel-wrap">
     <div class="xmas-wheel-pointer"></div>
     <div id="xmasWheel" class="xmas-wheel">
-      <div class="xmas-wheel-label" style="transform:rotate(-60deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><br>Mobile</div>
-      <div class="xmas-wheel-label" style="transform:rotate(0deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><br>Laptop</div>
-      <div class="xmas-wheel-label" style="transform:rotate(60deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="6" y1="10" x2="18" y2="10"/><line x1="9" y1="6" x2="9" y2="8"/><line x1="9" y1="13" x2="9" y2="16"/></svg><br>Fridge</div>
-      <div class="xmas-wheel-label" style="transform:rotate(120deg) translate(30px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><line x1="7" y1="5" x2="7.01" y2="5"/><line x1="10" y1="5" x2="10.01" y2="5"/></svg><br>Washing<br>Machine</div>
-      <div class="xmas-wheel-label" style="transform:rotate(180deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="M12 16v5"/><path d="M8 21h8"/><path d="M12 10l2-2"/><path d="M12 10l-2-2"/><path d="M12 10v3"/></svg><br>Fan</div>
-      <div class="xmas-wheel-label" style="transform:rotate(240deg) translate(32px,-50%)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><polyline points="12 10 12 12 13.5 13"/><path d="M9 3h6l-1 4h-4z"/><path d="M9 21h6l-1-4h-4z"/></svg><br>Watch</div>
+      <div class="xmas-wheel-label" style="transform:rotate(-72deg) translate(46px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><br>Mobile</div>
+      <div class="xmas-wheel-label" style="transform:rotate(-36deg) translate(46px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><br>Laptop</div>
+      <div class="xmas-wheel-label" style="transform:rotate(0deg) translate(46px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="6" y1="10" x2="18" y2="10"/><line x1="9" y1="6" x2="9" y2="8"/><line x1="9" y1="13" x2="9" y2="16"/></svg><br>Fridge</div>
+      <div class="xmas-wheel-label" style="transform:rotate(36deg) translate(44px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><line x1="7" y1="5" x2="7.01" y2="5"/><line x1="10" y1="5" x2="10.01" y2="5"/></svg><br>Washing<br>Machine</div>
+      <div class="xmas-wheel-label" style="transform:rotate(72deg) translate(46px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="9" rx="2"/><path d="M6 15v1m6-1v2m6-2v1"/><path d="M5 10h14"/></svg><br>Split AC</div>
+      <div class="xmas-wheel-label" style="transform:rotate(108deg) translate(46px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 9H8L7 3z"/><rect x="6" y="12" width="12" height="9" rx="2"/><circle cx="12" cy="16.5" r="1.5"/></svg><br>Mixer<br>Grinder</div>
+      <div class="xmas-wheel-label" style="transform:rotate(144deg) translate(46px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="11" rx="2"/><line x1="19" y1="10" x2="21" y2="10"/><line x1="19" y1="15" x2="21" y2="15"/><path d="M12 9l-2 4h3l-2 3"/></svg><br>Inverter &amp;<br>Battery</div>
+      <div class="xmas-wheel-label" style="transform:rotate(180deg) translate(46px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="12" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><br>4K Smart<br>TV</div>
+      <div class="xmas-wheel-label" style="transform:rotate(216deg) translate(46px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff3c4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><br>Spin Again</div>
+      <div class="xmas-wheel-label" style="transform:rotate(252deg) translate(44px,-50%)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><br>₹50,000<br>Cash</div>
     </div>
     <div class="xmas-wheel-hub">🎅</div>
     <div id="xmasLockOverlay" class="xmas-lock-overlay">
@@ -825,8 +834,12 @@ textarea:focus{outline:1px solid var(--g)}
     <span class="xmas-prize-chip">💻 Laptop</span>
     <span class="xmas-prize-chip">🧊 Fridge</span>
     <span class="xmas-prize-chip">🧺 Washing Machine</span>
-    <span class="xmas-prize-chip">🌀 Fan</span>
-    <span class="xmas-prize-chip">⌚ Watch</span>
+    <span class="xmas-prize-chip">❄️ Split AC</span>
+    <span class="xmas-prize-chip">🥤 Mixer Grinder</span>
+    <span class="xmas-prize-chip">🔋 Inverter &amp; Battery</span>
+    <span class="xmas-prize-chip">📺 4K Smart TV</span>
+    <span class="xmas-prize-chip">🔁 Spin Again</span>
+    <span class="xmas-prize-chip" style="border-color:var(--g);background:rgba(184,134,11,0.35);color:#fff">💵 ₹50,000 Cash</span>
   </div>
   <button id="xmasSpinBtn" type="button" class="btn" style="margin-top:0" onclick="handleXmasSpin()">🔒 LOCKED — OPENS 25 DEC</button>
   <p id="xmasSpinResult" class="muted" style="margin:8px 0 0;font-size:12px">Event spins unlock automatically on Christmas Day (12:00 AM IST).</p>
@@ -5369,7 +5382,7 @@ function getAutoReplyText(msgText) {
   if (hasAny(['spin', 'speen', 'wheel', 'christmas', 'xmas', '25 dec', 'laptop', 'fridge', 'washing', 'fan', 'watch', 'prize', 'delivery', 'address', 'adress', 'order', 'flipkart', 'amazon'])) {
     return header +
       '🎄 Christmas Prize Spin & Delivery Info:\n' +
-      '• Prizes: Mobile, Laptop, Fridge, Washing Machine, Fan & Watch.\n' +
+      '• Prizes: Mobile, Laptop, Fridge, Washing Machine, Split AC, Mixer Grinder, Inverter & Battery, 4K Smart TV, Spin Again & ₹50,000 Cash.\n' +
       '• Status: Locked with live countdown — unlocks automatically on 25 Dec 2026 (12:00 AM IST).\n' +
       '• Delivery Address: Open the Home tab → scroll under the Spin Wheel → tap "DELIVERY ADDRESS FOR PRIZE ORDER" to enter Name, Mobile, Alt Mobile, Pincode & full address.\n' +
       '• Track status right there: PENDING → ORDERED → DELIVERED.' +
@@ -5858,8 +5871,19 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
   }
 
   const UNLOCK_MS = new Date('2026-12-25T00:00:00+05:30').getTime();
-  const PRIZES = ['📱 Mobile', '💻 Laptop', '🧊 Fridge', '🧺 Washing Machine', '🌀 Fan', '⌚ Watch'];
-  const SEG_ANGLES = [30, 90, 150, 210, 270, 330];
+  const PRIZES = [
+    '📱 Mobile',
+    '💻 Laptop',
+    '🧊 Fridge',
+    '🧺 Washing Machine',
+    '❄️ Split AC',
+    '🥤 Mixer Grinder',
+    '🔋 Inverter & Battery',
+    '📺 4K Smart TV',
+    '🔁 Spin Again',
+    '💵 ₹50,000 Cash Reward'
+  ];
+  const SEG_ANGLES = [18, 54, 90, 126, 162, 198, 234, 270, 306, 342];
   let _xmasSpinning = false;
   let _xmasRot = 0;
 
@@ -5880,10 +5904,21 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
     } else {
       if (overlay) overlay.classList.add('hidden');
       let saved = '';
-      try { saved = localStorage.getItem('astra_xmas_spin_2026') || ''; } catch (_) {}
-      if (saved) {
+      let bonus = '';
+      try {
+        saved = localStorage.getItem('astra_xmas_spin_2026') || '';
+        bonus = localStorage.getItem('astra_xmas_bonus_2026') || '';
+      } catch (_) {}
+      if (bonus === '1' && !saved) {
+        if (btn && !_xmasSpinning) { btn.textContent = '🔁 SPIN AGAIN (FREE)'; btn.disabled = false; btn.style.opacity = '1'; }
+        if (res && !_xmasSpinning) res.innerHTML = '🎉 Bonus unlocked! You got <strong class="gold">1 Free Extra Spin</strong>. Tap SPIN AGAIN!';
+      } else if (saved) {
         if (btn) { btn.textContent = '🎁 SPIN COMPLETED'; btn.disabled = true; btn.style.opacity = '0.65'; }
-        if (res && !_xmasSpinning) res.innerHTML = '🎉 Your Christmas Spin result: <strong class="gold">' + saved + '</strong> (Event prize subject to AstraGaming terms).';
+        if (res && !_xmasSpinning) {
+          res.innerHTML = saved.includes('50,000')
+            ? '🎉 Grand Prize Result: <strong class="gold">' + saved + '</strong> — Contact Support with your User ID to claim (Subject to AstraGaming terms).'
+            : '🎉 Your Christmas Spin result: <strong class="gold">' + saved + '</strong> (Event prize subject to AstraGaming terms).';
+        }
       } else {
         if (btn && !_xmasSpinning) { btn.textContent = '🎄 SPIN NOW!'; btn.disabled = false; btn.style.opacity = '1'; }
         if (res && !_xmasSpinning) res.textContent = '🎅 Merry Christmas! Tap SPIN NOW to try your luck (1 spin per device).';
@@ -5922,8 +5957,22 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
     setTimeout(() => {
       _xmasSpinning = false;
       const prize = PRIZES[winIdx];
-      try { localStorage.setItem('astra_xmas_spin_2026', prize); } catch (_) {}
-      if (res) res.innerHTML = '🎉 Congratulations! You landed on <strong class="gold">' + prize + '</strong> (Subject to AstraGaming event terms).';
+      if (winIdx === 8) {
+        try { localStorage.setItem('astra_xmas_bonus_2026', '1'); } catch (_) {}
+        if (res) res.innerHTML = '🔁 You landed on <strong class="gold">Spin Again</strong>! You get 1 FREE extra spin!';
+        if (btn) { btn.textContent = '🔁 SPIN AGAIN (FREE)'; btn.disabled = false; btn.style.opacity = '1'; }
+        if (typeof showAstraToast === 'function') showAstraToast('🔁 Spin Again!', 'You got 1 Free Extra Spin!');
+        return;
+      }
+      try {
+        localStorage.removeItem('astra_xmas_bonus_2026');
+        localStorage.setItem('astra_xmas_spin_2026', prize);
+      } catch (_) {}
+      if (res) {
+        res.innerHTML = winIdx === 9
+          ? '🎉 Grand Winner! You landed on <strong class="gold">' + prize + '</strong> — Contact Support with your User ID to claim (Subject to AstraGaming event terms).'
+          : '🎉 Congratulations! You landed on <strong class="gold">' + prize + '</strong> (Subject to AstraGaming event terms).';
+      }
       if (btn) { btn.textContent = '🎁 SPIN COMPLETED'; btn.disabled = true; btn.style.opacity = '0.65'; }
       if (typeof showAstraToast === 'function') showAstraToast('🎁 Christmas Spin!', 'You landed on ' + prize);
     }, 4350);
@@ -5959,7 +6008,9 @@ function hydrateXmasAddrForm() {
   if (prizeLbl) {
     const showPrize = (c && c.prize) || spinPrize;
     prizeLbl.textContent = showPrize
-      ? ('Prize: ' + showPrize)
+      ? (showPrize.includes('50,000')
+          ? 'Prize: ' + showPrize + ' (No shipping needed — contact Support with your User ID to claim.)'
+          : 'Prize: ' + showPrize)
       : 'Prize: Will attach automatically after 25 Dec spin';
   }
   if (!c) return;
@@ -6144,11 +6195,15 @@ setInterval(() => {
   if (typeof renderXmasSavedAddress === 'function') renderXmasSavedAddress();
 }, 3000);
 
-// === CHRISTMAS RINGTONE (REAL christmas.mp3 — ALWAYS ON BY DEFAULT PER VISIT) ===
+// === CHRISTMAS RINGTONE (WEB AUDIO API — NO ANDROID CHROME MEDIA NOTIFICATION) ===
 (function initXmasRingtone() {
   let mutedThisSession = false;
   let playing = false;
-  const audio = document.getElementById('xmasAudioEl');
+  let ctx = null;
+  let gainNode = null;
+  let sourceNode = null;
+  let audioBuffer = null;
+  let loadingPromise = null;
 
   function updateBtn() {
     const b = document.getElementById('xmasMusicBtn');
@@ -6158,19 +6213,78 @@ setInterval(() => {
     b.innerHTML = isOn ? '🎵 <span>Music ON</span>' : '🔇 <span>Muted</span>';
   }
 
-  function tryPlay() {
-    if (!audio || mutedThisSession) return;
-    audio.volume = 0.45;
-    const pr = audio.play();
-    if (pr && typeof pr.then === 'function') {
-      pr.then(() => {
-        playing = true;
-        updateBtn();
-      }).catch(() => {
-        // Browser autoplay blocked until first user tap/click (e.g. Login tap)
-        playing = false;
-        updateBtn();
+  function ensureContext() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      ctx = new AudioCtx();
+      gainNode = ctx.createGain();
+      gainNode.gain.value = 0.45;
+      gainNode.connect(ctx.destination);
+    }
+    return ctx;
+  }
+
+  function loadBuffer() {
+    if (audioBuffer) return Promise.resolve(audioBuffer);
+    if (loadingPromise) return loadingPromise;
+    const c = ensureContext();
+    if (!c) return Promise.resolve(null);
+    loadingPromise = fetch('./mixkit-christmas-gifts-862.mp3')
+      .then(res => {
+        if (!res.ok) throw new Error('MP3 load failed');
+        return res.arrayBuffer();
+      })
+      .then(arr => c.decodeAudioData(arr))
+      .then(buf => {
+        audioBuffer = buf;
+        return buf;
+      })
+      .catch(() => {
+        loadingPromise = null;
+        return null;
       });
+    return loadingPromise;
+  }
+
+  function stopSource() {
+    if (sourceNode) {
+      try { sourceNode.stop(); } catch (_) {}
+      try { sourceNode.disconnect(); } catch (_) {}
+      sourceNode = null;
+    }
+    playing = false;
+  }
+
+  async function tryPlay() {
+    if (mutedThisSession) return;
+    const c = ensureContext();
+    if (!c) return;
+    try {
+      if (c.state === 'suspended') {
+        await c.resume();
+      }
+      if (c.state !== 'running') {
+        updateBtn();
+        return;
+      }
+      const buf = await loadBuffer();
+      if (!buf || mutedThisSession) {
+        updateBtn();
+        return;
+      }
+      stopSource();
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(gainNode);
+      src.start(0);
+      sourceNode = src;
+      playing = true;
+      updateBtn();
+    } catch (_) {
+      playing = false;
+      updateBtn();
     }
   }
 
@@ -6178,8 +6292,10 @@ setInterval(() => {
     if (ev && ev.stopPropagation) ev.stopPropagation();
     mutedThisSession = !mutedThisSession;
     if (mutedThisSession) {
-      if (audio) audio.pause();
-      playing = false;
+      stopSource();
+      if (ctx && ctx.state === 'running') {
+        ctx.suspend().catch(() => {});
+      }
     } else {
       tryPlay();
     }
@@ -6188,9 +6304,8 @@ setInterval(() => {
 
   // Start ON by default whenever user opens or logs in
   updateBtn();
-  tryPlay();
 
-  // Trigger immediately on first tap/click anywhere (like Login button) if autoplay was blocked
+  // Trigger immediately on first tap/click anywhere (like Login button)
   function onFirstTap() {
     if (!mutedThisSession && !playing) tryPlay();
     document.removeEventListener('pointerdown', onFirstTap);
