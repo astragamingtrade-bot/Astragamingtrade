@@ -1301,6 +1301,12 @@ QR image not available.
 <section id="withdrawalHistory" class="panel hidden">
 <h1>WITHDRAWAL HISTORY</h1>
 <p class="muted">Your withdrawal transaction records.</p>
+<div class="grid" style="margin:10px 0 14px;gap:8px">
+  <button type="button" class="btn" id="userWdFlt_ACCEPTED" style="margin-top:0;padding:10px 8px;font-size:12px" onclick="setUserWdFilter('ACCEPTED')">ACCEPTED (0)</button>
+  <button type="button" class="btn secondary" id="userWdFlt_SUCCESSFUL" style="margin-top:0;padding:10px 8px;font-size:12px" onclick="setUserWdFilter('SUCCESSFUL')">SUCCESSFUL (0)</button>
+  <button type="button" class="btn secondary" id="userWdFlt_CANCELLED" style="margin-top:0;padding:10px 8px;font-size:12px" onclick="setUserWdFilter('CANCELLED')">CANCELLED (0)</button>
+  <button type="button" class="btn secondary" id="userWdFlt_REJECTED" style="margin-top:0;padding:10px 8px;font-size:12px" onclick="setUserWdFilter('REJECTED')">REJECTED (0)</button>
+</div>
 <div id="withdrawalList"></div>
 <button class="btn secondary" onclick="show('account')">
 ← BACK TO ACCOUNT
@@ -4374,6 +4380,12 @@ function renderWithdrawalStepTracker(item) {
   `;
 }
 
+let userWdFilter = 'ACCEPTED';
+window.setUserWdFilter = function(flt) {
+  userWdFilter = flt;
+  renderWithdrawals();
+};
+
 function renderWithdrawals() {
   const hWd = document.getElementById('homeTotalWithdrawn');
   if (hWd) {
@@ -4403,12 +4415,45 @@ function renderWithdrawals() {
     alertBox.classList.add('hidden');
   }
 
+  const isBucket = (item, bucket) => {
+    const st = String(item.status || '').toUpperCase();
+    if (bucket === 'ACCEPTED') return st === 'ACCEPTED' || st === 'PROCESSING';
+    if (bucket === 'SUCCESSFUL') return st === 'SUCCESSFUL';
+    if (bucket === 'CANCELLED') return st === 'CANCELLED' || st === 'CANCEL REQUESTED';
+    if (bucket === 'REJECTED') return st === 'REJECTED';
+    return true;
+  };
+  const buckets = ['ACCEPTED', 'SUCCESSFUL', 'CANCELLED', 'REJECTED'];
+  const bucketLabels = {
+    ACCEPTED: 'ACCEPTED',
+    SUCCESSFUL: 'SUCCESSFUL',
+    CANCELLED: 'CANCELLED',
+    REJECTED: 'REJECTED'
+  };
+  buckets.forEach(b => {
+    const btn = document.getElementById('userWdFlt_' + b);
+    if (!btn) return;
+    const cnt = withdrawalItems.filter(w => isBucket(w, b)).length;
+    btn.textContent = `${bucketLabels[b]} (${cnt})`;
+    if (userWdFilter === b) {
+      btn.classList.remove('secondary');
+    } else {
+      btn.classList.add('secondary');
+    }
+  });
+
   if (withdrawalItems.length === 0) {
     list.innerHTML = '<p class="muted center">No withdrawal records yet.</p>';
     return;
   }
 
-  list.innerHTML = withdrawalItems.map(item => {
+  const filteredWd = withdrawalItems.filter(item => isBucket(item, userWdFilter));
+  if (filteredWd.length === 0) {
+    list.innerHTML = `<p class="muted center">No ${userWdFilter.toLowerCase()} withdrawals found.</p>`;
+    return;
+  }
+
+  list.innerHTML = filteredWd.map(item => {
     let tagClass = 'processingTag';
     let extraNote = '';
     if (item.status === 'ACCEPTED') {
