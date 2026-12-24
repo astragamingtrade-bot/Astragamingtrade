@@ -5552,11 +5552,20 @@ window.deleteChatMessage = async function(uid, msgId) {
 };
 
 function getAutoReplyText(msgText) {
-  const t = String(msgText || '').toLowerCase().trim();
-  const hasAny = (arr) => arr.some(k => t.includes(k));
+  const raw = String(msgText || '').toLowerCase().trim();
+  const t = raw.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const compact = t.replace(/\s+/g, '');
+  const hasAny = (arr) => arr.some(k => t.includes(k) || (k.length >= 4 && compact.includes(k.replace(/\s+/g, ''))));
+  const isExactShort = (arr) => arr.some(k => t === k || t.startsWith(k + ' '));
+
+  const wBal = (typeof userData !== 'undefined' && userData) ? Number(userData.withdrawWallet || 0).toLocaleString('en-IN') : '0';
+  const pBal = (typeof userData !== 'undefined' && userData) ? Number(userData.packageWallet || 0).toLocaleString('en-IN') : '0';
+  const firstName = (typeof userData !== 'undefined' && userData && userData.name) ? String(userData.name).split(' ')[0] : 'Member';
+
+  // === VISIBLE QUICK-BUTTON TOPICS (7 OPTIONS) ===
 
   // 1. Active Member Benefits
-  if (hasAny(['active member benefit', 'member benefit', 'membership benefit', 'membership pass', 'active pass', 'premium pass', 'benifit'])) {
+  if (hasAny(['active member benefit', 'member benefit', 'membership benefit', 'membership pass', 'active pass', 'premium pass', 'benifit', 'benifits', 'membeship', 'mambership'])) {
     return '👑 Active Member Benefits:\n\n' +
       '• Active Pass (₹500): Up to ₹50,000/day withdrawal limit, 24-hour payout after acceptance, and Christmas Prize Spin access.\n' +
       '• Premium Pass (₹1,000): Up to ₹1,00,000/day withdrawal limit, 24-hour Normal or Priority Fast Withdrawal, Christmas Prize Spin access, and VIP Priority Support.\n\n' +
@@ -5565,7 +5574,7 @@ function getAutoReplyText(msgText) {
   }
 
   // 2. GST Deduction & Payout Timing
-  if (hasAny(['gst', 'payout timing', 'tax', 'deduction', 'cut'])) {
+  if (hasAny(['gst', 'payout timing', 'tax', 'deduction', 'gst cut', 'g s t'])) {
     return '🧾 GST Deduction & Payout Timing:\n\n' +
       '• ₹1 to ₹10,000: 24% GST\n' +
       '• ₹10,001 and above: 18% GST\n' +
@@ -5576,16 +5585,26 @@ function getAutoReplyText(msgText) {
       '• Premium Pass (₹1,000): ₹1,00,000/day — 24 hours (Normal) or Priority Fast Withdrawal\n— Team AstraGaming';
   }
 
-  // 3. How to Pay / Deposit & Screenshot
-  if (hasAny(['how to pay', 'deposit', 'add money', 'payment', 'qr', 'navi', 'upi', 'screenshot'])) {
+  // 3. Fast Withdrawal Process (HIDDEN AUTO-REPLY, typo-tolerant)
+  if (hasAny(['fast withdrawal', 'fast widrawl', 'fast withdrwal', 'fast withdraw', 'fst withdrawal', 'fast payout', 'instant withdrawal', 'turant withdrawal', 'jaldi withdrawal', 'priority payout', 'express withdrawal', 'fast prosess', 'fast process'])) {
+    return '⚡ Fast Withdrawal Process:\n\n' +
+      '1. Fast Withdrawal is available for Premium Pass (₹1,000) members (up to ₹1,00,000/day limit).\n' +
+      '2. Go to Account → Withdraw Funds.\n' +
+      '3. Select "Fast Withdrawal", enter your amount, check the GST preview, and tap WITHDRAW.\n' +
+      '4. Once accepted, your request enters the Priority Payout queue and is processed ahead of normal requests.\n\n' +
+      'Need to upgrade? Tap Account → ☰ Menu → Membership Pass.\n— Team AstraGaming';
+  }
+
+  // 4. How to Pay / Deposit & Screenshot
+  if (hasAny(['how to pay', 'deposit', 'diposit', 'deposite', 'add money', 'add mony', 'paymnt', 'payment kaise', 'qr', 'navi', 'upi', 'screenshot', 'screanshot', 'ss bhej'])) {
     return '💳 How to Pay (Add Money):\n\n' +
       '1. Go to Account → Add Money.\n' +
       '2. Choose your amount (₹500 / ₹800 / ₹1,000 / ₹1,500 / ₹2,000 or custom) and pay via Navi (use the Download Navi link if you don’t have the app), Copy UPI ID, or scan the QR Code.\n' +
       '3. After completing payment, tap the 📷 icon here in Live Support Chat and send your payment screenshot for quick verification.\n— Team AstraGaming';
   }
 
-  // 4. Withdrawal Status & Cancel
-  if (hasAny(['withdrawal status', 'withdraw status', 'cancel withdrawal', 'my withdrawal'])) {
+  // 5. Withdrawal Status & Cancel
+  if (hasAny(['withdrawal status', 'withdraw status', 'cancel withdrawal', 'my withdrawal', 'widrawl status', 'withdrwal', 'widrawal', 'cancel kaise'])) {
     return '🏦 Withdrawal Status & Cancel:\n\n' +
       '• Go to Account → Withdrawal History to view all 4 tabs: ACCEPTED, SUCCESSFUL, CANCELLED, and REJECTED.\n' +
       '• Each accepted request shows a live payout countdown.\n' +
@@ -5593,7 +5612,7 @@ function getAutoReplyText(msgText) {
   }
 
   // 6. Invite Friends & Rewards
-  if (hasAny(['invite', 'referral', 'invite & reward', 'invite reward'])) {
+  if (hasAny(['invite', 'invit', 'referral', 'referal', 'reffer', 'share link', 'invite reward', 'invite award'])) {
     return '🤝 Invite Friends & Rewards:\n\n' +
       '• Go to Account → Invite Friends to copy or share your personal invite link.\n' +
       '• Everyone who signs up using your link is automatically tracked under your User ID.\n' +
@@ -5601,7 +5620,7 @@ function getAutoReplyText(msgText) {
   }
 
   // 7. Bank Details Change
-  if (hasAny(['bank change', 'change bank', 'update bank', 'bank details'])) {
+  if (hasAny(['bank change', 'change bank', 'update bank', 'bank details', 'bank ditails', 'bank account change', 'ifsc', 'wrong bank', 'galat bank'])) {
     return '📝 Update Bank Details:\n\n' +
       'If you need to update your saved bank account, please reply here with:\n' +
       '• Your 10-digit User ID\n' +
@@ -5613,13 +5632,75 @@ function getAutoReplyText(msgText) {
   }
 
   // 8. Redeem Award Code
-  if (hasAny(['redeem code', 'award code', 'gift code'])) {
+  if (hasAny(['redeem code', 'redem code', 'redim code', 'award code', 'gift code', 'promo code'])) {
     return '🎁 Redeem Award Code:\n\n' +
       '• Go to Account → Redeem Award Code.\n' +
       '• Enter your code and tap REDEEM — the award balance is credited directly to your Withdraw Wallet.\n— Team AstraGaming';
   }
 
-  // 9. Everything else -> personal Admin reply
+  // === HIDDEN SMART REPLIES (NO UI BUTTONS, TYPO-TOLERANT) ===
+
+  // H1. Live Balance / Wallet Check
+  if (hasAny(['balance', 'balence', 'balanc', 'walet', 'wallet', 'kitna paisa', 'kitna pessa', 'kitna rup', 'mera paisa', 'my money'])) {
+    return `💰 Your Live Wallet Balance:\n\n• Withdraw Wallet: ₹${wBal}\n• Package Wallet: ₹${pBal}\n\nFor detailed records, check the Account tab.\n— Team AstraGaming`;
+  }
+
+  // H2. Payment Sent / Screenshot Confirmation
+  if (hasAny(['payment done', 'pay done', 'paid', 'pay kar diya', 'pay kr diya', 'bhej diya', 'paisa bhej', 'money sent', 'payment sent', 'transfar', 'transferred'])) {
+    return '✅ Thank you for updating us! If you haven’t already, please send a clear payment screenshot using the 📷 icon. Our Admin will verify it and update your wallet shortly.\n— Team AstraGaming';
+  }
+
+  // H3. Password / Login Issue
+  if (hasAny(['password', 'pasword', 'passward', 'paswrd', 'forgot', 'forget', 'login issue', 'login problem', 'log in nahi', 'otp nahi'])) {
+    return '🔐 Login / Password Help:\n\nTap "Forgot Password?" on the Login screen and enter your registered email to receive a reset link. If you still need help, reply with your registered email address.\n— Team AstraGaming';
+  }
+
+  // H4. Sunday / Holiday / Delay / When will payout arrive
+  if (hasAny(['sunday', 'holiday', 'late', 'delay', 'nahi aaya', 'ni aaya', 'kab aayega', 'kab ayega', 'kb aayega', 'kb ayega', 'kitna time', 'kitni der'])) {
+    return '⏳ Payout Timing Update:\n\nBanks are closed on Sundays & bank holidays, so settlements resume on the next working day. Please check Account → Withdrawal History for your live countdown and Admin notes. Our Admin will also follow up with you personally shortly.\n— Team AstraGaming';
+  }
+
+  // H5. Good Morning
+  if (hasAny(['good morning', 'gud morning', 'gd morning', 'good mrng', 'gud mrng', 'gd mrng', 'good mornng', 'good mornig', 'subh prabhat']) || isExactShort(['gm', 'g m'])) {
+    return `🌅 Good Morning, ${firstName}! Hope you have a great day ahead. How can we help you today?\n— Team AstraGaming`;
+  }
+
+  // H6. Good Afternoon
+  if (hasAny(['good afternoon', 'gud afternoon', 'gd afternoon', 'good aftrnoon', 'gud aftrnoon', 'good aftrn', 'good afternon']) || isExactShort(['ga', 'g a'])) {
+    return `☀️ Good Afternoon, ${firstName}! How can we assist you today?\n— Team AstraGaming`;
+  }
+
+  // H7. Good Evening
+  if (hasAny(['good evening', 'gud evening', 'gd evening', 'good evng', 'gud evng', 'gd evng', 'good evning', 'good eveing']) || isExactShort(['ge', 'g e'])) {
+    return `🌆 Good Evening, ${firstName}! Let us know how we can help you today.\n— Team AstraGaming`;
+  }
+
+  // H8. Good Night
+  if (hasAny(['good night', 'gud night', 'gd night', 'good nite', 'gud nite', 'good n8', 'gud n8', 'gdn8', 'good ny8', 'good nyt', 'gud nyt', 'shubh ratri', 'shab bakhair']) || isExactShort(['gn', 'g n', 'gdn'])) {
+    return `🌙 Good Night, ${firstName}! Sweet dreams — our Admin will assist you first thing in the morning if needed.\n— Team AstraGaming`;
+  }
+
+  // H9. Thank You
+  if (hasAny(['thank you', 'thankyou', 'thank u', 'thanku', 'thanks', 'thnks', 'thnx', 'thanx', 'thx', 'tnx', 'tq', 'shukriya', 'shukria', 'dhanyawad', 'dhanyabad']) || isExactShort(['ty'])) {
+    return `You’re most welcome, ${firstName}! 😊 Always happy to help.\n— Team AstraGaming`;
+  }
+
+  // H10. Sorry / Mistake
+  if (hasAny(['sorry', 'sory', 'srry', 'maaf', 'galti', 'glti', 'mistake'])) {
+    return 'No worries at all! 😊 Please let us know how we can help you.\n— Team AstraGaming';
+  }
+
+  // H11. Hi / Hello / Salam / Namaste
+  if (/^(hi+|hlo+|helo+|hello+|hey+|hy+|hii+|namaste|namaskar|salam|salaam|assalam|kaise ho|kya haal|kya hal)[!.?\s]*$/i.test(t)) {
+    return `👋 Hello, ${firstName}! Welcome to AstraGaming Support. You can tap any quick button above, or just type your message and our Admin will reply personally shortly.\n— Team AstraGaming`;
+  }
+
+  // H12. Short OK / Done / Noted
+  if (/^(ok+|okay+|k|kk|theek|thik|thk|acha|accha|done|noted|samajh|smjh|fine|sure|hmm+)[!.?\s]*$/i.test(t)) {
+    return 'Great! 😊 Feel free to message us anytime if you need help.\n— Team AstraGaming';
+  }
+
+  // Fallback -> personal Admin reply
   return 'Thank you for your message! Our Admin will reply to you personally very soon.\n— Team AstraGaming';
 }
 
