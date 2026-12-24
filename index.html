@@ -1342,10 +1342,9 @@ astragamingtrade@gmail.com
     <button type="button" onclick="clearSupportImage()" style="background:#2a1111;border:1px solid var(--red);color:#fff;border-radius:8px;padding:4px 9px;cursor:pointer">✕</button>
   </div>
   <div class="chat-quick-row">
-    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('deposit')">💰 Deposit Help</button>
-    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('withdraw')">🏦 Withdrawal Help</button>
-    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('packages')">📦 Packages Info</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('benefits')">👑 Active Member Benefits</button>
     <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('gst')">🧾 GST &amp; Timing</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('pay')">💳 How to Pay</button>
   </div>
   <div class="chat-input-row">
     <input type="file" id="supportImgInput" accept="image/*" class="hidden" onchange="onSupportImagePicked(event)">
@@ -5550,196 +5549,46 @@ window.deleteChatMessage = async function(uid, msgId) {
 
 function getAutoReplyText(msgText) {
   const t = String(msgText || '').toLowerCase().trim();
-  const tier = getUserTier();
-  const uidCode = userData.userCode || '-';
-  const isVip = tier === 'premium';
-  const isActive = tier === 'active';
-  const wBal = Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
-  const pBal = Number(userData.packageWallet || 0).toLocaleString('en-IN');
-  const activeWds = (Array.isArray(withdrawalItems) ? withdrawalItems : []).filter(w =>
-    w.status === 'PROCESSING' || w.status === 'ACCEPTED' || w.status === 'CANCEL REQUESTED'
-  );
   const hasAny = (arr) => arr.some(k => t.includes(k));
 
-  const header = isVip
-    ? `👑 AstraGaming VIP Assistant (ID: ${uidCode})\n`
-    : (isActive ? `🛡️ AstraGaming Smart Support (ID: ${uidCode})\n` : `🤖 AstraGaming Smart Support (ID: ${uidCode})\n`);
-
-  const footer = isVip
-    ? '\n\n⚡ VIP Priority: Admin has been alerted and will reply personally shortly.'
-    : '\n\n📩 Our Admin team has also received your message and will reply personally if needed.';
-
-  // 1. Greetings
-  if (/^(hi|hii+|hello|hey+|hlo|hy+|namaste|salam|assalam|good morning|good afternoon|good evening|kaise ho|kya haal)[!.?\s]*$/i.test(t)) {
-    return header +
-      `Hello ${userData.name || 'Member'}! How can I help you today?\n` +
-      'You can ask me about:\n' +
-      '• Withdrawal status, delays & cancel\n' +
-      '• Add Money / QR & payment screenshot\n' +
-      '• Christmas Prize Spin (25 Dec) & Delivery Address\n' +
-      '• Balance, GST slabs, Packages & Redeem Codes' +
-      footer;
+  // 1. Active Member Benefits
+  if (hasAny(['active member benefit', 'member benefit', 'membership benefit', 'membership pass', 'active pass', 'premium pass', 'benifit'])) {
+    return '👑 Active Member Benefits:\n\n' +
+      '• Active Pass (₹500): Up to ₹50,000/day withdrawal limit, 24-hour payout after acceptance, and Christmas Prize Spin access.\n' +
+      '• Premium Pass (₹1,000): Up to ₹1,00,000/day withdrawal limit, 24-hour Normal or Priority Fast Withdrawal, Christmas Prize Spin access, and VIP Priority Support.\n\n' +
+      '• Free User: Up to ₹10,000/day limit, 72-hour payout, and no event spin access.\n\n' +
+      'To activate, go to Account → ☰ Menu → Membership Pass.\n— Team AstraGaming';
   }
 
-  // 2. Balance / Wallet Live Check
-  if (hasAny(['balance', 'wallet', 'kitna paisa', 'kitna pessa', 'my money', 'meri wallet', 'balence'])) {
-    return header +
-      '💰 Your Live Wallet Summary:\n' +
-      `• Withdraw Wallet: ₹${wBal}\n` +
-      `• Package Wallet: ₹${pBal}\n` +
-      `• Active Withdrawals: ${activeWds.length}\n` +
-      `• Plan: ${isVip ? '👑 Premium Pass' : (isActive ? '🛡️ Active Pass' : 'Free User')}` +
-      footer;
+  // 2. GST Deduction & Payout Timing
+  if (hasAny(['gst', 'payout timing', 'tax', 'deduction', 'cut'])) {
+    return '🧾 GST Deduction & Payout Timing:\n\n' +
+      '• ₹1 to ₹10,000: 24% GST\n' +
+      '• ₹10,001 and above: 18% GST\n' +
+      '(GST is deducted automatically, and the net payable amount is shown before you submit.)\n\n' +
+      '⏱️ Payout Timing & Daily Limits:\n' +
+      '• Free Users: ₹10,000/day — 72 hours after acceptance\n' +
+      '• Active Pass (₹500): ₹50,000/day — 24 hours after acceptance\n' +
+      '• Premium Pass (₹1,000): ₹1,00,000/day — 24 hours (Normal) or Priority Fast Withdrawal\n— Team AstraGaming';
   }
 
-  // 3. Christmas Prize Spin / Delivery Address
-  if (hasAny(['spin', 'speen', 'wheel', 'christmas', 'xmas', '25 dec', 'laptop', 'fridge', 'washing', 'fan', 'watch', 'prize', 'delivery', 'address', 'adress', 'order', 'flipkart', 'amazon'])) {
-    return header +
-      '🎄 Christmas Prize Spin & Delivery Info:\n' +
-      '• Prizes: Mobile, Laptop, Fridge, Washing Machine, Split AC, Mixer Grinder, Inverter & Battery, 4K Smart TV, Spin Again & ₹50,000 Cash.\n' +
-      '• Status: Locked with live countdown — unlocks automatically on 25 Dec 2026 (12:00 AM IST).\n' +
-      '• Delivery Address: Open the Home tab → scroll under the Spin Wheel → tap "DELIVERY ADDRESS FOR PRIZE ORDER" to enter Name, Mobile, Alt Mobile, Pincode & full address.\n' +
-      '• Track status right there: PENDING → ORDERED → DELIVERED.' +
-      footer;
+  // 3. How to Pay / Deposit & Screenshot
+  if (hasAny(['how to pay', 'deposit', 'add money', 'payment', 'qr', 'navi', 'upi', 'screenshot'])) {
+    return '💳 How to Pay (Add Money):\n\n' +
+      '1. Go to Account → Add Money.\n' +
+      '2. Choose your amount (₹500 / ₹800 / ₹1,000 / ₹1,500 / ₹2,000 or custom) and pay via Navi (use the Download Navi link if you don’t have the app), Copy UPI ID, or scan the QR Code.\n' +
+      '3. After completing payment, tap the 📷 icon here in Live Support Chat and send your payment screenshot for quick verification.\n— Team AstraGaming';
   }
 
-  // 4. Sunday / Holiday / Investigation / Temporary Pause / Delay
-  if (hasAny(['sunday', 'holiday', 'bank band', 'bank closed', 'investigation', 'hold', 'late', 'delay', '5 day', '5 din', 'nahi aaya', 'ni aaya', 'kab aayega', 'kab ayega'])) {
-    return header +
-      '⏳ Payout Timing & Delay Help:\n' +
-      '• Banks are closed on Sundays & bank holidays — settlements resume on the next working day.\n' +
-      '• If a withdrawal is delayed over 5 days, please cancel and resubmit your request so it enters the fresh queue (should credit within 48h once accepted).\n' +
-      `• You currently have ${activeWds.length} active withdrawal(s). Check Account → Withdrawal History for your 3-step tracker & live Admin Notes.` +
-      footer;
-  }
-
-  // 5. Cancel Withdrawal / Refund
-  if (hasAny(['cancel', 'cencel', 'refund', 'wapas', 'reject'])) {
-    return header +
-      '🔄 Cancel / Refund Guide:\n' +
-      '1. Go to Account → Withdrawal History.\n' +
-      '2. Tap CANCEL WITHDRAWAL (if PROCESSING) or REQUEST CANCEL (if ACCEPTED).\n' +
-      '3. Confirm inside the popup window.\n' +
-      '• Cancelled PROCESSING requests return immediately to your Withdraw Wallet.' +
-      footer;
-  }
-
-  // 6. Deposit / Add Money / QR Locked / Screenshot
-  if (hasAny(['deposit', 'add money', 'recharge', 'qr', 'upi', 'payment', 'paid', 'screenshot', 'utr', 'ss', 'add kiya', 'pay kiya', 'lock'])) {
-    return header +
-      '💰 Add Money / Deposit Guide:\n' +
-      '1. Go to Account → Package Wallet → Add Money.\n' +
-      '2. If the QR shows "Temporarily Locked — Under Verification", please wait until verification completes.\n' +
-      '3. After paying via the live QR, tap 📷 below to send a clear payment screenshot (showing UTR/TXN ID, amount & date/time).\n' +
-      '• Balance is credited to your Package Wallet after Admin verification.' +
-      footer;
-  }
-
-  // 7. Withdrawal Status & Limits
-  if (hasAny(['withdraw', 'withdrawal', 'pessa', 'paisa', 'payout', 'pending', 'accepted', 'fast'])) {
-    const activeLine = activeWds.length > 0
-      ? `• Live Active Requests: ${activeWds.length} (check 3-step tracker in Account → Withdrawal History).\n`
-      : '';
-    if (isVip) {
-      return header +
-        '🏦 Your Premium Withdrawal Info:\n' + activeLine +
-        '• ⚡ Fast Withdrawal: UNLOCKED (Priority Payout)\n' +
-        '• Normal Limit: Up to ₹1,00,000/day (24h countdown)\n' +
-        '• Steps: Submitted → Accepted → Completed' +
-        footer;
-    }
-    if (isActive) {
-      return header +
-        '🏦 Your Active Pass Withdrawal Info:\n' + activeLine +
-        '• Daily Limit: Up to ₹50,000/day (24h countdown)\n' +
-        '• Upgrade to 👑 Premium for ₹1,00,000/day + ⚡ Fast Withdrawal.\n' +
-        '• Steps: Submitted → Accepted → Completed' +
-        footer;
-    }
-    return header +
-      '🏦 Withdrawal Guide (Free User):\n' + activeLine +
-      '• Daily Limit: Up to ₹10,000/day (72h payout)\n' +
-      '• Active Pass (₹500): ₹50,000/day • 24h payout\n' +
-      '• Premium Pass (₹1,000): ₹1,00,000/day • ⚡ Fast Withdrawal\n' +
-      '• Always double-check Account No. & IFSC in the confirmation popup.' +
-      footer;
-  }
-
-  // 8. Bank Account / Wrong Account / IFSC
-  if (hasAny(['bank', 'ifsc', 'account number', 'holder', 'galat', 'wrong', 'change bank'])) {
-    return header +
-      '🏛️ Bank Account Setup / Check:\n' +
-      '1. Go to Account → tap ☰ Menu (top-right).\n' +
-      '2. Tap 👁 VIEW next to Bank Account to check or update Holder Name, Bank, Account No. & IFSC.\n' +
-      '3. Always verify digits carefully in the Double-Check popup before confirming any withdrawal.' +
-      footer;
-  }
-
-  // 9. GST / Tax / Bill / TXN
-  if (hasAny(['gst', 'tax', 'cut', 'charge', 'bill', 'receipt', 'invoice', 'txn'])) {
-    return header +
-      '🧾 GST Deduction & Tax Bill:\n' +
-      '• ₹1 to ₹10,000 withdrawal: 24% GST\n' +
-      '• ₹10,001 & above withdrawal: 18% GST\n' +
-      '• Net Payable is shown automatically before confirming.\n' +
-      '• Tap VIEW BILL / RECEIPT on any withdrawal to view your TXN receipt.' +
-      footer;
-  }
-
-  // 10. Redeem / Award / Gift Code
-  if (hasAny(['redeem', 'award', 'gift', 'code', 'bonus', 'promo'])) {
-    return header +
-      '🎁 Redeem / Award Code Help:\n' +
-      '1. Open Account → Redeem Award Code.\n' +
-      '2. Enter the code carefully in UPPERCASE and tap REDEEM.\n' +
-      '• Reward credits directly to your Withdraw Wallet.\n' +
-      '• Personal single-use codes work only for the assigned User ID/Email (no Pass required).' +
-      footer;
-  }
-
-  // 11. Packages / Membership / Expired
-  if (hasAny(['package', 'pkg', 'pass', 'membership', 'premium', 'buy', 'expire', 'active'])) {
-    return header +
-      '📦 Packages & Membership Guide:\n' +
-      '• Open the Packages tab below to buy or view Active/Expired timers.\n' +
-      '• When a package expires, its payout credits automatically to your Withdraw Wallet.\n' +
-      '• 30-Day Membership Passes (in ☰ Menu): Active (₹500) & Premium (₹1,000).' +
-      footer;
-  }
-
-  // 12. App Install / Notifications
-  if (hasAny(['app', 'install', 'download', 'notification', 'alert', 'push', 'allow'])) {
-    return header +
-      '🔔 Official App & Live Alerts:\n' +
-      '• Open astragamingtrade.site in Google Chrome → tap Menu → "Add to Home screen" / "Install app".\n' +
-      '• When the notification popup appears, tap "Allow" to receive instant withdrawal, post & support alerts.' +
-      footer;
-  }
-
-  // 13. Login / Password / Restricted
-  if (hasAny(['password', 'forgot', 'login', 'signin', 'block', 'restrict', 'ban'])) {
-    return header +
-      '🔐 Account Access Help:\n' +
-      '• Forgot Password? Tap "Forgot Password?" on the login screen to receive a reset email.\n' +
-      '• Account restricted? Please describe your issue here so Admin can review and assist you.' +
-      footer;
-  }
-
-  // Smart Fallback
-  return header +
-    'I received your message! For an instant answer, try asking about:\n' +
-    '• "balance" • "withdrawal time" • "gst" • "add money"\n' +
-    '• "christmas spin" • "delivery address" • "redeem code" • "bank"\n' +
-    'You can also upload a screenshot using 📷 below.' +
-    footer;
+  // 4. Everything else -> personal Admin reply
+  return 'Thank you for your message! Our Admin will reply to you personally very soon.\n— Team AstraGaming';
 }
 
 window.sendQuickChatTopic = async function(topic) {
   const prompts = {
-    deposit: 'I need help with Deposit / Add Money.',
-    withdraw: 'I need help with my Withdrawal.',
-    packages: 'I have a question about Packages / Membership Pass.',
-    gst: 'Please explain GST deduction and payout timing.'
+    benefits: 'Please tell me about Active Member Benefits.',
+    gst: 'Please explain GST deduction and payout timing.',
+    pay: 'Please explain how to pay and send the screenshot.'
   };
   const txt = prompts[topic];
   if (!txt) return;
