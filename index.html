@@ -1345,6 +1345,10 @@ astragamingtrade@gmail.com
     <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('benefits')">👑 Active Member Benefits</button>
     <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('gst')">🧾 GST &amp; Timing</button>
     <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('pay')">💳 How to Pay</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('withdraw')">🏦 Withdrawal Status</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('invite')">🤝 Invite &amp; Rewards</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('bank')">📝 Bank Change</button>
+    <button type="button" class="chat-quick-btn" onclick="sendQuickChatTopic('redeem')">🎁 Redeem Code</button>
   </div>
   <div class="chat-input-row">
     <input type="file" id="supportImgInput" accept="image/*" class="hidden" onchange="onSupportImagePicked(event)">
@@ -5580,7 +5584,42 @@ function getAutoReplyText(msgText) {
       '3. After completing payment, tap the 📷 icon here in Live Support Chat and send your payment screenshot for quick verification.\n— Team AstraGaming';
   }
 
-  // 4. Everything else -> personal Admin reply
+  // 4. Withdrawal Status & Cancel
+  if (hasAny(['withdrawal status', 'withdraw status', 'cancel withdrawal', 'my withdrawal'])) {
+    return '🏦 Withdrawal Status & Cancel:\n\n' +
+      '• Go to Account → Withdrawal History to view all 4 tabs: ACCEPTED, SUCCESSFUL, CANCELLED, and REJECTED.\n' +
+      '• Each accepted request shows a live payout countdown.\n' +
+      '• If you need to cancel an active request, tap CANCEL WITHDRAWAL / REQUEST CANCEL inside its card, or message Admin here with your TXN ID.\n— Team AstraGaming';
+  }
+
+  // 6. Invite Friends & Rewards
+  if (hasAny(['invite', 'referral', 'invite & reward', 'invite reward'])) {
+    return '🤝 Invite Friends & Rewards:\n\n' +
+      '• Go to Account → Invite Friends to copy or share your personal invite link.\n' +
+      '• Everyone who signs up using your link is automatically tracked under your User ID.\n' +
+      '• Eligible invites qualify for special Invite Awards / Rewards — message Admin with your User ID after your friends join to claim your reward!\n— Team AstraGaming';
+  }
+
+  // 7. Bank Details Change
+  if (hasAny(['bank change', 'change bank', 'update bank', 'bank details'])) {
+    return '📝 Update Bank Details:\n\n' +
+      'If you need to update your saved bank account, please reply here with:\n' +
+      '• Your 10-digit User ID\n' +
+      '• Account Holder Name\n' +
+      '• Bank Name\n' +
+      '• Account Number\n' +
+      '• IFSC Code\n\n' +
+      'Our Admin will verify and update it shortly.\n— Team AstraGaming';
+  }
+
+  // 8. Redeem Award Code
+  if (hasAny(['redeem code', 'award code', 'gift code'])) {
+    return '🎁 Redeem Award Code:\n\n' +
+      '• Go to Account → Redeem Award Code.\n' +
+      '• Enter your code and tap REDEEM — the award balance is credited directly to your Withdraw Wallet.\n— Team AstraGaming';
+  }
+
+  // 9. Everything else -> personal Admin reply
   return 'Thank you for your message! Our Admin will reply to you personally very soon.\n— Team AstraGaming';
 }
 
@@ -5588,7 +5627,11 @@ window.sendQuickChatTopic = async function(topic) {
   const prompts = {
     benefits: 'Please tell me about Active Member Benefits.',
     gst: 'Please explain GST deduction and payout timing.',
-    pay: 'Please explain how to pay and send the screenshot.'
+    pay: 'Please explain how to pay and send the screenshot.',
+    withdraw: 'Please explain withdrawal status and how to cancel.',
+    invite: 'Please tell me about Invite Friends and Rewards.',
+    bank: 'I want to change/update my bank details.',
+    redeem: 'Please explain how to use a Redeem Code.'
   };
   const txt = prompts[topic];
   if (!txt) return;
