@@ -1438,6 +1438,7 @@ astragamingtrade@gmail.com
 <button class="btn secondary" id="uFlt_BAL" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BAL')">HAS ₹</button>
 <button class="btn secondary" id="uFlt_BLK" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BLK')">BLOCKED</button>
 </div>
+<div id="adminXmasWinnersBox" class="xmas-claim-admin hidden" style="margin-bottom:12px"></div>
 <div id="adminXmasClaimsBox" class="xmas-claim-admin hidden"></div>
 <div id="adminUsersList"></div>
 </div>
@@ -3406,6 +3407,7 @@ window.toggleBlockUser = async function(uid, shouldBlock, email) {
 };
 
 window.renderAdminUsers = function() {
+  if (typeof renderAdminXmasWinners === 'function') renderAdminXmasWinners();
   if (typeof renderAdminXmasClaims === 'function') renderAdminXmasClaims();
   if (typeof updateAdminDashboardStats === 'function') updateAdminDashboardStats();
   const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
@@ -3479,6 +3481,7 @@ window.renderAdminUsers = function() {
       <div style="margin:4px 0 8px;font-size:11px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <span style="background:#101010;border:1px solid var(--line);padding:4px 8px;border-radius:8px">${refByHtml}</span>
         <span style="background:#101010;border:1px solid var(--line);padding:4px 8px;border-radius:8px">🤝 Invites: <strong class="gold">${myInvCount}</strong></span>
+        ${u.xmasSpinResult ? `<span style="background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.45);padding:4px 8px;border-radius:8px;color:#b9f6ca">🎄 Spin: <strong>${String(u.xmasSpinResult).replace(/</g,'&lt;')}</strong></span>` : ''}
         ${myInvCount > 0 ? `<button type="button" onclick="alert('Invited by ${String(u.name || 'User').replace(/'/g,'')}:\n\n${myInvList.join('\n').replace(/'/g,'')}')" style="background:rgba(255,211,61,0.12);border:1px solid var(--g);color:var(--g);border-radius:7px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer">VIEW LIST</button>` : ''}
       </div>
 
@@ -6114,10 +6117,10 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
       if (btn) btn.textContent = '🔒 LOCKED — OPENS 25 DEC';
     } else {
       if (overlay) overlay.classList.add('hidden');
-      let saved = '';
+      let saved = (typeof userData !== 'undefined' && userData && userData.xmasSpinResult) ? String(userData.xmasSpinResult) : '';
       let bonus = '';
       try {
-        saved = localStorage.getItem('astra_xmas_spin_2026') || '';
+        if (!saved) saved = localStorage.getItem('astra_xmas_spin_2026') || '';
         bonus = localStorage.getItem('astra_xmas_bonus_2026') || '';
       } catch (_) {}
       const isMember = (typeof getUserTier === 'function') && (getUserTier() === 'active' || getUserTier() === 'premium');
@@ -6159,8 +6162,10 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
       }
       return;
     }
-    let saved = '';
-    try { saved = localStorage.getItem('astra_xmas_spin_2026') || ''; } catch (_) {}
+    let saved = (typeof userData !== 'undefined' && userData && userData.xmasSpinResult) ? String(userData.xmasSpinResult) : '';
+    if (!saved) {
+      try { saved = localStorage.getItem('astra_xmas_spin_2026') || ''; } catch (_) {}
+    }
     if (saved) {
       alert('You already used your Christmas Spin! Result: ' + saved);
       return;
@@ -6191,6 +6196,19 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
       try {
         localStorage.removeItem('astra_xmas_bonus_2026');
         localStorage.setItem('astra_xmas_spin_2026', prize);
+      } catch (_) {}
+      try {
+        if (typeof currentUser !== 'undefined' && currentUser && typeof db !== 'undefined' && typeof updateDoc === 'function') {
+          updateDoc(doc(db, 'users', currentUser.uid), {
+            xmasSpinResult: prize,
+            xmasSpinDone: true,
+            xmasSpinAt: serverTimestamp()
+          }).catch(() => {});
+          if (typeof userData !== 'undefined' && userData) {
+            userData.xmasSpinResult = prize;
+            userData.xmasSpinDone = true;
+          }
+        }
       } catch (_) {}
       if (res) {
         res.innerHTML = winIdx === 9
@@ -6344,6 +6362,41 @@ window.submitXmasAddress = async function(e) {
     if (btn) { btn.disabled = false; btn.textContent = '📦 SAVE & SEND ADDRESS REQUEST'; }
   }
   return false;
+};
+
+window.renderAdminXmasWinners = function() {
+  const box = document.getElementById('adminXmasWinnersBox');
+  if (!box) return;
+  const winners = (adminUsers || []).filter(u => u && u.xmasSpinResult);
+  if (winners.length === 0) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  winners.sort((a, b) => {
+    const ta = a.xmasSpinAt?.toMillis ? a.xmasSpinAt.toMillis() : (a.xmasSpinAt?.seconds ? a.xmasSpinAt.seconds * 1000 : 0);
+    const tb = b.xmasSpinAt?.toMillis ? b.xmasSpinAt.toMillis() : (b.xmasSpinAt?.seconds ? b.xmasSpinAt.seconds * 1000 : 0);
+    return tb - ta;
+  });
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong class="gold" style="font-size:13px">🎄 CHRISTMAS SPIN WINNERS (${winners.length})</strong>
+    </div>
+    ${winners.map(u => {
+      const dt = u.xmasSpinAt?.toDate ? u.xmasSpinAt.toDate() : (u.xmasSpinAt?.seconds ? new Date(u.xmasSpinAt.seconds * 1000) : null);
+      const dtStr = dt ? dt.toLocaleString('en-IN') : '';
+      const esc = s => String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `
+      <div style="background:#101010;border:1px solid rgba(46,204,113,0.35);border-radius:10px;padding:9px 10px;margin-bottom:7px;font-size:12px">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <strong>${esc(u.name || 'User')} <span class="muted">(ID: ${esc(u.userCode || '-')})</span></strong>
+          <span style="color:#b9f6ca;font-weight:800">🎁 ${esc(u.xmasSpinResult)}</span>
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:3px">${esc(u.email || '-')}${dtStr ? ' • ' + esc(dtStr) : ''}</div>
+      </div>`;
+    }).join('')}
+  `;
 };
 
 window.renderAdminXmasClaims = function() {
