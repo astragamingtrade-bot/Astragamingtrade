@@ -6090,11 +6090,14 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
       if (btn) btn.textContent = '🔒 LOCKED — OPENS 25 DEC';
     } else {
       if (overlay) overlay.classList.add('hidden');
+      const _uidKey = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser.uid : '';
       let saved = (typeof userData !== 'undefined' && userData && userData.xmasSpinResult) ? String(userData.xmasSpinResult) : '';
       let bonus = '';
       try {
-        if (!saved) saved = localStorage.getItem('astra_xmas_spin_2026') || '';
-        bonus = localStorage.getItem('astra_xmas_bonus_2026') || '';
+        localStorage.removeItem('astra_xmas_spin_2026');
+        localStorage.removeItem('astra_xmas_bonus_2026');
+        if (!saved && _uidKey) saved = localStorage.getItem('astra_xmas_spin_2026_' + _uidKey) || '';
+        if (_uidKey) bonus = localStorage.getItem('astra_xmas_bonus_2026_' + _uidKey) || '';
       } catch (_) {}
       const isMember = (typeof getUserTier === 'function') && (getUserTier() === 'active' || getUserTier() === 'premium');
       if (saved) {
@@ -6135,9 +6138,10 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
       }
       return;
     }
+    const _uidKey = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser.uid : '';
     let saved = (typeof userData !== 'undefined' && userData && userData.xmasSpinResult) ? String(userData.xmasSpinResult) : '';
-    if (!saved) {
-      try { saved = localStorage.getItem('astra_xmas_spin_2026') || ''; } catch (_) {}
+    if (!saved && _uidKey) {
+      try { saved = localStorage.getItem('astra_xmas_spin_2026_' + _uidKey) || ''; } catch (_) {}
     }
     if (saved) {
       alert('You already used your Christmas Spin! Result: ' + saved);
@@ -6160,15 +6164,17 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
       _xmasSpinning = false;
       const prize = PRIZES[winIdx];
       if (winIdx === 8) {
-        try { localStorage.setItem('astra_xmas_bonus_2026', '1'); } catch (_) {}
+        try { if (_uidKey) localStorage.setItem('astra_xmas_bonus_2026_' + _uidKey, '1'); } catch (_) {}
         if (res) res.innerHTML = '🔁 You landed on <strong class="gold">Spin Again</strong>! You get 1 FREE extra spin!';
         if (btn) { btn.textContent = '🔁 SPIN AGAIN (FREE)'; btn.disabled = false; btn.style.opacity = '1'; }
         if (typeof showAstraToast === 'function') showAstraToast('🔁 Spin Again!', 'You got 1 Free Extra Spin!');
         return;
       }
       try {
-        localStorage.removeItem('astra_xmas_bonus_2026');
-        localStorage.setItem('astra_xmas_spin_2026', prize);
+        if (_uidKey) {
+          localStorage.removeItem('astra_xmas_bonus_2026_' + _uidKey);
+          localStorage.setItem('astra_xmas_spin_2026_' + _uidKey, prize);
+        }
       } catch (_) {}
       try {
         if (typeof currentUser !== 'undefined' && currentUser && typeof db !== 'undefined' && typeof updateDoc === 'function') {
