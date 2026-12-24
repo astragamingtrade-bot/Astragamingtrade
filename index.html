@@ -736,6 +736,25 @@ textarea:focus{outline:1px solid var(--g)}
   0%,100%{box-shadow:0 0 0 0 rgba(255,211,61,0.55),0 4px 14px rgba(0,0,0,0.45);}
   50%{box-shadow:0 0 0 7px rgba(255,211,61,0),0 4px 14px rgba(0,0,0,0.45);}
 }
+
+/* === DIRECT UPI PAY BUTTONS & INVITE CARD === */
+.upi-pay-box{background:rgba(255,211,61,0.05);border:1px solid rgba(255,211,61,0.28);border-radius:14px;padding:14px;margin:12px 0 16px}
+.upi-apps-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.upi-app-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border-radius:12px;border:1px solid var(--line);background:#141414;color:#fff;font-size:13px;font-weight:800;cursor:pointer;transition:transform .12s,border-color .15s,background .15s;width:100%}
+.upi-app-btn:active{transform:scale(0.97)}
+.upi-app-btn.phonepe{border-color:#7c4dff;background:linear-gradient(135deg,#241046,#180c2e)}
+.upi-app-btn.gpay{border-color:#34a853;background:linear-gradient(135deg,#0f2a1d,#10202e)}
+.upi-app-btn.paytm{border-color:#00baf2;background:linear-gradient(135deg,#0a2638,#091926)}
+.upi-app-btn.navi{border-color:#69f0ae;background:linear-gradient(135deg,#102b22,#0d1b2a)}
+.upi-app-btn.other{grid-column:1 / -1;border-color:var(--g);background:rgba(255,211,61,0.12);color:var(--g)}
+.upi-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.upi-id-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0f0f0f;border:1px dashed #555;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:12px}
+.invite-link-box{display:flex;align-items:center;gap:8px;background:#0f0f0f;border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.invite-link-box input{flex:1;min-width:0;background:transparent;border:0;color:var(--g);font-size:12px;font-weight:700;padding:0;outline:none}
+.invite-badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12px}
+.invite-stat-pill{background:#111;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ref-invited-banner{background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.4);color:#b9f6ca;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;text-align:center}
+
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -785,6 +804,12 @@ textarea:focus{outline:1px solid var(--g)}
 <div class="field hidden" id="confirmPassField">
 <label for="confirmPass">Confirm Password</label>
 <input id="confirmPass" type="password" placeholder="Confirm password" autocomplete="new-password">
+</div>
+
+<div class="field hidden" id="refCodeField">
+<label for="signupRefCode">Invite / Referral Code (Optional)</label>
+<input id="signupRefCode" type="text" inputmode="numeric" placeholder="Enter friend's 10-digit ID">
+<div id="refInvitedBanner" class="ref-invited-banner hidden" style="margin-top:6px;margin-bottom:0"></div>
 </div>
 
 <button class="btn" id="authSubmitBtn" type="button" onclick="handleAuth()">LOGIN</button>
@@ -842,7 +867,7 @@ textarea:focus{outline:1px solid var(--g)}
     <span class="xmas-prize-chip" style="border-color:var(--g);background:rgba(184,134,11,0.35);color:#fff">💵 ₹50,000 Cash</span>
   </div>
   <button id="xmasSpinBtn" type="button" class="btn" style="margin-top:0" onclick="handleXmasSpin()">🔒 LOCKED — OPENS 25 DEC</button>
-  <p id="xmasSpinResult" class="muted" style="margin:8px 0 0;font-size:12px">Event spins unlock automatically on Christmas Day (12:00 AM IST).</p>
+  <p id="xmasSpinResult" class="muted" style="margin:8px 0 0;font-size:12px">Event spins unlock on Christmas Day (12:00 AM IST) — <strong>Members only</strong> (Active Pass / Premium).</p>
 
   <!-- DELIVERY ADDRESS FORM (AMAZON / FLIPKART STYLE) -->
   <div class="xmas-addr-wrap" id="xmasAddrWrap">
@@ -1071,8 +1096,52 @@ EXPIRED PACKAGES
 <section id="qrpage" class="panel hidden">
 <h1>ADD MONEY</h1>
 <p class="muted">
-Scan the QR code below to pay, then send your payment screenshot in Live Support Chat for verification.
+Tap any UPI app below to pay directly, or scan the QR code. After paying, send your screenshot in Live Support Chat for verification.
 </p>
+
+<div class="upi-pay-box" id="upiQuickPayBox">
+  <div class="top" style="margin-bottom:8px">
+    <strong class="gold" style="font-size:13px">⚡ QUICK PAY VIA UPI APP</strong>
+    <span class="muted" style="font-size:11px">Auto-opens app</span>
+  </div>
+  <div class="field" style="margin-top:0;margin-bottom:8px">
+    <label for="upiPayAmountInput" style="font-size:12px">Amount (₹) — Optional (leave blank to enter in app)</label>
+    <div class="chip-row" style="margin-bottom:6px">
+      <button type="button" class="chip-btn" onclick="setUpiQuickAmount(500)">₹500</button>
+      <button type="button" class="chip-btn" onclick="setUpiQuickAmount(1000)">₹1,000</button>
+      <button type="button" class="chip-btn" onclick="setUpiQuickAmount(3000)">₹3,000</button>
+      <button type="button" class="chip-btn" onclick="setUpiQuickAmount(5000)">₹5,000</button>
+      <button type="button" class="chip-btn" onclick="setUpiQuickAmount('')">Clear</button>
+    </div>
+    <input id="upiPayAmountInput" type="number" inputmode="numeric" placeholder="Enter amount or leave blank">
+  </div>
+
+  <div class="upi-apps-grid">
+    <button type="button" class="upi-app-btn phonepe" onclick="openUpiPayment('phonepe')">
+      <span class="upi-dot" style="background:#9c6bff"></span> PhonePe
+    </button>
+    <button type="button" class="upi-app-btn gpay" onclick="openUpiPayment('gpay')">
+      <span class="upi-dot" style="background:#34a853"></span> Google Pay
+    </button>
+    <button type="button" class="upi-app-btn paytm" onclick="openUpiPayment('paytm')">
+      <span class="upi-dot" style="background:#00baf2"></span> Paytm
+    </button>
+    <button type="button" class="upi-app-btn navi" onclick="openUpiPayment('navi')">
+      <span class="upi-dot" style="background:#69f0ae"></span> Navi
+    </button>
+    <button type="button" class="upi-app-btn other" onclick="openUpiPayment('any')">
+      📲 Open Any UPI App (BHIM / Cred / Others)
+    </button>
+  </div>
+
+  <div id="liveUpiIdRow" class="upi-id-row hidden">
+    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">UPI ID: <strong id="liveUpiIdText" class="gold">-</strong></span>
+    <button type="button" onclick="copyLiveUpiId()" style="background:rgba(255,211,61,0.16);border:1px solid var(--g);color:var(--g);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0">COPY</button>
+  </div>
+  <p id="upiPayStatusMsg" class="muted hidden" style="margin:8px 0 0;font-size:12px"></p>
+</div>
+
+<p class="muted center" style="margin:6px 0;font-size:11px;letter-spacing:0.06em">— OR SCAN QR CODE —</p>
 
 <div class="qr">
 <img id="liveQrImg" src="QR.png.jpg"
@@ -1193,6 +1262,25 @@ QR image not available.
     <div class="value" id="sumTotalInvested" style="font-size:19px">₹0</div>
   </div>
 </div>
+</div>
+
+<div class="panel" id="inviteFriendsPanel">
+<h1>🤝 INVITE FRIENDS</h1>
+<p class="muted" style="margin-bottom:6px">Share your personal invite link. Everyone who signs up with your link is tracked under your ID.</p>
+<div class="invite-link-box">
+  <input id="userInviteLinkInput" type="text" readonly value="Loading...">
+  <button type="button" onclick="copyInviteLink()" style="background:var(--g);color:#000;border:0;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0">COPY</button>
+</div>
+<div class="grid" style="margin-top:8px">
+  <button type="button" class="btn" style="margin-top:0;padding:10px" onclick="copyInviteLink()">📋 COPY LINK</button>
+  <button type="button" class="btn secondary" style="margin-top:0;padding:10px" onclick="shareInviteLink()">📤 SHARE LINK</button>
+</div>
+<div class="invite-badge-row">
+  <span class="invite-stat-pill">Your Invite ID: <strong id="userInviteCodeTxt" class="gold">-</strong></span>
+  <span class="invite-stat-pill">Invited Friends: <strong id="userInviteCountTxt" class="gold">0</strong></span>
+  <span id="userInvitedByPill" class="invite-stat-pill hidden">Invited By: <strong id="userInvitedByTxt" style="color:var(--green)">-</strong></span>
+</div>
+<p id="inviteCopyMsg" class="muted hidden" style="margin:8px 0 0;font-size:12px;color:var(--green)"></p>
 </div>
 
 <div class="panel">
@@ -1417,6 +1505,21 @@ astragamingtrade@gmail.com
 </div>
 <button class="btn" type="button" onclick="saveSiteNoticeSettings()">SAVE NOTICE &amp; MAINTENANCE</button>
 <p id="adminNoticeMsg" class="muted hidden"></p>
+
+<h2 style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)">⚡ DIRECT UPI PAYMENT SETTINGS</h2>
+<p class="muted">Set your UPI ID here so users can tap <strong class="gold">PhonePe, Google Pay, Paytm, or Navi</strong> directly on the Add Money page (no manual screenshot scanning needed).</p>
+<div class="grid">
+  <div class="field" style="margin-top:6px">
+    <label for="adminUpiIdInput">UPI ID</label>
+    <input id="adminUpiIdInput" placeholder="e.g. yourname@ybl">
+  </div>
+  <div class="field" style="margin-top:6px">
+    <label for="adminUpiNameInput">Payee / Display Name</label>
+    <input id="adminUpiNameInput" placeholder="e.g. Astragamingtrade Gaming Zone">
+  </div>
+</div>
+<button class="btn" type="button" onclick="saveAdminUpiSettings()">SAVE UPI DETAILS</button>
+<p id="adminUpiMsg" class="muted hidden" style="margin-top:8px"></p>
 
 <h2 style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)">CHANGE ADD MONEY QR</h2>
 <p class="muted">Upload a new QR image here. It will update the Add Money page immediately for all users.</p>
@@ -1794,6 +1897,7 @@ import {
   getFirestore,
   doc,
   getDoc,
+  getDocs,
   setDoc,
   addDoc,
   updateDoc,
@@ -2013,6 +2117,9 @@ window.toggleAuthMode = function() {
   document.getElementById('confirmPass').value = '';
   const isSignup = authMode === 'signup';
   document.getElementById('confirmPassField').classList.toggle('hidden', !isSignup);
+  const refField = document.getElementById('refCodeField');
+  if (refField) refField.classList.toggle('hidden', !isSignup);
+  if (isSignup) syncSignupRefInput();
   document.getElementById('authHeading').textContent = isSignup ? 'CREATE NEW ACCOUNT' : 'LOGIN';
   document.getElementById('authSubmitBtn').textContent = isSignup ? 'CREATE ACCOUNT' : 'LOGIN';
   document.getElementById('authToggleText').textContent = isSignup ? 'Already have an account?' : "Don't have an account?";
@@ -2047,6 +2154,8 @@ window.handleAuth = async function() {
         name: email.split('@')[0],
         email: email.toLowerCase(),
         userCode: generate10DigitId(),
+        referredByCode: getPendingReferralCode(),
+        referredAt: getPendingReferralCode() ? serverTimestamp() : null,
         packageWallet: 0,
         withdrawWallet: 0,
         fastWithdrawWallet: 0,
@@ -2056,6 +2165,7 @@ window.handleAuth = async function() {
         bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' },
         createdAt: serverTimestamp()
       });
+      try { localStorage.removeItem('astra_ref_code'); } catch(_) {}
     } else {
       if (email.toLowerCase() === ADMIN_EMAIL) {
         adminUnlockedThisSession = true;
@@ -2147,6 +2257,9 @@ function applyPackagePricesToUI() {
   renderAdminPackagesEditor();
 }
 
+window._liveUpiId = '';
+window._liveUpiName = 'Astragamingtrade Gaming Zone';
+
 function startQrListener() {
   if (unsubQr) unsubQr();
   unsubQr = onSnapshot(doc(db, 'settings', 'payment'), (snap) => {
@@ -2160,6 +2273,25 @@ function startQrListener() {
       liveImg.src = src;
     }
     if (previewImg) previewImg.src = src;
+
+    const upiId = (data && data.upiId) ? String(data.upiId).trim() : '';
+    const upiName = (data && data.upiName) ? String(data.upiName).trim() : 'Astragamingtrade Gaming Zone';
+    window._liveUpiId = upiId;
+    window._liveUpiName = upiName;
+    const upiRow = document.getElementById('liveUpiIdRow');
+    const upiTxt = document.getElementById('liveUpiIdText');
+    if (upiRow && upiTxt) {
+      if (upiId) {
+        upiTxt.textContent = upiId;
+        upiRow.classList.remove('hidden');
+      } else {
+        upiRow.classList.add('hidden');
+      }
+    }
+    const admUpiId = document.getElementById('adminUpiIdInput');
+    const admUpiName = document.getElementById('adminUpiNameInput');
+    if (admUpiId && document.activeElement !== admUpiId) admUpiId.value = upiId;
+    if (admUpiName && document.activeElement !== admUpiName) admUpiName.value = upiName;
   });
 
   if (unsubPkgSettings) unsubPkgSettings();
@@ -2300,6 +2432,8 @@ onAuthStateChanged(auth, async (user) => {
         name: user.displayName || user.email.split('@')[0],
         email: (user.email || '').toLowerCase(),
         userCode: generate10DigitId(),
+        referredByCode: getPendingReferralCode(),
+        referredAt: getPendingReferralCode() ? serverTimestamp() : null,
         packageWallet: 0,
         withdrawWallet: 0,
         fastWithdrawWallet: 0,
@@ -2309,6 +2443,7 @@ onAuthStateChanged(auth, async (user) => {
         bankDetails: { holder: '', bankName: '', bank: '', ifsc: '' },
         createdAt: serverTimestamp()
       });
+      try { localStorage.removeItem('astra_ref_code'); } catch(_) {}
     } else if (!snap.data().userCode) {
       await updateDoc(userRef, { userCode: generate10DigitId() });
     }
@@ -3268,7 +3403,7 @@ window.renderAdminUsers = function() {
   const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
   const box = document.getElementById('adminUsersList');
   const filtered = adminUsers.filter(u => {
-    const matchText = (u.email || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q) || (u.userCode || '').includes(q);
+    const matchText = (u.email || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q) || (u.userCode || '').includes(q) || (u.referredByCode || '').toLowerCase().includes(q);
     if (!matchText) return false;
     if (adminUserFilter === 'BAL') {
       return Number(u.packageWallet || 0) > 0 || Number(u.withdrawWallet || 0) > 0 || Number(u.fastWithdrawWallet || 0) > 0;
@@ -3289,9 +3424,32 @@ window.renderAdminUsers = function() {
     return `<option value="${num}">Package ${num} (₹${Number(p.amount).toLocaleString('en-IN')} → ₹${Number(p.value).toLocaleString('en-IN')} / ${p.days}d)</option>`;
   }).join('');
 
+  const userByCodeMap = {};
+  const inviteCountMap = {};
+  const invitedNamesMap = {};
+  adminUsers.forEach(usr => {
+    const c = String(usr.userCode || '').trim();
+    if (c) userByCodeMap[c] = usr;
+  });
+  adminUsers.forEach(usr => {
+    const refC = String(usr.referredByCode || '').trim();
+    if (refC) {
+      inviteCountMap[refC] = (inviteCountMap[refC] || 0) + 1;
+      if (!invitedNamesMap[refC]) invitedNamesMap[refC] = [];
+      invitedNamesMap[refC].push(`${usr.name || 'User'} (${usr.userCode || '-'})`);
+    }
+  });
+
   box.innerHTML = filtered.map(u => {
     const wOpen = openAdminWalletUid === u.id;
     const pOpen = openAdminPkgUid === u.id;
+    const refCode = String(u.referredByCode || '').trim();
+    const refUser = refCode ? userByCodeMap[refCode] : null;
+    const refByHtml = refCode
+      ? `<span style="color:var(--green);font-weight:700">Invited By: ${refUser ? (refUser.name || 'User') + ' ' : ''}(ID: ${refCode})</span>`
+      : '<span class="muted">Direct Signup</span>';
+    const myInvCount = inviteCountMap[String(u.userCode || '').trim()] || 0;
+    const myInvList = invitedNamesMap[String(u.userCode || '').trim()] || [];
     return `
     <div class="packageRecord">
       <div class="top">
@@ -3309,6 +3467,11 @@ window.renderAdminUsers = function() {
         <span style="background:#101010;border:1px solid var(--line);padding:5px 8px;border-radius:8px">Pkg: <strong class="gold">₹${Number(u.packageWallet || 0).toLocaleString('en-IN')}</strong></span>
         <span style="background:#101010;border:1px solid var(--line);padding:5px 8px;border-radius:8px">Wd: <strong class="gold">₹${Number(u.withdrawWallet || 0).toLocaleString('en-IN')}</strong></span>
         <span style="background:#101010;border:1px solid var(--line);padding:5px 8px;border-radius:8px">⚡ Fast: <strong class="gold">₹${Number(u.fastWithdrawWallet || 0).toLocaleString('en-IN')}</strong></span>
+      </div>
+      <div style="margin:4px 0 8px;font-size:11px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <span style="background:#101010;border:1px solid var(--line);padding:4px 8px;border-radius:8px">${refByHtml}</span>
+        <span style="background:#101010;border:1px solid var(--line);padding:4px 8px;border-radius:8px">🤝 Invites: <strong class="gold">${myInvCount}</strong></span>
+        ${myInvCount > 0 ? `<button type="button" onclick="alert('Invited by ${String(u.name || 'User').replace(/'/g,'')}:\n\n${myInvList.join('\n').replace(/'/g,'')}')" style="background:rgba(255,211,61,0.12);border:1px solid var(--g);color:var(--g);border-radius:7px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer">VIEW LIST</button>` : ''}
       </div>
 
       <div class="grid" style="margin-top:8px">
@@ -3715,7 +3878,7 @@ window.handleQrUpload = function(event) {
       await setDoc(doc(db, 'settings', 'payment'), {
         qrImageDataUrl: dataUrl,
         updatedAt: serverTimestamp()
-      });
+      }, { merge: true });
 
       msg.style.color = 'var(--green)';
       msg.textContent = 'QR updated! All users will now see this QR on Add Money.';
@@ -3942,6 +4105,7 @@ function updateBalance() {
 
   const idEl = document.getElementById('userUniqueId');
   if (idEl) idEl.textContent = userData.userCode || '----------';
+  if (typeof window.syncUserInviteCard === 'function') window.syncUserInviteCard();
 
   const tier = getUserTier();
   const badgeEl = document.getElementById('userTierBadge');
@@ -5909,19 +6073,23 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
         saved = localStorage.getItem('astra_xmas_spin_2026') || '';
         bonus = localStorage.getItem('astra_xmas_bonus_2026') || '';
       } catch (_) {}
-      if (bonus === '1' && !saved) {
-        if (btn && !_xmasSpinning) { btn.textContent = '🔁 SPIN AGAIN (FREE)'; btn.disabled = false; btn.style.opacity = '1'; }
-        if (res && !_xmasSpinning) res.innerHTML = '🎉 Bonus unlocked! You got <strong class="gold">1 Free Extra Spin</strong>. Tap SPIN AGAIN!';
-      } else if (saved) {
+      const isMember = (typeof getUserTier === 'function') && (getUserTier() === 'active' || getUserTier() === 'premium');
+      if (saved) {
         if (btn) { btn.textContent = '🎁 SPIN COMPLETED'; btn.disabled = true; btn.style.opacity = '0.65'; }
         if (res && !_xmasSpinning) {
           res.innerHTML = saved.includes('50,000')
             ? '🎉 Grand Prize Result: <strong class="gold">' + saved + '</strong> — Contact Support with your User ID to claim (Subject to AstraGaming terms).'
             : '🎉 Your Christmas Spin result: <strong class="gold">' + saved + '</strong> (Event prize subject to AstraGaming terms).';
         }
+      } else if (!isMember) {
+        if (btn && !_xmasSpinning) { btn.textContent = '👑 MEMBERS ONLY — GET PASS'; btn.disabled = false; btn.style.opacity = '0.9'; }
+        if (res && !_xmasSpinning) res.innerHTML = '🔒 Only <strong class="gold">Active Pass / Premium members</strong> can spin. Free users are not eligible for the event spin.';
+      } else if (bonus === '1') {
+        if (btn && !_xmasSpinning) { btn.textContent = '🔁 SPIN AGAIN (FREE)'; btn.disabled = false; btn.style.opacity = '1'; }
+        if (res && !_xmasSpinning) res.innerHTML = '🎉 Bonus unlocked! You got <strong class="gold">1 Free Extra Spin</strong>. Tap SPIN AGAIN!';
       } else {
         if (btn && !_xmasSpinning) { btn.textContent = '🎄 SPIN NOW!'; btn.disabled = false; btn.style.opacity = '1'; }
-        if (res && !_xmasSpinning) res.textContent = '🎅 Merry Christmas! Tap SPIN NOW to try your luck (1 spin per device).';
+        if (res && !_xmasSpinning) res.textContent = '🎅 Merry Christmas! Tap SPIN NOW to try your luck (1 spin per member).';
       }
     }
   }
@@ -5932,6 +6100,15 @@ document.addEventListener('pointerdown', requestAstraNotifOnce, { once: true });
         showAstraToast('🎄 Locked', 'Christmas Spin unlocks on 25 December 2026!');
       } else {
         alert('🔒 Christmas Prize Spin unlocks on 25 December 2026 (12:00 AM IST)!');
+      }
+      return;
+    }
+    const isMember = (typeof getUserTier === 'function') && (getUserTier() === 'active' || getUserTier() === 'premium');
+    if (!isMember) {
+      if (typeof showAstraToast === 'function') {
+        showAstraToast('👑 Members Only', 'Activate a Membership Pass to unlock the Christmas Spin!');
+      } else {
+        alert('👑 Christmas Prize Spin is for Active Members only. Free users cannot spin.\n\nGo to Account → ☰ → Membership Pass to upgrade.');
       }
       return;
     }
@@ -6312,6 +6489,233 @@ setInterval(() => {
   }
   document.addEventListener('pointerdown', onFirstTap, { passive: true });
 })();
+
+// =========================================================
+// INVITE / REFERRAL TRACKING SYSTEM
+// =========================================================
+(function captureReferralFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const ref = (params.get('ref') || '').trim();
+    if (ref && /^[A-Za-z0-9]{4,16}$/.test(ref)) {
+      localStorage.setItem('astra_ref_code', ref);
+    }
+  } catch (_) {}
+})();
+
+function getPendingReferralCode() {
+  try {
+    const inp = document.getElementById('signupRefCode');
+    const fromInp = inp ? inp.value.trim() : '';
+    const code = fromInp || (localStorage.getItem('astra_ref_code') || '').trim();
+    if (code && /^[A-Za-z0-9]{4,16}$/.test(code)) return code;
+  } catch (_) {}
+  return '';
+}
+
+function syncSignupRefInput() {
+  const inp = document.getElementById('signupRefCode');
+  const banner = document.getElementById('refInvitedBanner');
+  try {
+    const stored = (localStorage.getItem('astra_ref_code') || '').trim();
+    if (inp && stored && !inp.value) inp.value = stored;
+    if (banner) {
+      if (stored) {
+        banner.textContent = `🎉 You were invited by ID: ${stored}`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+  } catch (_) {}
+}
+
+setTimeout(() => {
+  try {
+    const ref = (new URLSearchParams(window.location.search).get('ref') || '').trim();
+    if (ref && !currentUser && typeof authMode !== 'undefined' && authMode === 'login') {
+      toggleAuthMode();
+    } else if (ref) {
+      syncSignupRefInput();
+    }
+  } catch (_) {}
+}, 400);
+
+function getMyInviteUrl() {
+  const code = (userData && userData.userCode) ? String(userData.userCode).trim() : '';
+  const base = window.location.origin + window.location.pathname;
+  return code ? `${base}?ref=${encodeURIComponent(code)}` : base;
+}
+
+window._lastInviteCountFetchedFor = '';
+window.syncUserInviteCard = async function() {
+  if (!currentUser || !userData) return;
+  const code = String(userData.userCode || '').trim();
+  const linkInp = document.getElementById('userInviteLinkInput');
+  const codeTxt = document.getElementById('userInviteCodeTxt');
+  const byPill = document.getElementById('userInvitedByPill');
+  const byTxt = document.getElementById('userInvitedByTxt');
+  const cntTxt = document.getElementById('userInviteCountTxt');
+
+  if (linkInp) linkInp.value = getMyInviteUrl();
+  if (codeTxt) codeTxt.textContent = code || '-';
+  if (byPill && byTxt) {
+    if (userData.referredByCode) {
+      byTxt.textContent = userData.referredByCode;
+      byPill.classList.remove('hidden');
+    } else {
+      byPill.classList.add('hidden');
+    }
+  }
+
+  if (code && window._lastInviteCountFetchedFor !== code) {
+    window._lastInviteCountFetchedFor = code;
+    try {
+      const qRef = query(collection(db, 'users'), where('referredByCode', '==', code));
+      const snap = await getDocs(qRef);
+      if (cntTxt) cntTxt.textContent = String(snap.size || 0);
+    } catch (_) {
+      if (cntTxt) cntTxt.textContent = String(userData.inviteCount || 0);
+    }
+  }
+};
+
+window.copyInviteLink = async function() {
+  const url = getMyInviteUrl();
+  const msg = document.getElementById('inviteCopyMsg');
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (_) {
+    const inp = document.getElementById('userInviteLinkInput');
+    if (inp) { inp.select(); document.execCommand('copy'); }
+  }
+  if (msg) {
+    msg.textContent = '✅ Invite link copied! Share it with friends.';
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 2800);
+  }
+};
+
+window.shareInviteLink = async function() {
+  const url = getMyInviteUrl();
+  const text = 'Join Astragamingtrade Gaming Zone using my invite link:';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Astragamingtrade Invite', text, url });
+      return;
+    } catch (_) {}
+  }
+  copyInviteLink();
+};
+
+// =========================================================
+// DIRECT UPI APP PAYMENT DEEP LINKS (PhonePe / GPay / Paytm / Navi)
+// =========================================================
+window.setUpiQuickAmount = function(amt) {
+  const inp = document.getElementById('upiPayAmountInput');
+  if (inp) inp.value = amt === '' ? '' : String(amt);
+};
+
+window.saveAdminUpiSettings = async function() {
+  const upiId = (document.getElementById('adminUpiIdInput')?.value || '').trim();
+  const upiName = (document.getElementById('adminUpiNameInput')?.value || '').trim() || 'Astragamingtrade Gaming Zone';
+  const msg = document.getElementById('adminUpiMsg');
+  if (msg) {
+    msg.classList.remove('hidden');
+    msg.style.color = 'var(--g)';
+    msg.textContent = 'Saving UPI details...';
+  }
+  if (upiId && !upiId.includes('@')) {
+    if (msg) {
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'Please enter a valid UPI ID (example: yourname@ybl).';
+    }
+    return;
+  }
+  try {
+    await setDoc(doc(db, 'settings', 'payment'), {
+      upiId,
+      upiName,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    if (msg) {
+      msg.style.color = 'var(--green)';
+      msg.textContent = upiId
+        ? '✅ UPI details saved! PhonePe, GPay, Paytm & Navi buttons are now live.'
+        : 'UPI ID cleared. Users will see the QR code only.';
+    }
+  } catch (e) {
+    if (msg) {
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'Error saving UPI details: ' + (e.message || e);
+    }
+  }
+};
+
+window.copyLiveUpiId = async function() {
+  const upiId = window._liveUpiId || '';
+  if (!upiId) return;
+  const msg = document.getElementById('upiPayStatusMsg');
+  try {
+    await navigator.clipboard.writeText(upiId);
+  } catch (_) {}
+  if (msg) {
+    msg.style.color = 'var(--green)';
+    msg.textContent = `✅ UPI ID copied: ${upiId}`;
+    msg.classList.remove('hidden');
+    setTimeout(() => msg.classList.add('hidden'), 2600);
+  }
+};
+
+window.openUpiPayment = function(app) {
+  const upiId = (window._liveUpiId || '').trim();
+  const upiName = (window._liveUpiName || 'Astragamingtrade Gaming Zone').trim();
+  const msg = document.getElementById('upiPayStatusMsg');
+
+  if (!upiId) {
+    if (msg) {
+      msg.style.color = 'var(--orange)';
+      msg.textContent = 'UPI ID is not set yet. Please scan the QR code below or contact Support.';
+      msg.classList.remove('hidden');
+    }
+    return;
+  }
+
+  const rawAmt = (document.getElementById('upiPayAmountInput')?.value || '').trim();
+  const amtNum = Number(rawAmt);
+  const parts = [
+    'pa=' + encodeURIComponent(upiId),
+    'pn=' + encodeURIComponent(upiName),
+    'cu=INR'
+  ];
+  if (rawAmt && !isNaN(amtNum) && amtNum > 0) {
+    parts.push('am=' + encodeURIComponent(amtNum.toFixed(2)));
+  }
+  const uidCode = (userData && userData.userCode) ? String(userData.userCode) : '';
+  parts.push('tn=' + encodeURIComponent(uidCode ? 'AddMoney ' + uidCode : 'Add Money'));
+  const qs = parts.join('&');
+
+  const isAndroid = /Android/i.test(navigator.userAgent || '');
+  const pkgMap = {
+    phonepe: 'com.phonepe.app',
+    gpay: 'com.google.android.apps.nbu.paisa.user',
+    paytm: 'net.one97.paytm',
+    navi: 'com.naviapp'
+  };
+
+  let targetUrl = 'upi://pay?' + qs;
+  if (isAndroid && pkgMap[app]) {
+    targetUrl = `intent://pay?${qs}#Intent;scheme=upi;package=${pkgMap[app]};end`;
+  }
+
+  if (msg) {
+    msg.style.color = 'var(--g)';
+    msg.textContent = 'Opening UPI app... After paying, send your screenshot in Live Support Chat.';
+    msg.classList.remove('hidden');
+  }
+  window.location.href = targetUrl;
+};
+
 </script>
 
 </body>
