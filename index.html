@@ -1117,47 +1117,17 @@ Tap any UPI app below to pay directly, or scan the QR code. After paying, send y
     <input id="upiPayAmountInput" type="number" inputmode="numeric" placeholder="Enter amount or leave blank">
   </div>
 
-  <div class="upi-apps-grid">
-    <button type="button" class="upi-app-btn phonepe" onclick="openUpiPayment('phonepe')">
-      <svg viewBox="0 0 28 28" width="22" height="22" style="flex-shrink:0" aria-hidden="true">
-        <circle cx="14" cy="14" r="14" fill="#5f259f"/>
-        <text x="14" y="19" text-anchor="middle" fill="#fff" font-size="14" font-weight="800" font-family="system-ui,sans-serif">पे</text>
-      </svg>
-      <span>PhonePe</span>
-    </button>
-    <button type="button" class="upi-app-btn gpay" onclick="openUpiPayment('gpay')">
-      <svg viewBox="0 0 28 28" width="22" height="22" style="flex-shrink:0" aria-hidden="true">
-        <circle cx="14" cy="14" r="14" fill="#fff"/>
-        <path d="M21.5 14.2c0-.5 0-1-.1-1.5H14v2.9h4.2c-.2 1-.7 1.8-1.6 2.3v1.9h2.6c1.5-1.4 2.3-3.4 2.3-5.6z" fill="#4285F4"/>
-        <path d="M14 22c2.1 0 3.9-.7 5.2-1.9l-2.6-1.9c-.7.5-1.6.8-2.6.8-2 0-3.7-1.4-4.3-3.2H7v2c1.3 2.5 3.9 4.2 7 4.2z" fill="#34A853"/>
-        <path d="M9.7 15.8c-.2-.5-.3-1.2-.3-1.8s.1-1.3.3-1.8v-2H7c-.5 1.1-.8 2.4-.8 3.8s.3 2.7.8 3.8l2.7-2z" fill="#FBBC05"/>
-        <path d="M14 9c1.2 0 2.2.4 3 1.2l2.3-2.3C17.9 6.6 16.1 6 14 6c-3.1 0-5.7 1.7-7 4.2l2.7 2C10.3 10.4 12 9 14 9z" fill="#EA4335"/>
-      </svg>
-      <span>Google Pay</span>
-    </button>
-    <button type="button" class="upi-app-btn paytm" onclick="openUpiPayment('paytm')">
-      <svg viewBox="0 0 28 28" width="22" height="22" style="flex-shrink:0" aria-hidden="true">
-        <rect width="28" height="28" rx="7" fill="#fff"/>
-        <text x="14" y="13.5" text-anchor="middle" fill="#002970" font-size="7.5" font-weight="900" font-family="system-ui,sans-serif">Pay</text>
-        <text x="14" y="21.5" text-anchor="middle" fill="#00baf2" font-size="7.8" font-weight="900" font-family="system-ui,sans-serif">tm</text>
-      </svg>
-      <span>Paytm</span>
-    </button>
-    <button type="button" class="upi-app-btn navi" onclick="openUpiPayment('navi')">
-      <svg viewBox="0 0 28 28" width="22" height="22" style="flex-shrink:0" aria-hidden="true">
+  <div class="upi-apps-grid" style="grid-template-columns:1fr">
+    <button type="button" class="upi-app-btn navi" style="padding:14px 12px;font-size:14px" onclick="openUpiPayment('navi')">
+      <svg viewBox="0 0 28 28" width="24" height="24" style="flex-shrink:0" aria-hidden="true">
         <rect width="28" height="28" rx="7" fill="#322c40"/>
         <path d="M8 20V8h3l6 8.2V8h3v12h-3l-6-8.2V20H8z" fill="#38e296"/>
       </svg>
-      <span>Navi</span>
+      <span>Pay with Navi</span>
     </button>
-    <button type="button" class="upi-app-btn other" onclick="openUpiPayment('any')">
-      <svg viewBox="0 0 32 22" width="26" height="18" style="flex-shrink:0" aria-hidden="true">
-        <rect width="32" height="22" rx="4" fill="#fff"/>
-        <polygon points="10,4 16,11 10,18 6,18 12,11 6,4" fill="#f37920"/>
-        <polygon points="19,4 25,11 19,18 15,18 21,11 15,4" fill="#0b8a42"/>
-      </svg>
-      <span>Open Any UPI App (BHIM / Cred / Others)</span>
-    </button>
+    <a href="https://r.navi.com/1ldzkB" target="_blank" rel="noopener noreferrer" class="upi-app-btn" style="text-decoration:none;border-color:rgba(56,226,150,0.45);background:rgba(56,226,150,0.08);color:#b9f6ca;padding:11px 12px;font-size:13px">
+      <span>⬇️ Don't have Navi? Download Navi</span>
+    </a>
   </div>
 
   <div id="liveUpiIdRow" class="upi-id-row hidden">
@@ -1533,7 +1503,7 @@ astragamingtrade@gmail.com
 <p id="adminNoticeMsg" class="muted hidden"></p>
 
 <h2 style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)">⚡ DIRECT UPI PAYMENT SETTINGS</h2>
-<p class="muted">Set your UPI ID here so users can tap <strong class="gold">PhonePe, Google Pay, Paytm, or Navi</strong> directly on the Add Money page (no manual screenshot scanning needed).</p>
+<p class="muted">Set your UPI ID here so users can tap <strong class="gold">Navi</strong> directly on the Add Money page (no manual screenshot scanning needed).</p>
 <div class="grid">
   <div class="field" style="margin-top:6px">
     <label for="adminUpiIdInput">UPI ID</label>
@@ -6667,7 +6637,7 @@ window.saveAdminUpiSettings = async function() {
     if (msg) {
       msg.style.color = 'var(--green)';
       msg.textContent = upiId
-        ? '✅ UPI details saved! PhonePe, GPay, Paytm & Navi buttons are now live.'
+        ? '✅ UPI details saved! Navi payment button is now live.'
         : 'UPI ID cleared. Users will see the QR code only.';
     }
   } catch (e) {
