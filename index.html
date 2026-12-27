@@ -4077,6 +4077,19 @@ window.renderAdminUsers = function() {
             <button class="btn btn-green" style="margin-top:0" onclick="adminAddReward('${u.id}')">+ SEND REWARD</button>
           </div>
         </div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+          <p class="muted" style="margin-bottom:6px"><strong class="gold">📜 ADD OLD DEPOSIT RECORD (HISTORY ONLY)</strong></p>
+          <p class="muted" style="font-size:11px;margin:0 0 6px">Does not change live Package Wallet balance — only adds past deposit entry.</p>
+          <div class="grid" style="margin-bottom:6px">
+            <input type="number" id="oldDepAmt_${u.id}" placeholder="Old Deposit ₹">
+            <input type="date" id="oldDepDate_${u.id}">
+          </div>
+          <div class="grid">
+            <input type="text" id="oldDepNote_${u.id}" placeholder="Note (optional)">
+            <button class="btn secondary" style="margin-top:0" onclick="adminAddOldDepositRecord('${u.id}')">+ ADD RECORD</button>
+          </div>
+        </div>
       </div>
 
       <div class="${pOpen ? '' : 'hidden'}" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
@@ -4215,6 +4228,7 @@ window.adminLoadUserPackages = function(uid) {
             <span class="${isAct ? 'activeTag' : 'expiredTag'}">● ${item.status}</span>
           </div>
           <p class="muted" style="margin:4px 0">${item.days} Days | ${new Date(item.purchaseDate).toLocaleString('en-IN')}</p>
+          ${formatPackageWalletBadge(item)}
           ${isAct ? `
             <div class="grid" style="margin-top:6px">
               <button class="btn btn-blue" style="margin-top:0;padding:8px" onclick="adminExpirePackage('${uid}','${d.id}',true,${Number(item.value)})">EXPIRE + CREDIT ₹${Number(item.value).toLocaleString('en-IN')}</button>
@@ -4374,6 +4388,52 @@ window.saveUserWallets = async function(uid) {
     alert('Wallets updated!');
   } catch (e) {
     alert(e.message || 'Error updating wallets.');
+  }
+};
+
+window.adminAddOldDepositRecord = async function(uid) {
+  const amtEl = document.getElementById('oldDepAmt_' + uid);
+  const dateEl = document.getElementById('oldDepDate_' + uid);
+  const noteEl = document.getElementById('oldDepNote_' + uid);
+  const amt = Number(amtEl ? amtEl.value : 0);
+  if (!amt || amt <= 0) {
+    alert('Please enter a valid old deposit amount.');
+    return;
+  }
+  const dateStr = dateEl && dateEl.value ? dateEl.value : '';
+  const tsMs = dateStr ? new Date(dateStr + 'T12:00:00+05:30').getTime() : Date.now();
+  const note = (noteEl && noteEl.value.trim()) ? noteEl.value.trim() : 'Previous Package Wallet Deposit';
+  const prettyDate = new Date(tsMs).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  if (!confirm(`Add OLD deposit record (History Only)?\nAmount: ₹${amt.toLocaleString('en-IN')}\nDate: ${prettyDate}\nNote: ${note}\n\n(Live Package Wallet balance will NOT change.)`)) return;
+  try {
+    await runTransaction(db, async (tx) => {
+      const userRef = doc(db, 'users', uid);
+      const uSnap = await tx.get(userRef);
+      if (!uSnap.exists()) throw new Error('User not found.');
+      const d = uSnap.data() || {};
+      const prevHist = Array.isArray(d.depositHistory) ? d.depositHistory.slice() : [];
+      prevHist.push({
+        amount: amt,
+        createdAtMs: tsMs,
+        note: note,
+        isBackfill: true
+      });
+      prevHist.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+      const trimmed = prevHist.slice(0, 100);
+      const histSum = trimmed.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const newTotal = Math.max(Number(d.totalDeposited || 0), histSum);
+      tx.update(userRef, {
+        depositHistory: trimmed,
+        totalDeposited: newTotal
+      });
+    });
+    if (amtEl) amtEl.value = '';
+    if (dateEl) dateEl.value = '';
+    if (noteEl) noteEl.value = '';
+    logAdminAction(`Added old deposit record ₹${amt.toLocaleString('en-IN')} (${prettyDate}) for ${uid}`);
+    alert('Old deposit record added to Deposit History!');
+  } catch (e) {
+    alert(e.message || 'Could not add old deposit record.');
   }
 };
 
@@ -4845,6 +4905,21 @@ function updatePackageTimers() {
   });
 }
 
+function formatPackageWalletBadge(item) {
+  const pkg = Number(item.paidFromPkg || 0);
+  const wd = Number(item.paidFromWd || 0) + Number(item.paidFromFast || 0);
+  if (pkg > 0 && wd > 0) {
+    return `<span style="display:inline-block;margin:6px 0 2px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.48);color:#fcd34d">Mix Wallet (Pkg ₹${pkg.toLocaleString('en-IN')} + Wd ₹${wd.toLocaleString('en-IN')})</span>`;
+  }
+  if (pkg > 0) {
+    return `<span style="display:inline-block;margin:6px 0 2px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(232,201,122,0.12);border:1px solid rgba(232,201,122,0.42);color:var(--g-bright)">Package Wallet</span>`;
+  }
+  if (wd > 0) {
+    return `<span style="display:inline-block;margin:6px 0 2px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(50,213,131,0.12);border:1px solid rgba(50,213,131,0.42);color:var(--green)">Withdraw Wallet</span>`;
+  }
+  return '';
+}
+
 function renderPackages() {
   const now = Date.now();
   const activeItems = userPackages.filter(item => item.status === 'ACTIVE' && (!item.expiresAt || item.expiresAt > now));
@@ -4882,6 +4957,7 @@ function renderPackages() {
         <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
         <p>Duration: ${item.days} Days</p>
+        ${formatPackageWalletBadge(item)}
         <p>Time Remaining: <strong class="gold" id="timer_${item.id}">${formatCountdown(rem)}</strong></p>
         <p class="muted" style="margin:4px 0">Credits on: <strong style="color:#fff">${new Date(item.expiresAt || (item.purchaseDate + item.days * 86400000)).toLocaleString('en-IN')}</strong></p>
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
@@ -4902,6 +4978,7 @@ function renderPackages() {
         <p>Pay Amount: ₹${Number(item.amount).toLocaleString('en-IN')}</p>
         <p>Package Value: ₹${Number(item.value).toLocaleString('en-IN')}</p>
         <p>Duration: ${item.days} Days</p>
+        ${formatPackageWalletBadge(item)}
         <div class="recordTime">Activation Date: ${new Date(item.purchaseDate).toLocaleString('en-IN')}</div>
       </div>
     `).join('');
