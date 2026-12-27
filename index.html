@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#091a14">
+<meta name="theme-color" content="#09090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -755,7 +758,368 @@ textarea:focus{outline:1px solid var(--g)}
 .invite-stat-pill{background:#111;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .ref-invited-banner{background:rgba(46,204,113,0.1);border:1px solid rgba(46,204,113,0.4);color:#b9f6ca;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;text-align:center}
 
+
+/* =====================================================================
+   ROYAL OBSIDIAN & CHAMPAGNE GOLD — PREMIUM THEME OVERHAUL (v2.0)
+   ===================================================================== */
+:root{
+  color-scheme:dark;
+  --g:#e8c97a;
+  --g-bright:#f7e2a3;
+  --g-deep:#b8923a;
+  --bg:#070709;
+  --surface:rgba(20,20,24,0.82);
+  --surface-solid:#121216;
+  --surface-2:rgba(28,28,34,0.78);
+  --line:rgba(232,201,122,0.22);
+  --line-strong:rgba(232,201,122,0.48);
+  --text:#f5f3ee;
+  --text-muted:#9f9b90;
+  --green:#32d583;
+  --red:#f04438;
+  --orange:#f59e0b;
+  --blue:#60a5fa;
+  --shadow-card:0 12px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+  --shadow-gold:0 8px 24px rgba(232,201,122,0.22);
+}
+
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;}
+
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif !important;
+  color:var(--text) !important;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(232,201,122,0.16), transparent 60%),
+    radial-gradient(circle at 8% 30%, rgba(184,146,58,0.08), transparent 40%),
+    radial-gradient(circle at 92% 70%, rgba(232,201,122,0.07), transparent 42%),
+    linear-gradient(180deg, #09090c 0%, #050507 100%) !important;
+  background-attachment:fixed !important;
+  min-height:100vh;
+  letter-spacing:-0.01em;
+}
+
+/* Subtle luxury micro-grain texture overlay */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  opacity:0.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+header, main, footer, .modal-overlay, .drawer-overlay{
+  position:relative;
+  z-index:1;
+}
+
+/* Luxury Header */
+header{
+  padding:22px 14px 18px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(232,201,122,0.2), rgba(14,14,18,0.92) 65%, rgba(7,7,9,0.98) 100%) !important;
+  border-bottom:1px solid var(--line-strong) !important;
+  box-shadow:0 6px 28px rgba(0,0,0,0.6), 0 1px 0 rgba(232,201,122,0.18) !important;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+
+.brand{
+  font-weight:900 !important;
+  letter-spacing:0.6px;
+  background:linear-gradient(135deg, #fff5d6 0%, #e8c97a 45%, #b8923a 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 2px 10px rgba(232,201,122,0.22));
+}
+
+.sub{
+  letter-spacing:4px !important;
+  color:rgba(232,201,122,0.78) !important;
+  font-weight:600;
+  font-size:11px;
+}
+
+/* Smooth glassmorphic panels & cards */
+main{
+  max-width:740px;
+  padding:14px 13px 108px !important;
+}
+
+.panel,.pkg{
+  background:linear-gradient(155deg, rgba(24,24,29,0.88) 0%, rgba(12,12,15,0.94) 100%) !important;
+  border:1px solid var(--line) !important;
+  border-radius:20px !important;
+  padding:20px !important;
+  margin:14px 0 !important;
+  box-shadow:var(--shadow-card) !important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transition:border-color .22s ease, transform .18s ease, box-shadow .22s ease;
+}
+
+.panel:hover,.pkg:hover{
+  border-color:rgba(232,201,122,0.34) !important;
+}
+
+h1,h2{
+  color:var(--g-bright) !important;
+  font-weight:800 !important;
+  letter-spacing:-0.02em;
+}
+h1{font-size:21px !important;margin:0 0 14px !important;}
+h2{font-size:18px !important;margin:0 0 12px !important;}
+
+p{color:#d2cec4;line-height:1.55;}
+.muted{color:var(--text-muted) !important;}
+.gold{color:var(--g-bright) !important;}
+
+/* Stat tiles */
+.stat{
+  background:linear-gradient(160deg, rgba(30,30,36,0.68), rgba(14,14,18,0.82)) !important;
+  border:1px solid rgba(232,201,122,0.18) !important;
+  border-radius:16px !important;
+  padding:14px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+.value{
+  color:var(--g-bright) !important;
+  font-weight:800 !important;
+  letter-spacing:-0.03em;
+  text-shadow:0 2px 12px rgba(232,201,122,0.14);
+}
+
+/* Badges & Pills */
+.pill{
+  border:1px solid var(--line-strong) !important;
+  background:rgba(232,201,122,0.08) !important;
+  color:var(--g-bright) !important;
+  padding:5px 11px !important;
+  border-radius:999px !important;
+  font-size:11px !important;
+  font-weight:700 !important;
+  letter-spacing:0.4px;
+}
+
+/* Luxury Brushed Gold Buttons */
+.btn{
+  border:0 !important;
+  border-radius:14px !important;
+  padding:14px 16px !important;
+  background:linear-gradient(135deg, #f6e09e 0%, #dfb85b 48%, #b88f32 100%) !important;
+  color:#0a0a0c !important;
+  font-weight:800 !important;
+  font-size:14px;
+  letter-spacing:0.35px;
+  box-shadow:var(--shadow-gold), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+  transition:transform .12s cubic-bezier(.22,1,.36,1), filter .18s ease, box-shadow .18s ease !important;
+}
+.btn:hover{filter:brightness(1.06);}
+.btn:active{transform:scale(0.975) !important;}
+
+.btn.secondary,.secondary{
+  background:linear-gradient(160deg, rgba(32,32,38,0.9), rgba(18,18,22,0.95)) !important;
+  color:var(--g-bright) !important;
+  border:1px solid var(--line-strong) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.06) !important;
+}
+.btn.btn-green{
+  background:linear-gradient(135deg,#38e08d,#16a35f) !important;
+  color:#03190d !important;
+  box-shadow:0 6px 18px rgba(50,213,131,0.25) !important;
+}
+.btn.btn-blue{
+  background:linear-gradient(135deg,#6ab3ff,#2563eb) !important;
+  color:#fff !important;
+  box-shadow:0 6px 18px rgba(59,130,246,0.25) !important;
+}
+.btn.btn-red{
+  background:linear-gradient(135deg,#f87171,#dc2626) !important;
+  color:#fff !important;
+  box-shadow:0 6px 18px rgba(239,68,68,0.25) !important;
+}
+
+/* Inputs, selects, textareas */
+input, textarea, select{
+  background:rgba(10,10,13,0.9) !important;
+  border:1px solid rgba(232,201,122,0.2) !important;
+  border-radius:12px !important;
+  color:var(--text) !important;
+  font-family:inherit !important;
+  transition:border-color .18s ease, box-shadow .18s ease !important;
+}
+input:focus, textarea:focus, select:focus{
+  outline:none !important;
+  border-color:var(--g) !important;
+  box-shadow:0 0 0 3px rgba(232,201,122,0.14) !important;
+}
+label{color:#d8d3c8;font-size:12px;font-weight:600;letter-spacing:0.2px;}
+
+/* Amount chips & speed cards */
+.chip-btn{
+  background:rgba(28,28,34,0.85) !important;
+  border:1px solid rgba(232,201,122,0.22) !important;
+  color:var(--g-bright) !important;
+  border-radius:10px !important;
+  font-weight:700 !important;
+  transition:transform .1s ease, background .15s ease, border-color .15s ease;
+}
+.chip-btn:active{transform:scale(0.95);background:rgba(232,201,122,0.18) !important;}
+
+.speed-opt{
+  background:rgba(18,18,22,0.88) !important;
+  border:1px solid rgba(255,255,255,0.1) !important;
+  border-radius:14px !important;
+  color:#d9d5cc !important;
+  transition:all .18s ease;
+}
+.speed-opt.active{
+  background:linear-gradient(145deg, rgba(232,201,122,0.16), rgba(184,146,58,0.06)) !important;
+  border-color:var(--g) !important;
+  color:var(--g-bright) !important;
+  box-shadow:0 0 18px rgba(232,201,122,0.14);
+}
+
+/* Package records, notice boxes, UPI box, invite card */
+.packageRecord{
+  background:rgba(14,14,18,0.88) !important;
+  border:1px solid var(--line) !important;
+  border-radius:16px !important;
+}
+.notice-box{
+  background:rgba(232,201,122,0.08) !important;
+  border:1px solid var(--line-strong) !important;
+  color:#f5e6bd !important;
+  border-radius:12px !important;
+}
+.upi-pay-box{
+  background:linear-gradient(155deg, rgba(232,201,122,0.07), rgba(14,14,18,0.92)) !important;
+  border:1px solid var(--line-strong) !important;
+  border-radius:16px !important;
+}
+.invite-link-box,.invite-stat-pill{
+  background:rgba(10,10,13,0.9) !important;
+  border:1px solid var(--line) !important;
+  border-radius:12px !important;
+}
+
+/* Profile Name strip inside My Account */
+.profile-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 13px;
+  margin-bottom:14px;
+  border-radius:14px;
+  background:linear-gradient(135deg, rgba(232,201,122,0.10), rgba(20,20,24,0.65));
+  border:1px solid var(--line);
+}
+.profile-strip-left{display:flex;align-items:center;gap:10px;min-width:0;}
+.profile-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,#f6e09e,#b88f32);
+  color:#0a0a0c;font-weight:900;font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  box-shadow:0 2px 10px rgba(232,201,122,0.3);
+}
+.profile-strip-name{font-size:13px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.profile-strip-sub{font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.profile-edit-pill{
+  background:rgba(232,201,122,0.12);
+  border:1px solid var(--line-strong);
+  color:var(--g-bright);
+  border-radius:999px;
+  padding:5px 11px;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  flex-shrink:0;
+}
+
+/* Luxury Drawer & Modals */
+.drawer-overlay,.modal-overlay{
+  background:rgba(0,0,0,0.78) !important;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.drawer-panel{
+  background:linear-gradient(180deg, #141418 0%, #09090b 100%) !important;
+  border-left:1px solid var(--line-strong) !important;
+  box-shadow:-12px 0 40px rgba(0,0,0,0.75) !important;
+}
+.drawer-box{
+  background:rgba(22,22,28,0.82) !important;
+  border:1px solid var(--line) !important;
+  border-radius:16px !important;
+}
+.menu-btn{
+  background:rgba(232,201,122,0.08) !important;
+  border:1px solid var(--line-strong) !important;
+  color:var(--g-bright) !important;
+  border-radius:12px !important;
+}
+
+/* Floating Translucent Bottom Navigation */
+footer{
+  position:fixed !important;
+  left:50% !important;
+  right:auto !important;
+  bottom:12px !important;
+  transform:translateX(-50%) !important;
+  width:calc(100% - 22px) !important;
+  max-width:520px !important;
+  padding:8px 6px !important;
+  background:rgba(16,16,20,0.86) !important;
+  border:1px solid rgba(232,201,122,0.28) !important;
+  border-radius:22px !important;
+  backdrop-filter:blur(20px) !important;
+  -webkit-backdrop-filter:blur(20px) !important;
+  box-shadow:0 12px 36px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08) !important;
+}
+footer button{
+  color:#8f8b81 !important;
+  font-weight:600 !important;
+  font-size:11px !important;
+  border-radius:14px !important;
+  padding:6px 4px !important;
+  transition:all .18s ease !important;
+}
+footer button.active, footer .active{
+  color:var(--g-bright) !important;
+  background:rgba(232,201,122,0.12) !important;
+}
+footer button.active span{
+  filter:drop-shadow(0 0 8px rgba(232,201,122,0.55));
+}
+
+/* Harmonize Christmas card with Obsidian & Gold */
+.xmas-spin-card{
+  background:linear-gradient(155deg, rgba(28,24,18,0.94), rgba(11,11,14,0.96)) !important;
+  border:1px solid var(--line-strong) !important;
+  box-shadow:0 12px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(232,201,122,0.18) !important;
+}
+.xmas-ribbon{
+  background:linear-gradient(90deg, #b88f32, #e8c97a, #b88f32) !important;
+  color:#0a0a0c !important;
+}
+.xmas-snow-layer{opacity:0.35 !important;}
+
+/* Smooth Splash Screen */
+#appSplash{
+  background:radial-gradient(circle at center, #181510 0%, #060608 75%) !important;
+}
+#appSplash img{
+  box-shadow:0 0 36px rgba(232,201,122,0.35) !important;
+  border:1px solid rgba(232,201,122,0.4);
+}
+#appSplash .sp-title{color:var(--g-bright) !important;}
 </style>
+
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -1176,6 +1540,17 @@ QR image not available.
   </div>
 </div>
 
+<div class="profile-strip">
+  <div class="profile-strip-left">
+    <div class="profile-avatar" id="accountProfileAvatar">A</div>
+    <div style="min-width:0">
+      <div class="profile-strip-name" id="accountProfileNameLabel">Set Your Name</div>
+      <div class="profile-strip-sub" id="accountProfileAddrLabel">Tap Edit to save name &amp; delivery address</div>
+    </div>
+  </div>
+  <button type="button" class="profile-edit-pill" onclick="openAccountMenu(true)">EDIT PROFILE</button>
+</div>
+
 <div class="grid">
 
 <div class="stat">
@@ -1183,6 +1558,9 @@ QR image not available.
 <div class="value" id="balance">₹0</div>
 <button class="wallet-action" onclick="show('qrpage')">
 ▣ ADD MONEY ›
+</button>
+<button class="wallet-action" onclick="show('depositHistory')" style="margin-top:4px;opacity:0.92">
+▤ DEPOSIT ›
 </button>
 </div>
 
@@ -1255,8 +1633,8 @@ QR image not available.
     <div class="muted" style="font-size:11px">PENDING APPROVAL</div>
     <div class="value" id="sumPending" style="font-size:19px;color:var(--orange)">₹0</div>
   </div>
-  <div class="stat" style="padding:12px">
-    <div class="muted" style="font-size:11px">TOTAL DEPOSITED</div>
+  <div class="stat" style="padding:12px;cursor:pointer" onclick="show('depositHistory')">
+    <div class="muted" style="font-size:11px">TOTAL DEPOSITED ›</div>
     <div class="value" id="sumTotalDeposited" style="font-size:19px">₹0</div>
   </div>
   <div class="stat" style="padding:12px">
@@ -1311,6 +1689,30 @@ QR image not available.
 <button class="btn secondary" onclick="show('account')">
 ← BACK TO ACCOUNT
 </button>
+</section>
+
+<!-- DEPOSIT HISTORY (PACKAGE WALLET ONLY) -->
+<section id="depositHistory" class="panel hidden">
+  <div class="top" style="margin-bottom:10px">
+    <h1 style="margin:0">💰 DEPOSIT</h1>
+    <button type="button" class="profile-edit-pill" onclick="show('qrpage')">+ ADD MONEY</button>
+  </div>
+  <p class="muted" style="margin:0 0 14px">Shows only money added to your Package Wallet.</p>
+
+  <div class="grid" style="margin-bottom:14px">
+    <div class="stat" style="padding:13px">
+      <div class="muted" style="font-size:11px">TOTAL ADDED</div>
+      <div class="value" id="depHistTotal" style="font-size:20px;color:var(--green)">₹0</div>
+    </div>
+    <div class="stat" style="padding:13px">
+      <div class="muted" style="font-size:11px">PACKAGE WALLET</div>
+      <div class="value" id="depHistCurrentPkg" style="font-size:20px">₹0</div>
+    </div>
+  </div>
+
+  <div id="depositHistoryList"></div>
+
+  <button class="btn secondary" type="button" onclick="show('account')" style="margin-top:16px">← BACK TO ACCOUNT</button>
 </section>
 
 <!-- SUPPORT -->
@@ -1515,6 +1917,7 @@ astragamingtrade@gmail.com
 </select>
 </div>
 </div>
+<p class="muted" style="font-size:11px;margin:8px 0 6px">Owner test access during Maintenance Mode: <strong class="gold">nexoradominion@gmail.com</strong> (normal user login).</p>
 <button class="btn" type="button" onclick="saveSiteNoticeSettings()">SAVE NOTICE &amp; MAINTENANCE</button>
 <p id="adminNoticeMsg" class="muted hidden"></p>
 
@@ -1809,6 +2212,49 @@ astragamingtrade@gmail.com
       </div>
     </div>
 
+    <div class="drawer-box" id="drawerProfileBox">
+      <div class="drawer-row">
+        <div style="min-width:0;padding-right:8px">
+          <div class="muted" style="font-size:11px;font-weight:700;color:var(--g)">👤 PROFILE &amp; ADDRESS</div>
+          <div id="drawerProfileName" style="color:var(--text);font-size:14px;font-weight:700;margin-top:4px">Not set yet</div>
+          <div id="drawerProfileAddrPreview" class="muted" style="font-size:12px;margin-top:2px;line-height:1.35">No address saved yet</div>
+        </div>
+        <button type="button" id="drawerProfileToggleBtn" onclick="toggleDrawerProfileForm()" style="background:rgba(232,201,122,0.12);border:1px solid var(--g);color:var(--g);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0">✎ EDIT</button>
+      </div>
+      <div id="drawerProfileFormWrap" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(232,201,122,0.22)">
+        <form onsubmit="return saveProfileAddress(event)">
+          <div class="field" style="margin:10px 0">
+            <label for="profileFullName">Full Name *</label>
+            <input id="profileFullName" type="text" placeholder="Enter your full name" required>
+          </div>
+          <div class="field" style="margin:10px 0">
+            <label for="profilePhone">Mobile Number</label>
+            <input id="profilePhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+          </div>
+          <div class="field" style="margin:10px 0">
+            <label for="profileAddress">Full Address (House No., Street, Area)</label>
+            <textarea id="profileAddress" rows="2" placeholder="Enter your full address" style="width:100%;padding:12px;font-size:14px;resize:vertical"></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="field" style="margin:6px 0">
+              <label for="profileCity">City / Town</label>
+              <input id="profileCity" type="text" placeholder="City">
+            </div>
+            <div class="field" style="margin:6px 0">
+              <label for="profilePincode">PIN Code</label>
+              <input id="profilePincode" type="tel" inputmode="numeric" maxlength="6" placeholder="6 digits">
+            </div>
+          </div>
+          <div class="field" style="margin:8px 0">
+            <label for="profileState">State</label>
+            <input id="profileState" type="text" placeholder="State">
+          </div>
+          <button class="btn" id="profileSaveBtn" type="submit" style="margin-top:8px">💾 SAVE PROFILE &amp; ADDRESS</button>
+          <p class="muted hidden" id="profileSaveMsg" style="margin-top:8px;font-size:12px"></p>
+        </form>
+      </div>
+    </div>
+
     <div class="drawer-box">
       <div class="drawer-row">
         <div>
@@ -2003,6 +2449,12 @@ const expiringLock = new Set();
 let adminUserFilter = 'ALL';
 let adminLogs = [];
 let siteNotice = { text: '', enabled: false, maintenance: false };
+const MAINTENANCE_BYPASS_EMAILS = ['nexoradominion@gmail.com'];
+function isMaintenanceBypassUser() {
+  if (isAdminUser) return true;
+  const em = String((currentUser && currentUser.email) || (typeof userData !== 'undefined' && userData && userData.email) || '').trim().toLowerCase();
+  return MAINTENANCE_BYPASS_EMAILS.includes(em);
+}
 let redeemCodesList = [];
 let unsubRedeemCodes = null;
 let unsubHomePosts = null;
@@ -2352,7 +2804,7 @@ function startQrListener() {
     }
     const maintEl = document.getElementById('maintenanceOverlay');
     if (maintEl) {
-      maintEl.classList.toggle('hidden', !(siteNotice.maintenance && currentUser && !isAdminUser));
+      maintEl.classList.toggle('hidden', !(siteNotice.maintenance && currentUser && !isMaintenanceBypassUser()));
     }
     const nTxt = document.getElementById('adminNoticeText');
     const nEn = document.getElementById('adminNoticeEnabled');
@@ -2514,7 +2966,7 @@ onAuthStateChanged(auth, async (user) => {
     if (blkEl) blkEl.classList.toggle('hidden', !userData.blocked);
 
     const maintEl = document.getElementById('maintenanceOverlay');
-    if (maintEl) maintEl.classList.toggle('hidden', !(siteNotice.maintenance && !isAdminUser));
+    if (maintEl) maintEl.classList.toggle('hidden', !(siteNotice.maintenance && !isMaintenanceBypassUser()));
 
     const bd = userData.bankDetails || {};
     document.getElementById('holder').value = bd.holder || '';
@@ -2608,7 +3060,7 @@ window.show = function(id) {
   const pages = [
     'login', 'home', 'packages', 'qrpage',
     'activePackages', 'expiredPackages',
-    'markets', 'account', 'withdrawalHistory', 'support', 'admin'
+    'markets', 'account', 'withdrawalHistory', 'depositHistory', 'support', 'admin'
   ];
   if (!pages.includes(id)) return;
   if (id !== 'login' && !currentUser) id = 'login';
@@ -2624,7 +3076,7 @@ window.show = function(id) {
   document.querySelectorAll('footer [data-p]').forEach(b => {
     b.classList.toggle('active',
       b.dataset.p === id ||
-      (id === 'withdrawalHistory' && b.dataset.p === 'account')
+      ((id === 'withdrawalHistory' || id === 'depositHistory') && b.dataset.p === 'account')
     );
   });
 
@@ -2632,6 +3084,7 @@ window.show = function(id) {
   if (id === 'activePackages' || id === 'expiredPackages') renderPackages();
   if (id === 'markets') loadTradingViewMarketWatch();
   if (id === 'withdrawalHistory') renderWithdrawals();
+  if (id === 'depositHistory') renderDepositHistory();
   if (id === 'account') updateBalance();
   if (id === 'home') renderHomePosts();
   if (id === 'support') {
@@ -3600,6 +4053,11 @@ window.adminAdjustWallet = async function(uid, sign) {
       const upd = { [field]: next };
       if (field === 'packageWallet' && sign > 0) {
         upd.totalDeposited = Number(uSnap.data().totalDeposited || 0) + amt;
+        const prevHist = Array.isArray(uSnap.data().depositHistory) ? uSnap.data().depositHistory : [];
+        upd.depositHistory = [
+          { amount: amt, createdAtMs: Date.now(), balanceAfter: next, note: 'Added to Package Wallet' },
+          ...prevHist
+        ].slice(0, 100);
       }
       tx.update(userRef, upd);
     });
@@ -3815,11 +4273,24 @@ window.saveUserWallets = async function(uid) {
   }
   if (!confirm(`Save exact wallets?\nPackage: ₹${pkgVal.toLocaleString('en-IN')}\nWithdraw: ₹${wdVal.toLocaleString('en-IN')}\nFast: ₹${fwdVal.toLocaleString('en-IN')}`)) return;
   try {
-    await updateDoc(doc(db, 'users', uid), {
+    const uRef = doc(db, 'users', uid);
+    const oldUser = (typeof adminUsers !== 'undefined' ? adminUsers.find(u => u.id === uid) : null) || {};
+    const oldPkg = Number(oldUser.packageWallet || 0);
+    const updW = {
       packageWallet: pkgVal,
       withdrawWallet: wdVal,
       fastWithdrawWallet: fwdVal
-    });
+    };
+    if (pkgVal > oldPkg) {
+      const diff = pkgVal - oldPkg;
+      updW.totalDeposited = Number(oldUser.totalDeposited || 0) + diff;
+      const prevHist = Array.isArray(oldUser.depositHistory) ? oldUser.depositHistory : [];
+      updW.depositHistory = [
+        { amount: diff, createdAtMs: Date.now(), balanceAfter: pkgVal, note: 'Added to Package Wallet' },
+        ...prevHist
+      ].slice(0, 100);
+    }
+    await updateDoc(uRef, updW);
     sendOneSignalPush('💳 Wallet Balance Updated', 'Package: ₹' + pkgVal.toLocaleString('en-IN') + ' • Withdraw: ₹' + wdVal.toLocaleString('en-IN') + ' • Fast: ₹' + fwdVal.toLocaleString('en-IN'), uid);
     alert('Wallets updated!');
   } catch (e) {
@@ -4095,6 +4566,7 @@ function updateUserSummary() {
 
 function updateBalance() {
   document.getElementById('balance').textContent = '₹' + Number(userData.packageWallet || 0).toLocaleString('en-IN');
+  if (!document.getElementById('depositHistory')?.classList.contains('hidden') && typeof renderDepositHistory === 'function') renderDepositHistory();
   document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
   const fastOpt = document.getElementById('fastWithdrawOption');
   const fastSub = document.getElementById('fastWithdrawSub');
@@ -4144,6 +4616,39 @@ function updateBalance() {
 
   const dEmail = document.getElementById('drawerUserEmail');
   if (dEmail) dEmail.textContent = userData.email || (currentUser ? currentUser.email : '-');
+
+  // Populate Profile Name & Address preview (Account strip + Drawer)
+  const pClaim = (userData && userData.xmasClaim) || {};
+  const pName = String(userData.name || pClaim.fullName || '').trim();
+  const pAddr = String(userData.profileAddress || pClaim.address || '').trim();
+  const pCity = String(userData.profileCity || pClaim.city || '').trim();
+  const pState = String(userData.profileState || pClaim.state || '').trim();
+  const pPin = String(userData.profilePincode || pClaim.pincode || '').trim();
+  const pPhone = String(userData.profilePhone || pClaim.phone || '').trim();
+  const pAddrShort = [pAddr, pCity, pState, pPin].filter(Boolean).join(', ');
+
+  const avEl = document.getElementById('accountProfileAvatar');
+  if (avEl) avEl.textContent = (pName ? pName.charAt(0) : (userData.email || 'A').charAt(0)).toUpperCase();
+  const aNameEl = document.getElementById('accountProfileNameLabel');
+  if (aNameEl) aNameEl.textContent = pName || 'Set Your Profile Name';
+  const aAddrEl = document.getElementById('accountProfileAddrLabel');
+  if (aAddrEl) aAddrEl.textContent = pAddrShort || 'Tap Edit to save name & address';
+
+  const dPName = document.getElementById('drawerProfileName');
+  if (dPName) dPName.textContent = pName || 'Not set yet';
+  const dPAddr = document.getElementById('drawerProfileAddrPreview');
+  if (dPAddr) dPAddr.textContent = pAddrShort ? ('📍 ' + pAddrShort + (pPhone ? ' • ' + pPhone : '')) : 'No address saved yet';
+
+  const fillIfEmpty = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el && !el.value && val) el.value = val;
+  };
+  fillIfEmpty('profileFullName', pName);
+  fillIfEmpty('profilePhone', pPhone);
+  fillIfEmpty('profileAddress', pAddr);
+  fillIfEmpty('profileCity', pCity);
+  fillIfEmpty('profileState', pState);
+  fillIfEmpty('profilePincode', pPin);
 
   const dMask = document.getElementById('drawerBankMasked');
   if (dMask) {
@@ -4855,9 +5360,139 @@ window.confirmWithdraw = async function() {
   msg.textContent = (walletType === 'fast' ? '⚡ Fast Withdrawal' : 'Withdrawal') + ' of ₹' + amount.toLocaleString('en-IN') + ' is now processing.';
 };
 
-window.openAccountMenu = function() {
+window.renderDepositHistory = function() {
+  const listEl = document.getElementById('depositHistoryList');
+  const totalEl = document.getElementById('depHistTotal');
+  const curEl = document.getElementById('depHistCurrentPkg');
+  if (!listEl) return;
+
+  const pkgBal = Number(userData.packageWallet || 0);
+  const hist = Array.isArray(userData.depositHistory) ? userData.depositHistory.slice() : [];
+  hist.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+
+  const histSum = hist.reduce((s, d) => s + Number(d.amount || 0), 0);
+  const totalAdded = Math.max(Number(userData.totalDeposited || 0), histSum, pkgBal);
+
+  if (totalEl) totalEl.textContent = '₹' + totalAdded.toLocaleString('en-IN');
+  if (curEl) curEl.textContent = '₹' + pkgBal.toLocaleString('en-IN');
+
+  if (!hist.length) {
+    if (totalAdded > 0) {
+      listEl.innerHTML =
+        '<div class="packageRecord">' +
+        '<div class="top"><strong class="activeTag">+₹' + totalAdded.toLocaleString('en-IN') + '</strong><span class="pill">PACKAGE WALLET</span></div>' +
+        '<div class="recordTime">Previous total added to your Package Wallet. New deposits will appear here with date &amp; time.</div>' +
+        '</div>';
+    } else {
+      listEl.innerHTML = '<div class="packageRecord center"><p class="muted" style="margin:6px 0">No Package Wallet deposits yet.</p></div>';
+    }
+    return;
+  }
+
+  listEl.innerHTML = hist.map(d => {
+    const amt = Number(d.amount || 0);
+    const ts = d.createdAtMs ? new Date(Number(d.createdAtMs)).toLocaleString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+    }) : 'Added earlier';
+    const balAfter = d.balanceAfter != null ? ' • Balance: ₹' + Number(d.balanceAfter).toLocaleString('en-IN') : '';
+    return '<div class="packageRecord">' +
+      '<div class="top">' +
+        '<strong style="color:var(--green);font-size:17px">+₹' + amt.toLocaleString('en-IN') + '</strong>' +
+        '<span class="pill" style="font-size:10px">PACKAGE WALLET</span>' +
+      '</div>' +
+      '<div class="recordTime">' + escAstraText(d.note || 'Added to Package Wallet') + balAfter + '</div>' +
+      '<div class="muted" style="font-size:11px;margin-top:4px">' + escAstraText(ts) + '</div>' +
+    '</div>';
+  }).join('');
+};
+
+window.openAccountMenu = function(openProfileForm) {
   updateBalance();
   document.getElementById('accountMenuDrawer')?.classList.remove('hidden');
+  if (openProfileForm) {
+    const wrap = document.getElementById('drawerProfileFormWrap');
+    const btn = document.getElementById('drawerProfileToggleBtn');
+    if (wrap) wrap.classList.remove('hidden');
+    if (btn) btn.textContent = '▲ HIDE';
+    setTimeout(() => document.getElementById('profileFullName')?.focus(), 120);
+  }
+};
+window.toggleDrawerProfileForm = function() {
+  const wrap = document.getElementById('drawerProfileFormWrap');
+  const btn = document.getElementById('drawerProfileToggleBtn');
+  if (!wrap || !btn) return;
+  const nowHidden = wrap.classList.toggle('hidden');
+  btn.textContent = nowHidden ? '✎ EDIT' : '▲ HIDE';
+};
+window.saveProfileAddress = async function(e) {
+  e.preventDefault();
+  if (!currentUser) { alert('Please login first.'); return false; }
+  const fullName = (document.getElementById('profileFullName')?.value || '').trim();
+  const phone = (document.getElementById('profilePhone')?.value || '').replace(/\D/g, '').slice(0, 10);
+  const address = (document.getElementById('profileAddress')?.value || '').trim();
+  const city = (document.getElementById('profileCity')?.value || '').trim();
+  const pincode = (document.getElementById('profilePincode')?.value || '').replace(/\D/g, '').slice(0, 6);
+  const state = (document.getElementById('profileState')?.value || '').trim();
+
+  if (!fullName) { alert('Please enter your Full Name.'); return false; }
+  if (phone && phone.length !== 10) { alert('Please enter a valid 10-digit Mobile Number.'); return false; }
+  if (pincode && pincode.length !== 6) { alert('Please enter a valid 6-digit PIN Code.'); return false; }
+
+  const btn = document.getElementById('profileSaveBtn');
+  const msg = document.getElementById('profileSaveMsg');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+  try {
+    const payload = {
+      name: fullName,
+      profilePhone: phone,
+      profileAddress: address,
+      profileCity: city,
+      profilePincode: pincode,
+      profileState: state,
+      profileUpdatedAt: serverTimestamp()
+    };
+    if (address && city && state && pincode.length === 6) {
+      payload.xmasClaim = {
+        ...(userData.xmasClaim || {}),
+        fullName,
+        phone: phone || (userData.xmasClaim && userData.xmasClaim.phone) || '',
+        address,
+        city,
+        pincode,
+        state,
+        addressType: (userData.xmasClaim && userData.xmasClaim.addressType) || 'Home',
+        submittedAt: serverTimestamp()
+      };
+    }
+    await updateDoc(doc(db, 'users', currentUser.uid), payload);
+    userData.name = fullName;
+    userData.profilePhone = phone;
+    userData.profileAddress = address;
+    userData.profileCity = city;
+    userData.profilePincode = pincode;
+    userData.profileState = state;
+    if (payload.xmasClaim) userData.xmasClaim = payload.xmasClaim;
+    updateBalance();
+    if (typeof renderXmasSavedAddress === 'function') renderXmasSavedAddress();
+    if (msg) {
+      msg.classList.remove('hidden');
+      msg.style.color = 'var(--green)';
+      msg.textContent = '✅ Profile & address saved successfully!';
+    }
+    if (typeof showAstraToast === 'function') {
+      showAstraToast('Profile Saved!', 'Your name & address have been updated.');
+    }
+  } catch (err) {
+    if (msg) {
+      msg.classList.remove('hidden');
+      msg.style.color = 'var(--red)';
+      msg.textContent = err.message || 'Could not save profile.';
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 SAVE PROFILE & ADDRESS'; }
+  }
+  return false;
 };
 window.closeAccountMenu = function() {
   document.getElementById('accountMenuDrawer')?.classList.add('hidden');
