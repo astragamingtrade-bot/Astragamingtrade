@@ -809,9 +809,75 @@ body::before{
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-header, main, footer, .modal-overlay, .drawer-overlay{
+header, main, footer{
   position:relative;
   z-index:1;
+}
+.modal-overlay, .drawer-overlay{
+  position:fixed !important;
+  inset:0 !important;
+  z-index:9000 !important;
+}
+#maintenanceOverlay{
+  z-index:9990 !important;
+  background:radial-gradient(circle at 50% 35%, #18140d 0%, #050507 75%) !important;
+}
+#maintenanceOverlay .modal-box{
+  background:linear-gradient(155deg, rgba(24,24,29,0.96), rgba(10,10,13,0.98)) !important;
+  border:1px solid var(--line-strong) !important;
+  box-shadow:0 20px 50px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.06) !important;
+}
+body.maint-locked header,
+body.maint-locked main,
+body.maint-locked footer,
+body.maint-locked .xmas-music-btn,
+body.maint-locked .xmas-snow-layer,
+body.maint-locked .drawer-overlay{
+  display:none !important;
+}
+body.maint-locked{
+  overflow:hidden !important;
+}
+.profile-avatar{
+  cursor:pointer;
+  overflow:hidden;
+  position:relative;
+}
+.profile-avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+  display:block;
+}
+.drawer-avatar-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+.drawer-avatar-lg{
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#f6e09e,#b88f32);
+  color:#0a0a0c;
+  font-weight:900;
+  font-size:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  flex-shrink:0;
+  border:2px solid var(--line-strong);
+  box-shadow:0 4px 14px rgba(232,201,122,0.28);
+  cursor:pointer;
+}
+.drawer-avatar-lg img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
 }
 
 /* Luxury Header */
@@ -1097,17 +1163,10 @@ footer button.active span{
   filter:drop-shadow(0 0 8px rgba(232,201,122,0.55));
 }
 
-/* Harmonize Christmas card with Obsidian & Gold */
-.xmas-spin-card{
-  background:linear-gradient(155deg, rgba(28,24,18,0.94), rgba(11,11,14,0.96)) !important;
-  border:1px solid var(--line-strong) !important;
-  box-shadow:0 12px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(232,201,122,0.18) !important;
+/* Christmas Event Ended — completely hidden on Home */
+#xmasSpinCard, #xmasSnowLayer, #xmasMusicBtn, .xmas-ribbon, .xmas-snow-layer, .xmas-music-btn{
+  display:none !important;
 }
-.xmas-ribbon{
-  background:linear-gradient(90deg, #b88f32, #e8c97a, #b88f32) !important;
-  color:#0a0a0c !important;
-}
-.xmas-snow-layer{opacity:0.35 !important;}
 
 /* Smooth Splash Screen */
 #appSplash{
@@ -1118,6 +1177,12 @@ footer button.active span{
   border:1px solid rgba(232,201,122,0.4);
 }
 #appSplash .sp-title{color:var(--g-bright) !important;}
+
+/* Ensure Home post cards match pure Royal Obsidian & Gold */
+.home-post-card, .post-card{
+  background:linear-gradient(155deg, rgba(24,24,29,0.92), rgba(11,11,14,0.96)) !important;
+  border:1px solid var(--line) !important;
+}
 </style>
 
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -1132,8 +1197,6 @@ footer button.active span{
 </head>
 
 <body class="logged-out">
-<div id="xmasSnowLayer" class="xmas-snow-layer" aria-hidden="true"></div>
-<button type="button" id="xmasMusicBtn" class="xmas-music-btn" onclick="toggleXmasMusic(event)" aria-label="Toggle Christmas music">🎵 <span>Music ON</span></button>
 <div id="appSplash">
   <img src="./icon-192.png.jpeg" alt="AstraGaming">
   <div class="sp-title">♛ ASTRAGAMINGTRADE</div>
@@ -1146,7 +1209,6 @@ footer button.active span{
 <header>
 <div class="brand" onclick="secretAdminTap()" style="cursor:pointer">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
-<div class="xmas-ribbon">🎄 MERRY CHRISTMAS SPECIAL EDITION 🎅</div>
 </header>
 
 <main>
@@ -1542,7 +1604,7 @@ QR image not available.
 
 <div class="profile-strip">
   <div class="profile-strip-left">
-    <div class="profile-avatar" id="accountProfileAvatar">A</div>
+    <div class="profile-avatar" id="accountProfileAvatar" onclick="triggerProfilePhotoPick()" title="Tap to change profile photo">A</div>
     <div style="min-width:0">
       <div class="profile-strip-name" id="accountProfileNameLabel">Set Your Name</div>
       <div class="profile-strip-sub" id="accountProfileAddrLabel">Tap Edit to save name &amp; delivery address</div>
@@ -2213,6 +2275,18 @@ astragamingtrade@gmail.com
     </div>
 
     <div class="drawer-box" id="drawerProfileBox">
+      <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="onProfilePhotoSelected(event)">
+      <div class="drawer-avatar-row">
+        <div class="drawer-avatar-lg" id="drawerProfileAvatar" onclick="triggerProfilePhotoPick()" title="Tap to change photo">A</div>
+        <div style="min-width:0;flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--g);margin-bottom:6px">Profile Photo</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" onclick="triggerProfilePhotoPick()" style="background:rgba(232,201,122,0.14);border:1px solid var(--g);color:var(--g-bright);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer">📷 Upload Photo</button>
+            <button type="button" id="drawerProfilePhotoRemoveBtn" class="hidden" onclick="removeProfilePhoto()" style="background:rgba(240,68,56,0.14);border:1px solid rgba(240,68,56,0.45);color:#fca5a5;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer">Remove</button>
+          </div>
+          <div id="profilePhotoStatus" class="muted" style="font-size:10px;margin-top:4px">Choose from gallery</div>
+        </div>
+      </div>
       <div class="drawer-row">
         <div style="min-width:0;padding-right:8px">
           <div class="muted" style="font-size:11px;font-weight:700;color:var(--g)">👤 PROFILE &amp; ADDRESS</div>
@@ -2662,6 +2736,7 @@ window.logout = async function() {
   adminUnlockedThisSession = false;
   document.body.classList.remove('admin-only-mode');
   document.getElementById('maintenanceOverlay')?.classList.add('hidden');
+    document.body.classList.remove('maint-locked');
   try { localStorage.removeItem('astra_logged_in'); } catch (_) {}
   await signOut(auth);
 };
@@ -2804,7 +2879,9 @@ function startQrListener() {
     }
     const maintEl = document.getElementById('maintenanceOverlay');
     if (maintEl) {
-      maintEl.classList.toggle('hidden', !(siteNotice.maintenance && currentUser && !isMaintenanceBypassUser()));
+      const _lock1 = Boolean(siteNotice.maintenance && currentUser && !isMaintenanceBypassUser());
+    maintEl.classList.toggle('hidden', !_lock1);
+    document.body.classList.toggle('maint-locked', _lock1);
     }
     const nTxt = document.getElementById('adminNoticeText');
     const nEn = document.getElementById('adminNoticeEnabled');
@@ -2966,7 +3043,9 @@ onAuthStateChanged(auth, async (user) => {
     if (blkEl) blkEl.classList.toggle('hidden', !userData.blocked);
 
     const maintEl = document.getElementById('maintenanceOverlay');
-    if (maintEl) maintEl.classList.toggle('hidden', !(siteNotice.maintenance && !isMaintenanceBypassUser()));
+    const _lock2 = Boolean(siteNotice.maintenance && currentUser && !isMaintenanceBypassUser());
+  if (maintEl) maintEl.classList.toggle('hidden', !_lock2);
+  document.body.classList.toggle('maint-locked', _lock2);
 
     const bd = userData.bankDetails || {};
     document.getElementById('holder').value = bd.holder || '';
@@ -4627,8 +4706,20 @@ function updateBalance() {
   const pPhone = String(userData.profilePhone || pClaim.phone || '').trim();
   const pAddrShort = [pAddr, pCity, pState, pPin].filter(Boolean).join(', ');
 
-  const avEl = document.getElementById('accountProfileAvatar');
-  if (avEl) avEl.textContent = (pName ? pName.charAt(0) : (userData.email || 'A').charAt(0)).toUpperCase();
+  const pPhoto = String(userData.photoDataUrl || '').trim();
+  const pInitial = (pName ? pName.charAt(0) : (userData.email || 'A').charAt(0)).toUpperCase();
+  const renderAvatarEl = (el) => {
+    if (!el) return;
+    if (pPhoto && pPhoto.startsWith('data:image/')) {
+      el.innerHTML = '<img src="' + pPhoto + '" alt="Profile">';
+    } else {
+      el.textContent = pInitial;
+    }
+  };
+  renderAvatarEl(document.getElementById('accountProfileAvatar'));
+  renderAvatarEl(document.getElementById('drawerProfileAvatar'));
+  const remPhotoBtn = document.getElementById('drawerProfilePhotoRemoveBtn');
+  if (remPhotoBtn) remPhotoBtn.classList.toggle('hidden', !(pPhoto && pPhoto.startsWith('data:image/')));
   const aNameEl = document.getElementById('accountProfileNameLabel');
   if (aNameEl) aNameEl.textContent = pName || 'Set Your Profile Name';
   const aAddrEl = document.getElementById('accountProfileAddrLabel');
@@ -5417,6 +5508,71 @@ window.openAccountMenu = function(openProfileForm) {
     setTimeout(() => document.getElementById('profileFullName')?.focus(), 120);
   }
 };
+window.triggerProfilePhotoPick = function() {
+  if (!currentUser) { alert('Please login first.'); return; }
+  const inp = document.getElementById('profilePhotoInput');
+  if (inp) { inp.value = ''; inp.click(); }
+};
+window.onProfilePhotoSelected = function(e) {
+  const file = e && e.target && e.target.files ? e.target.files[0] : null;
+  if (!file || !currentUser) return;
+  if (!file.type || !file.type.startsWith('image/')) {
+    alert('Please select a valid image from your gallery.');
+    return;
+  }
+  const statusEl = document.getElementById('profilePhotoStatus');
+  if (statusEl) statusEl.textContent = 'Processing photo...';
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = async function() {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          photoDataUrl: dataUrl,
+          photoUpdatedAt: serverTimestamp()
+        });
+        userData.photoDataUrl = dataUrl;
+        updateBalance();
+        if (statusEl) statusEl.textContent = '✅ Photo saved!';
+        if (typeof showAstraToast === 'function') {
+          showAstraToast('Profile Photo Updated!', 'Your new photo has been saved.');
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Failed to save photo.';
+        alert(err.message || 'Could not save profile photo.');
+      }
+    };
+    img.onerror = function() {
+      if (statusEl) statusEl.textContent = 'Could not read image.';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+window.removeProfilePhoto = async function() {
+  if (!currentUser) return;
+  if (!confirm('Remove your profile photo?')) return;
+  const statusEl = document.getElementById('profilePhotoStatus');
+  try {
+    await updateDoc(doc(db, 'users', currentUser.uid), { photoDataUrl: '' });
+    userData.photoDataUrl = '';
+    updateBalance();
+    if (statusEl) statusEl.textContent = 'Choose from gallery';
+  } catch (err) {
+    alert(err.message || 'Could not remove photo.');
+  }
+};
 window.toggleDrawerProfileForm = function() {
   const wrap = document.getElementById('drawerProfileFormWrap');
   const btn = document.getElementById('drawerProfileToggleBtn');
@@ -6202,8 +6358,8 @@ function getAutoReplyText(msgText) {
   // 1. Active Member Benefits
   if (hasAny(['active member benefit', 'member benefit', 'membership benefit', 'membership pass', 'active pass', 'premium pass', 'benifit', 'benifits', 'membeship', 'mambership'])) {
     return '👑 Active Member Benefits:\n\n' +
-      '• Active Pass (₹500): Up to ₹50,000/day withdrawal limit, 24-hour payout after acceptance, and Christmas Prize Spin access.\n' +
-      '• Premium Pass (₹1,000): Up to ₹1,00,000/day withdrawal limit, 24-hour Normal or Priority Fast Withdrawal, Christmas Prize Spin access, and VIP Priority Support.\n\n' +
+      '• Active Pass (₹500): Up to ₹50,000/day withdrawal limit, 24-hour payout after acceptance.\n' +
+      '• Premium Pass (₹1,000): Up to ₹1,00,000/day withdrawal limit, 24-hour Normal or Priority Fast Withdrawal, and VIP Priority Support.\n\n' +
       '• Free User: Up to ₹10,000/day limit, 72-hour payout, and no event spin access.\n\n' +
       'To activate, go to Account → ☰ Menu → Membership Pass.\n— Team AstraGaming';
   }
@@ -7121,7 +7277,7 @@ setInterval(() => {
     if (loadingPromise) return loadingPromise;
     const c = ensureContext();
     if (!c) return Promise.resolve(null);
-    loadingPromise = fetch('./mixkit-christmas-gifts-862.mp3')
+    return Promise.resolve(null); /* Christmas music disabled */ loadingPromise = fetch('./mixkit-christmas-gifts-862.mp3')
       .then(res => {
         if (!res.ok) throw new Error('MP3 load failed');
         return res.arrayBuffer();
