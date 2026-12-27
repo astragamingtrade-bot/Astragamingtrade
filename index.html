@@ -5976,7 +5976,16 @@ window.sendUserSupportMessage = async function() {
     });
     if (inp) inp.value = '';
     clearSupportImage();
-    if (text) {
+    if (imageData) {
+      const imgReply = '🧾 Payment screenshot received and sent for Admin verification! Our team will verify it with our bank records and update your Package Wallet shortly.\n\nNote: If more than 30 minutes have passed since your payment, manual bank verification will be done before crediting. Submitting fake or edited screenshots may lead to warning, amount deduction, package expiry, or account suspension. — Team AstraGaming';
+      await addDoc(collection(db, 'users', currentUser.uid, 'supportChat'), {
+        sender: 'bot',
+        text: imgReply,
+        imageData: '',
+        createdAtMs: nowMs + 1,
+        createdAt: serverTimestamp()
+      });
+    } else if (text) {
       const autoReply = getAutoReplyText(text);
       if (autoReply) {
         const lastMsg = supportChatItems[supportChatItems.length - 1];
@@ -6117,6 +6126,39 @@ window.sendAdminSupportReply = async function() {
 let unsubAdminChatUserPkgs = null;
 let adminChatUserPkgs = [];
 
+window.adminSendWarning = async function(uid) {
+  const u = adminUsers.find(x => x.id === uid);
+  if (!u) return;
+  const customReason = prompt('Enter warning reason (or leave default):', 'Unverified or invalid payment screenshot submitted.');
+  if (customReason === null) return;
+  const reason = customReason.trim() || 'Unverified or invalid payment screenshot submitted.';
+  const nextCount = Number(u.warningCount || 0) + 1;
+  const warnText = `⚠️ Official Warning (#${nextCount}): ${reason} Please submit genuine payment details only. Further violations may result in amount deduction, package expiry, or account suspension. — Team AstraGaming`;
+  try {
+    const nowMs = Date.now();
+    await addDoc(collection(db, 'users', uid, 'supportChat'), {
+      sender: 'admin',
+      text: warnText,
+      imageData: '',
+      createdAtMs: nowMs,
+      createdAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, 'users', uid), {
+      warningCount: nextCount,
+      lastWarningAt: serverTimestamp(),
+      lastSupportAt: nowMs,
+      lastSupportMsg: `⚠️ Official Warning (#${nextCount})`,
+      supportUnreadForAdmin: false
+    });
+    if (typeof logAdminAction === 'function') logAdminAction(`Sent Warning #${nextCount} to ${uid}: ${reason}`);
+    if (typeof sendOneSignalPush === 'function') sendOneSignalPush(`⚠️ Account Warning (#${nextCount})`, reason, uid);
+    setTimeout(() => renderAdminChatProfile(uid), 350);
+    alert(`Warning #${nextCount} sent to user!`);
+  } catch (err) {
+    alert(err.message || 'Could not send warning.');
+  }
+};
+
 window.toggleAdminChatProfile = function() {
   const panel = document.getElementById('adminChatProfilePanel');
   const btn = document.getElementById('adminChatProfileToggleBtn');
@@ -6152,9 +6194,12 @@ window.renderAdminChatProfile = function(uid) {
   const uWds = adminWithdrawals.filter(w => w.uid === uid);
 
   panel.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <strong class="gold" style="font-size:12px">⚙️ USER PROFILE &amp; CONTROL</strong>
-      <button type="button" class="btn ${u.blocked ? 'btn-green' : 'btn-red'}" style="width:auto;margin:0;padding:4px 10px;font-size:11px" onclick="toggleBlockUser('${uid}', ${!u.blocked});setTimeout(()=>renderAdminChatProfile('${uid}'),400)">${u.blocked ? 'UNBLOCK' : 'BLOCK USER'}</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+      <strong class="gold" style="font-size:12px">⚙️ USER CONTROL ${Number(u.warningCount || 0) > 0 ? `<span style="color:#fcd34d;font-size:10px;margin-left:4px">(⚠️ ${Number(u.warningCount)} Warning)</span>` : ''}</strong>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn secondary" style="width:auto;margin:0;padding:4px 9px;font-size:11px;border-color:#f59e0b;color:#fcd34d" onclick="adminSendWarning('${uid}')">⚠️ WARN</button>
+        <button type="button" class="btn ${u.blocked ? 'btn-green' : 'btn-red'}" style="width:auto;margin:0;padding:4px 10px;font-size:11px" onclick="toggleBlockUser('${uid}', ${!u.blocked});setTimeout(()=>renderAdminChatProfile('${uid}'),400)">${u.blocked ? 'UNBLOCK' : 'BLOCK'}</button>
+      </div>
     </div>
 
     <div class="chat-mini-grid">
@@ -6246,7 +6291,16 @@ window.saveAdminChatWallets = async function(uid) {
   const pkg = Number(document.getElementById('cpPkgBal')?.value || 0);
   const wd = Number(document.getElementById('cpWdBal')?.value || 0);
   try {
-    await updateDoc(doc(db, 'users', uid), { packageWallet: pkg, withdrawWallet: wd });
+    const _prevU = adminUsers.find(x => x.id === uid) || {};
+    const _prevPkg = Number(_prevU.packageWallet || 0);
+    const _updChat = { packageWallet: pkg, withdrawWallet: wd };
+    if (pkg > _prevPkg) {
+      const _diff = pkg - _prevPkg;
+      _updChat.totalDeposited = Number(_prevU.totalDeposited || 0) + _diff;
+      const _pHist = Array.isArray(_prevU.depositHistory) ? _prevU.depositHistory : [];
+      _updChat.depositHistory = [{ amount: _diff, createdAtMs: Date.now(), balanceAfter: pkg, note: 'Verified & Added via Support Chat' }, ..._pHist].slice(0, 100);
+    }
+    await updateDoc(doc(db, 'users', uid), _updChat);
     logAdminAction(`Updated wallets via Chat for ${uid}: Pkg ₹${pkg}, Wd ₹${wd}`);
     alert('Wallets updated successfully!');
   } catch (e) {
