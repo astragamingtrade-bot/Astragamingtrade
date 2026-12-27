@@ -1723,6 +1723,23 @@ QR image not available.
   <span id="userInvitedByPill" class="invite-stat-pill hidden">Invited By: <strong id="userInvitedByTxt" style="color:var(--green)">-</strong></span>
 </div>
 <p id="inviteCopyMsg" class="muted hidden" style="margin:8px 0 0;font-size:12px;color:var(--green)"></p>
+<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+  <div class="top" style="margin-bottom:6px">
+    <span class="muted" style="font-size:11px;font-weight:700;color:var(--g)">FRIENDS WHO JOINED (NAME &amp; ID ONLY)</span>
+    <button type="button" class="profile-edit-pill" onclick="show('rewardsPage');switchRewardsTab('invite')">VIEW ALL ›</button>
+  </div>
+  <div id="inviteFriendsMiniList"><p class="muted" style="font-size:12px;margin:4px 0">Loading invited friends...</p></div>
+</div>
+</div>
+
+<div class="panel" style="cursor:pointer;padding:16px 20px" onclick="show('rewardsPage')">
+  <div class="top">
+    <div>
+      <h2 style="margin:0;font-size:17px">🎁 REWARDS &amp; PRIZES</h2>
+      <p class="muted" style="margin:4px 0 0;font-size:12px">Event Wins (order with address) • Invite Rewards History</p>
+    </div>
+    <span class="pill">OPEN ›</span>
+  </div>
 </div>
 
 <div class="panel">
@@ -1773,6 +1790,50 @@ QR image not available.
   </div>
 
   <div id="depositHistoryList"></div>
+
+  <button class="btn secondary" type="button" onclick="show('account')" style="margin-top:16px">← BACK TO ACCOUNT</button>
+</section>
+
+<!-- REWARDS & PRIZES (EVENT WINS + INVITE REWARDS SEPARATE) -->
+<section id="rewardsPage" class="panel hidden">
+  <div class="top" style="margin-bottom:12px">
+    <h1 style="margin:0">🎁 REWARDS &amp; PRIZES</h1>
+    <button type="button" class="profile-edit-pill" onclick="show('account')">← BACK</button>
+  </div>
+
+  <div class="grid" style="margin-bottom:14px">
+    <button type="button" id="rwTabEventBtn" class="speed-opt active" onclick="switchRewardsTab('event')" style="padding:11px 8px">
+      🎄 EVENT PRIZES
+      <small>Christmas &amp; Event Wins</small>
+    </button>
+    <button type="button" id="rwTabInviteBtn" class="speed-opt" onclick="switchRewardsTab('invite')" style="padding:11px 8px">
+      🤝 INVITE REWARDS
+      <small>Friend Invites &amp; History</small>
+    </button>
+  </div>
+
+  <!-- TAB 1: EVENT PRIZES -->
+  <div id="rwEventTabWrap">
+    <div id="rwEventPrizeList"></div>
+  </div>
+
+  <!-- TAB 2: INVITE REWARDS -->
+  <div id="rwInviteTabWrap" class="hidden">
+    <div class="grid" style="margin-bottom:12px">
+      <div class="stat" style="padding:12px">
+        <div class="muted" style="font-size:11px">INVITED FRIENDS</div>
+        <div class="value" id="rwInviteCountVal" style="font-size:20px">0</div>
+      </div>
+      <div class="stat" style="padding:12px">
+        <div class="muted" style="font-size:11px">INVITE REWARDS</div>
+        <div class="value" id="rwInviteRewardTotal" style="font-size:20px;color:var(--green)">₹0</div>
+      </div>
+    </div>
+    <h2 style="font-size:15px;margin:12px 0 8px">👥 Joined Friends (Name &amp; User ID)</h2>
+    <div id="rwInvitedFriendsList"></div>
+    <h2 style="font-size:15px;margin:16px 0 8px">🏅 Invite Reward History</h2>
+    <div id="rwInviteRewardHistoryList"></div>
+  </div>
 
   <button class="btn secondary" type="button" onclick="show('account')" style="margin-top:16px">← BACK TO ACCOUNT</button>
 </section>
@@ -3139,7 +3200,7 @@ window.show = function(id) {
   const pages = [
     'login', 'home', 'packages', 'qrpage',
     'activePackages', 'expiredPackages',
-    'markets', 'account', 'withdrawalHistory', 'depositHistory', 'support', 'admin'
+    'markets', 'account', 'withdrawalHistory', 'depositHistory', 'rewardsPage', 'support', 'admin'
   ];
   if (!pages.includes(id)) return;
   if (id !== 'login' && !currentUser) id = 'login';
@@ -3155,7 +3216,7 @@ window.show = function(id) {
   document.querySelectorAll('footer [data-p]').forEach(b => {
     b.classList.toggle('active',
       b.dataset.p === id ||
-      ((id === 'withdrawalHistory' || id === 'depositHistory') && b.dataset.p === 'account')
+      ((id === 'withdrawalHistory' || id === 'depositHistory' || id === 'rewardsPage') && b.dataset.p === 'account')
     );
   });
 
@@ -3164,6 +3225,7 @@ window.show = function(id) {
   if (id === 'markets') loadTradingViewMarketWatch();
   if (id === 'withdrawalHistory') renderWithdrawals();
   if (id === 'depositHistory') renderDepositHistory();
+  if (id === 'rewardsPage') renderRewardsPage();
   if (id === 'account') updateBalance();
   if (id === 'home') renderHomePosts();
   if (id === 'support') {
@@ -5976,16 +6038,7 @@ window.sendUserSupportMessage = async function() {
     });
     if (inp) inp.value = '';
     clearSupportImage();
-    if (imageData) {
-      const imgReply = '🧾 Payment screenshot received and sent for Admin verification! Our team will verify it with our bank records and update your Package Wallet shortly.\n\nNote: If more than 30 minutes have passed since your payment, manual bank verification will be done before crediting. Submitting fake or edited screenshots may lead to warning, amount deduction, package expiry, or account suspension. — Team AstraGaming';
-      await addDoc(collection(db, 'users', currentUser.uid, 'supportChat'), {
-        sender: 'bot',
-        text: imgReply,
-        imageData: '',
-        createdAtMs: nowMs + 1,
-        createdAt: serverTimestamp()
-      });
-    } else if (text) {
+    if (text) {
       const autoReply = getAutoReplyText(text);
       if (autoReply) {
         const lastMsg = supportChatItems[supportChatItems.length - 1];
@@ -7574,9 +7627,155 @@ window.syncUserInviteCard = async function() {
     try {
       const qRef = query(collection(db, 'users'), where('referredByCode', '==', code));
       const snap = await getDocs(qRef);
-      if (cntTxt) cntTxt.textContent = String(snap.size || 0);
+      const list = [];
+      snap.forEach(docSnap => {
+        const fd = docSnap.data() || {};
+        // Privacy lock: Name & 10-digit User ID ONLY (never Gmail/email)
+        list.push({
+          name: String(fd.name || 'Member').trim(),
+          userCode: String(fd.userCode || '----------').trim()
+        });
+      });
+      window._myInvitedFriendsList = list;
+      if (cntTxt) cntTxt.textContent = String(list.length);
     } catch (_) {
-      if (cntTxt) cntTxt.textContent = String(userData.inviteCount || 0);
+      const fallback = Array.isArray(userData.invitedFriends)
+        ? userData.invitedFriends.map(f => ({
+            name: String((f && f.name) || 'Member').trim(),
+            userCode: String((f && f.userCode) || '----------').trim()
+          }))
+        : [];
+      window._myInvitedFriendsList = fallback;
+      if (cntTxt) cntTxt.textContent = String(fallback.length || userData.inviteCount || 0);
+    }
+    if (typeof renderInvitedFriendsLists === 'function') renderInvitedFriendsLists();
+  } else if (typeof renderInvitedFriendsLists === 'function') {
+    renderInvitedFriendsLists();
+  }
+};
+
+window._myInvitedFriendsList = [];
+window._activeRewardsTab = 'event';
+
+window.renderInvitedFriendsLists = function() {
+  const list = Array.isArray(window._myInvitedFriendsList) ? window._myInvitedFriendsList : [];
+  const miniBox = document.getElementById('inviteFriendsMiniList');
+  const fullBox = document.getElementById('rwInvitedFriendsList');
+  const cntVal = document.getElementById('rwInviteCountVal');
+  if (cntVal) cntVal.textContent = String(list.length || userData.inviteCount || 0);
+
+  const buildRows = (arr) => arr.map(f => {
+    const nm = escAstraText(f.name || 'Member');
+    const idStr = escAstraText(f.userCode || '----------');
+    const init = (f.name || 'M').trim().charAt(0).toUpperCase();
+    return '<div class="packageRecord" style="padding:10px 12px;margin:6px 0;display:flex;align-items:center;gap:10px">' +
+      '<div class="profile-avatar" style="width:32px;height:32px;font-size:13px;cursor:default">' + escAstraText(init) + '</div>' +
+      '<div style="min-width:0;flex:1">' +
+        '<div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + nm + '</div>' +
+        '<div class="muted" style="font-size:11px">User ID: <strong class="gold">' + idStr + '</strong></div>' +
+      '</div>' +
+      '<span class="pill" style="font-size:10px;padding:3px 8px">JOINED</span>' +
+    '</div>';
+  }).join('');
+
+  if (miniBox) {
+    if (!list.length) {
+      miniBox.innerHTML = '<p class="muted" style="font-size:12px;margin:4px 0">No friends joined with your link yet.</p>';
+    } else {
+      miniBox.innerHTML = buildRows(list.slice(0, 3)) + (list.length > 3 ? '<p class="muted" style="font-size:11px;margin:4px 0">+' + (list.length - 3) + ' more — tap VIEW ALL</p>' : '');
+    }
+  }
+  if (fullBox) {
+    fullBox.innerHTML = list.length ? buildRows(list) : '<div class="packageRecord center"><p class="muted" style="margin:6px 0">No friends joined with your invite link yet.</p></div>';
+  }
+};
+
+window.switchRewardsTab = function(tab) {
+  window._activeRewardsTab = tab === 'invite' ? 'invite' : 'event';
+  const isEvt = window._activeRewardsTab === 'event';
+  document.getElementById('rwTabEventBtn')?.classList.toggle('active', isEvt);
+  document.getElementById('rwTabInviteBtn')?.classList.toggle('active', !isEvt);
+  document.getElementById('rwEventTabWrap')?.classList.toggle('hidden', !isEvt);
+  document.getElementById('rwInviteTabWrap')?.classList.toggle('hidden', isEvt);
+  renderRewardsPage();
+};
+
+window.renderRewardsPage = function() {
+  if (!userData) return;
+
+  // TAB 1: EVENT PRIZES (Christmas / Event item wins + Order to Address)
+  const evtBox = document.getElementById('rwEventPrizeList');
+  if (evtBox) {
+    const prize = String(userData.xmasSpinResult || '').trim();
+    const claim = userData.xmasClaim || {};
+    const addrLine = [
+      userData.profileAddress || claim.address || '',
+      userData.profileCity || claim.city || '',
+      userData.profileState || claim.state || '',
+      userData.profilePincode || claim.pincode || ''
+    ].map(s => String(s || '').trim()).filter(Boolean).join(', ');
+    const recName = String(userData.name || claim.fullName || '').trim();
+    const recPhone = String(userData.profilePhone || claim.phone || '').trim();
+    const hasAddr = Boolean(addrLine);
+
+    const extraEvents = Array.isArray(userData.eventRewardHistory) ? userData.eventRewardHistory : [];
+    let htmlEvt = '';
+
+    if (prize) {
+      htmlEvt += '<div class="packageRecord" style="border-color:var(--line-strong)">' +
+        '<div class="top">' +
+          '<strong class="gold" style="font-size:16px">🎁 ' + escAstraText(prize) + '</strong>' +
+          '<span class="pill" style="font-size:10px">CHRISTMAS EVENT</span>' +
+        '</div>' +
+        (hasAddr
+          ? '<div style="margin-top:8px;padding:10px;border-radius:10px;background:rgba(50,213,131,0.08);border:1px solid rgba(50,213,131,0.35);font-size:12px">' +
+              '<strong style="color:var(--green)">✅ Delivery Address Saved</strong>' +
+              '<div style="color:var(--text);margin-top:4px">' + escAstraText(recName || 'Receiver') + (recPhone ? ' • ' + escAstraText(recPhone) : '') + '</div>' +
+              '<div class="muted" style="margin-top:2px">📍 ' + escAstraText(addrLine) + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn secondary" style="margin-top:10px;padding:10px;font-size:12px" onclick="openAccountMenu(true)">✎ UPDATE DELIVERY ADDRESS</button>'
+          : '<div style="margin-top:8px;padding:10px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);font-size:12px;color:#fde68a">' +
+              '⚠️ Delivery address not saved yet. Save your address to confirm your prize order.' +
+            '</div>' +
+            '<button type="button" class="btn" style="margin-top:10px;padding:11px;font-size:13px" onclick="openAccountMenu(true)">📍 ORDER TO MY ADDRESS</button>'
+        ) +
+      '</div>';
+    }
+
+    extraEvents.forEach(ev => {
+      htmlEvt += '<div class="packageRecord">' +
+        '<div class="top"><strong class="gold">🏅 ' + escAstraText(ev.item || ev.title || 'Event Reward') + '</strong><span class="pill" style="font-size:10px">' + escAstraText(ev.event || 'EVENT') + '</span></div>' +
+        '<div class="recordTime">' + escAstraText(ev.note || '') + '</div>' +
+      '</div>';
+    });
+
+    if (!htmlEvt) {
+      htmlEvt = '<div class="packageRecord center"><p class="muted" style="margin:6px 0">No event prizes won yet.</p></div>';
+    }
+    evtBox.innerHTML = htmlEvt;
+  }
+
+  // TAB 2: INVITE REWARDS (Separate from Event Prizes)
+  renderInvitedFriendsLists();
+  const rwHist = Array.isArray(userData.inviteRewardHistory) ? userData.inviteRewardHistory.slice() : [];
+  rwHist.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+  const rwTotal = rwHist.reduce((s, r) => s + Number(r.amount || 0), 0);
+  const totEl = document.getElementById('rwInviteRewardTotal');
+  if (totEl) totEl.textContent = '₹' + rwTotal.toLocaleString('en-IN');
+
+  const rwListBox = document.getElementById('rwInviteRewardHistoryList');
+  if (rwListBox) {
+    if (!rwHist.length) {
+      rwListBox.innerHTML = '<div class="packageRecord center"><p class="muted" style="margin:6px 0">No invite rewards credited yet.</p></div>';
+    } else {
+      rwListBox.innerHTML = rwHist.map(r => {
+        const amt = Number(r.amount || 0);
+        const dt = r.createdAtMs ? new Date(Number(r.createdAtMs)).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '';
+        return '<div class="packageRecord">' +
+          '<div class="top"><strong style="color:var(--green);font-size:16px">+₹' + amt.toLocaleString('en-IN') + '</strong><span class="pill" style="font-size:10px">INVITE REWARD</span></div>' +
+          '<div class="recordTime">' + escAstraText(r.note || 'Friend Invite Reward') + (dt ? ' • ' + escAstraText(dt) : '') + '</div>' +
+        '</div>';
+      }).join('');
     }
   }
 };
