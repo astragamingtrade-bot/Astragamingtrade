@@ -1183,6 +1183,57 @@ footer button.active span{
   background:linear-gradient(155deg, rgba(24,24,29,0.92), rgba(11,11,14,0.96)) !important;
   border:1px solid var(--line) !important;
 }
+
+/* === IN-APP NOTIFICATION BELL === */
+.notif-bell-btn{
+  position:absolute;
+  top:18px;
+  right:14px;
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  border:1px solid var(--line-strong);
+  background:rgba(232,201,122,0.10);
+  color:var(--g-bright);
+  font-size:17px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:transform .12s ease, background .18s ease;
+}
+.notif-bell-btn:active{transform:scale(0.93);}
+.notif-bell-badge{
+  position:absolute;
+  top:-4px;
+  right:-4px;
+  min-width:17px;
+  height:17px;
+  padding:0 4px;
+  border-radius:999px;
+  background:var(--red);
+  color:#fff;
+  font-size:10px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #09090b;
+}
+body.logged-out .notif-bell-btn,
+body.admin-only-mode .notif-bell-btn{
+  display:none !important;
+}
+.notif-item{
+  padding:11px 12px;
+  border-radius:12px;
+  background:rgba(18,18,22,0.92);
+  border:1px solid var(--line);
+  margin-bottom:8px;
+}
+.notif-item-title{font-size:13px;font-weight:700;color:var(--g-bright);}
+.notif-item-body{font-size:12px;color:#d8d4ca;margin-top:3px;line-height:1.4;}
+.notif-item-time{font-size:10px;color:var(--text-muted);margin-top:5px;}
 </style>
 
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -1209,6 +1260,9 @@ footer button.active span{
 <header>
 <div class="brand" onclick="secretAdminTap()" style="cursor:pointer">♛ ASTRAGAMINGTRADE</div>
 <div class="sub">GAMING ZONE</div>
+<button type="button" id="notifBellBtn" class="notif-bell-btn" onclick="openNotifModal()" aria-label="Notifications">
+  🔔<span id="notifBellBadge" class="notif-bell-badge hidden">0</span>
+</button>
 </header>
 
 <main>
@@ -1966,6 +2020,7 @@ astragamingtrade@gmail.com
 <button class="btn secondary" id="uFlt_BAL" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BAL')">HAS ₹</button>
 <button class="btn secondary" id="uFlt_BLK" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BLK')">BLOCKED</button>
 </div>
+<button type="button" class="btn secondary" id="adminSyncInvitesBtn" style="margin:0 0 12px;padding:10px;font-size:12px" onclick="adminSyncAllInvitedFriends()">🔄 SYNC ALL INVITED FRIENDS (NAME &amp; ID ONLY)</button>
 <div id="adminXmasWinnersBox" class="xmas-claim-admin hidden" style="margin-bottom:12px"></div>
 <div id="adminXmasClaimsBox" class="xmas-claim-admin hidden"></div>
 <div id="adminUsersList"></div>
@@ -2304,6 +2359,18 @@ astragamingtrade@gmail.com
 <!-- SCREENSHOT FULLSCREEN LIGHTBOX -->
 <div id="imgLightboxModal" class="modal-overlay hidden" style="z-index:50" onclick="this.classList.add('hidden')">
   <img id="imgLightboxTarget" class="lightbox-img" src="" alt="Screenshot">
+</div>
+
+<!-- IN-APP NOTIFICATIONS MODAL -->
+<div id="notifModal" class="modal-overlay hidden" onclick="if(event.target===this)closeNotifModal()">
+  <div class="modal-box" style="max-height:78vh;display:flex;flex-direction:column;width:100%;max-width:440px">
+    <div class="top" style="margin-bottom:10px">
+      <h2 style="margin:0">🔔 NOTIFICATIONS</h2>
+      <button type="button" class="drawer-close" onclick="closeNotifModal()" aria-label="Close">✕</button>
+    </div>
+    <div id="notifModalList" style="overflow-y:auto;flex:1;padding-right:2px"></div>
+    <button type="button" class="btn secondary" onclick="closeNotifModal()" style="margin-top:10px;padding:10px">CLOSE</button>
+  </div>
 </div>
 
 <!-- MAINTENANCE OVERLAY (USERS ONLY) -->
@@ -4152,6 +4219,29 @@ window.renderAdminUsers = function() {
             <button class="btn secondary" style="margin-top:0" onclick="adminAddOldDepositRecord('${u.id}')">+ ADD RECORD</button>
           </div>
         </div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+          <p class="muted" style="margin-bottom:6px"><strong class="gold">🏅 SEND INVITE REWARD (TO WITHDRAW WALLET)</strong></p>
+          <div class="grid" style="margin-bottom:6px">
+            <input type="number" id="invRwAmt_${u.id}" placeholder="Reward ₹">
+            <input type="text" id="invRwNote_${u.id}" placeholder="Note (e.g. Invite bonus)">
+          </div>
+          <button class="btn btn-green" style="margin-top:0;padding:9px" onclick="adminSendInviteReward('${u.id}')">+ SEND INVITE REWARD</button>
+        </div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+          <p class="muted" style="margin-bottom:6px"><strong class="gold">📦 PRIZE ORDER STATUS &amp; TRACKING</strong></p>
+          <div class="grid" style="margin-bottom:6px">
+            <select id="prizeStatus_${u.id}" style="width:100%;padding:10px;background:#101010;border:1px solid #777;border-radius:10px;color:#fff">
+              <option value="Pending" ${(u.prizeOrderStatus||'Pending')==='Pending'?'selected':''}>Pending</option>
+              <option value="Order Placed" ${u.prizeOrderStatus==='Order Placed'?'selected':''}>Order Placed</option>
+              <option value="Shipped" ${u.prizeOrderStatus==='Shipped'?'selected':''}>Shipped</option>
+              <option value="Delivered" ${u.prizeOrderStatus==='Delivered'?'selected':''}>Delivered</option>
+            </select>
+            <input type="text" id="prizeTrack_${u.id}" placeholder="Tracking ID / Note" value="${escAstraText(u.prizeTrackingNote || '')}">
+          </div>
+          <button class="btn secondary" style="margin-top:0;padding:9px" onclick="adminSavePrizeOrderStatus('${u.id}')">SAVE ORDER STATUS</button>
+        </div>
       </div>
 
       <div class="${pOpen ? '' : 'hidden'}" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
@@ -4213,6 +4303,12 @@ window.adminAdjustWallet = async function(uid, sign) {
           ...prevHist
         ].slice(0, 100);
       }
+      upd.inAppNotifications = appendInAppNotif(
+        uSnap.data().inAppNotifications,
+        '💳 Wallet Updated',
+        `${sign > 0 ? '+' : '-'}₹${amt.toLocaleString('en-IN')} ${sign > 0 ? 'added to' : 'deducted from'} your ${labelMap[field]}.`,
+        'wallet'
+      );
       tx.update(userRef, upd);
     });
     if (amtInput) amtInput.value = '';
@@ -4767,6 +4863,7 @@ function updateUserSummary() {
 
 function updateBalance() {
   document.getElementById('balance').textContent = '₹' + Number(userData.packageWallet || 0).toLocaleString('en-IN');
+  if (typeof updateNotifBellBadge === 'function') updateNotifBellBadge();
   if (!document.getElementById('depositHistory')?.classList.contains('hidden') && typeof renderDepositHistory === 'function') renderDepositHistory();
   document.getElementById('withdrawBalance').textContent = '₹' + Number(userData.withdrawWallet || 0).toLocaleString('en-IN');
   const fastOpt = document.getElementById('fastWithdrawOption');
@@ -5636,6 +5733,153 @@ window.renderDepositHistory = function() {
   }).join('');
 };
 
+function appendInAppNotif(prevArr, title, body, type) {
+  const arr = Array.isArray(prevArr) ? prevArr.slice() : [];
+  arr.unshift({
+    title: String(title || 'Update'),
+    body: String(body || ''),
+    type: String(type || 'info'),
+    createdAtMs: Date.now()
+  });
+  return arr.slice(0, 40);
+}
+
+window.updateNotifBellBadge = function() {
+  const badge = document.getElementById('notifBellBadge');
+  if (!badge || !currentUser || !userData) return;
+  const list = Array.isArray(userData.inAppNotifications) ? userData.inAppNotifications : [];
+  const seenAt = Number(localStorage.getItem('astra_notif_seen_' + currentUser.uid) || 0);
+  const unread = list.filter(n => Number(n.createdAtMs || 0) > seenAt).length;
+  badge.textContent = unread > 9 ? '9+' : String(unread);
+  badge.classList.toggle('hidden', unread === 0);
+};
+
+window.openNotifModal = function() {
+  if (!currentUser) return;
+  const modal = document.getElementById('notifModal');
+  const box = document.getElementById('notifModalList');
+  if (!modal || !box) return;
+  const list = Array.isArray(userData.inAppNotifications) ? userData.inAppNotifications.slice() : [];
+  list.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+  if (!list.length) {
+    box.innerHTML = '<div class="packageRecord center"><p class="muted" style="margin:8px 0">No notifications yet.</p></div>';
+  } else {
+    box.innerHTML = list.map(n => {
+      const dt = n.createdAtMs ? new Date(Number(n.createdAtMs)).toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true
+      }) : '';
+      return '<div class="notif-item">' +
+        '<div class="notif-item-title">' + escAstraText(n.title || 'Update') + '</div>' +
+        '<div class="notif-item-body">' + escAstraText(n.body || '') + '</div>' +
+        (dt ? '<div class="notif-item-time">' + escAstraText(dt) + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+  modal.classList.remove('hidden');
+  localStorage.setItem('astra_notif_seen_' + currentUser.uid, String(Date.now()));
+  updateNotifBellBadge();
+};
+window.closeNotifModal = function() {
+  document.getElementById('notifModal')?.classList.add('hidden');
+};
+
+window.adminSyncAllInvitedFriends = async function() {
+  const btn = document.getElementById('adminSyncInvitesBtn');
+  if (!confirm('Sync invited friends list (Name & 10-digit User ID only — NO Gmail) to every user account?')) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
+  try {
+    const map = {};
+    adminUsers.forEach(u => {
+      const rc = String(u.referredByCode || '').trim();
+      if (!rc) return;
+      if (!map[rc]) map[rc] = [];
+      map[rc].push({
+        name: String(u.name || 'Member').trim(),
+        userCode: String(u.userCode || '----------').trim()
+      });
+    });
+    let updated = 0;
+    for (const u of adminUsers) {
+      const code = String(u.userCode || '').trim();
+      if (!code) continue;
+      const friends = map[code] || [];
+      if (friends.length > 0 || Number(u.inviteCount || 0) !== friends.length) {
+        await updateDoc(doc(db, 'users', u.id), {
+          invitedFriends: friends,
+          inviteCount: friends.length
+        });
+        updated++;
+      }
+    }
+    if (typeof logAdminAction === 'function') logAdminAction(`Synced invited friends for ${updated} users`);
+    alert(`Done! Synced invited friends list for ${updated} user(s).`);
+  } catch (e) {
+    alert(e.message || 'Could not sync invited friends.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 SYNC ALL INVITED FRIENDS (NAME & ID ONLY)'; }
+  }
+};
+
+window.adminSendInviteReward = async function(uid) {
+  const amtEl = document.getElementById('invRwAmt_' + uid);
+  const noteEl = document.getElementById('invRwNote_' + uid);
+  const amt = Number(amtEl ? amtEl.value : 0);
+  if (!amt || amt <= 0) { alert('Enter a valid invite reward amount.'); return; }
+  const note = (noteEl && noteEl.value.trim()) ? noteEl.value.trim() : 'Friend Invite Reward';
+  if (!confirm(`Credit ₹${amt.toLocaleString('en-IN')} Invite Reward to user's Withdraw Wallet?\nNote: ${note}`)) return;
+  try {
+    await runTransaction(db, async (tx) => {
+      const uRef = doc(db, 'users', uid);
+      const uSnap = await tx.get(uRef);
+      if (!uSnap.exists()) throw new Error('User not found.');
+      const d = uSnap.data() || {};
+      const nextWd = Number(d.withdrawWallet || 0) + amt;
+      const prevHist = Array.isArray(d.inviteRewardHistory) ? d.inviteRewardHistory : [];
+      const newHist = [{ amount: amt, note, createdAtMs: Date.now() }, ...prevHist].slice(0, 100);
+      const newNotifs = appendInAppNotif(d.inAppNotifications, '🏅 Invite Reward Received', `+₹${amt.toLocaleString('en-IN')} added to your Withdraw Wallet (${note}).`, 'reward');
+      tx.update(uRef, {
+        withdrawWallet: nextWd,
+        inviteRewardHistory: newHist,
+        inAppNotifications: newNotifs
+      });
+    });
+    if (amtEl) amtEl.value = '';
+    if (noteEl) noteEl.value = '';
+    if (typeof logAdminAction === 'function') logAdminAction(`Sent Invite Reward ₹${amt.toLocaleString('en-IN')} to ${uid}`);
+    if (typeof sendOneSignalPush === 'function') sendOneSignalPush('🏅 Invite Reward Received', `+₹${amt.toLocaleString('en-IN')} added to your Withdraw Wallet.`, uid);
+    alert('Invite reward credited!');
+  } catch (e) {
+    alert(e.message || 'Could not send invite reward.');
+  }
+};
+
+window.adminSavePrizeOrderStatus = async function(uid) {
+  const stEl = document.getElementById('prizeStatus_' + uid);
+  const trEl = document.getElementById('prizeTrack_' + uid);
+  const status = stEl ? stEl.value : 'Pending';
+  const note = trEl ? trEl.value.trim() : '';
+  try {
+    await runTransaction(db, async (tx) => {
+      const uRef = doc(db, 'users', uid);
+      const uSnap = await tx.get(uRef);
+      if (!uSnap.exists()) throw new Error('User not found.');
+      const d = uSnap.data() || {};
+      const notifBody = note ? `Status: ${status} • ${note}` : `Your prize order status is now: ${status}.`;
+      tx.update(uRef, {
+        prizeOrderStatus: status,
+        prizeTrackingNote: note,
+        prizeOrderUpdatedAt: serverTimestamp(),
+        inAppNotifications: appendInAppNotif(d.inAppNotifications, '📦 Prize Order Update', notifBody, 'order')
+      });
+    });
+    if (typeof logAdminAction === 'function') logAdminAction(`Updated prize order status for ${uid}: ${status}`);
+    if (typeof sendOneSignalPush === 'function') sendOneSignalPush('📦 Prize Order Update', `Status: ${status}${note ? ' • ' + note : ''}`, uid);
+    alert(`Order status saved: ${status}`);
+  } catch (e) {
+    alert(e.message || 'Could not save order status.');
+  }
+};
+
 window.openAccountMenu = function(openProfileForm) {
   updateBalance();
   document.getElementById('accountMenuDrawer')?.classList.remove('hidden');
@@ -6201,7 +6445,8 @@ window.adminSendWarning = async function(uid) {
       lastWarningAt: serverTimestamp(),
       lastSupportAt: nowMs,
       lastSupportMsg: `⚠️ Official Warning (#${nextCount})`,
-      supportUnreadForAdmin: false
+      supportUnreadForAdmin: false,
+      inAppNotifications: appendInAppNotif(u.inAppNotifications, `⚠️ Official Warning (#${nextCount})`, reason, 'warning')
     });
     if (typeof logAdminAction === 'function') logAdminAction(`Sent Warning #${nextCount} to ${uid}: ${reason}`);
     if (typeof sendOneSignalPush === 'function') sendOneSignalPush(`⚠️ Account Warning (#${nextCount})`, reason, uid);
@@ -7727,6 +7972,12 @@ window.renderRewardsPage = function() {
           '<strong class="gold" style="font-size:16px">🎁 ' + escAstraText(prize) + '</strong>' +
           '<span class="pill" style="font-size:10px">CHRISTMAS EVENT</span>' +
         '</div>' +
+        (userData.prizeOrderStatus || userData.prizeTrackingNote
+          ? '<div style="margin-top:8px;padding:9px 10px;border-radius:10px;background:rgba(232,201,122,0.08);border:1px solid var(--line-strong);font-size:12px">' +
+              '<div class="top"><span class="muted" style="font-size:11px">ORDER STATUS</span><strong class="gold">' + escAstraText(userData.prizeOrderStatus || 'Pending') + '</strong></div>' +
+              (userData.prizeTrackingNote ? '<div style="color:var(--text);margin-top:4px;font-size:12px">Tracking / Note: <strong>' + escAstraText(userData.prizeTrackingNote) + '</strong></div>' : '') +
+            '</div>'
+          : '') +
         (hasAddr
           ? '<div style="margin-top:8px;padding:10px;border-radius:10px;background:rgba(50,213,131,0.08);border:1px solid rgba(50,213,131,0.35);font-size:12px">' +
               '<strong style="color:var(--green)">✅ Delivery Address Saved</strong>' +
