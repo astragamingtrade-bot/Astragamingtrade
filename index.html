@@ -1990,6 +1990,7 @@ astragamingtrade@gmail.com
 <button class="btn secondary" style="margin-top:0" id="tabQrBtn" onclick="switchAdminTab('qr')">GIFT / NOTICE / QR</button>
 <button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabPostsBtn" onclick="switchAdminTab('posts')">🎬 HOME POSTS (NEWS / VIDEO / PHOTO)</button>
 <button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabChatBtn" onclick="switchAdminTab('chat')">💬 SUPPORT CHAT <span id="adminUnreadChatBadge" class="unread-dot hidden">0</span></button>
+<button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabPrizesBtn" onclick="switchAdminTab('prizes')">🎁 PRIZE POOL &amp; WINNERS</button>
 <button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabLogsBtn" onclick="switchAdminTab('logs')">📜 RECENT ADMIN LOGS</button>
 </div>
 </div>
@@ -2021,9 +2022,16 @@ astragamingtrade@gmail.com
 <button class="btn secondary" id="uFlt_BLK" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BLK')">BLOCKED</button>
 </div>
 <button type="button" class="btn secondary" id="adminSyncInvitesBtn" style="margin:0 0 12px;padding:10px;font-size:12px" onclick="adminSyncAllInvitedFriends()">🔄 SYNC ALL INVITED FRIENDS (NAME &amp; ID ONLY)</button>
-<div id="adminXmasWinnersBox" class="xmas-claim-admin hidden" style="margin-bottom:12px"></div>
-<div id="adminXmasClaimsBox" class="xmas-claim-admin hidden"></div>
+
 <div id="adminUsersList"></div>
+</div>
+
+<!-- ADMIN PRIZE POOL & WINNERS (SEPARATE SECTION) -->
+<div id="adminPrizesTab" class="panel hidden">
+  <h2>🎁 PRIZE POOL &amp; WINNERS</h2>
+  <p class="muted" style="margin:0 0 12px">All event prize winners and saved delivery address requests in one dedicated section.</p>
+  <div id="adminXmasWinnersBox" class="xmas-claim-admin hidden" style="margin-bottom:14px"></div>
+  <div id="adminXmasClaimsBox" class="xmas-claim-admin hidden"></div>
 </div>
 
 <!-- ADMIN PACKAGE PRICES -->
@@ -3329,6 +3337,7 @@ window.unlockAdmin = async function() {
 window.switchAdminTab = function(tab) {
   document.getElementById('adminWithdrawsTab').classList.toggle('hidden', tab !== 'withdraws');
   document.getElementById('adminUsersTab').classList.toggle('hidden', tab !== 'users');
+  document.getElementById('adminPrizesTab')?.classList.toggle('hidden', tab !== 'prizes');
   document.getElementById('adminPackagesTab').classList.toggle('hidden', tab !== 'packages');
   document.getElementById('adminQrTab').classList.toggle('hidden', tab !== 'qr');
   document.getElementById('adminPostsTab').classList.toggle('hidden', tab !== 'posts');
@@ -3340,6 +3349,7 @@ window.switchAdminTab = function(tab) {
   document.getElementById('tabQrBtn').className = tab === 'qr' ? 'btn' : 'btn secondary';
   document.getElementById('tabPostsBtn').className = tab === 'posts' ? 'btn' : 'btn secondary';
   document.getElementById('tabChatBtn').className = tab === 'chat' ? 'btn' : 'btn secondary';
+  const _pb = document.getElementById('tabPrizesBtn'); if (_pb) _pb.className = tab === 'prizes' ? 'btn' : 'btn secondary';
   document.getElementById('tabLogsBtn').className = tab === 'logs' ? 'btn' : 'btn secondary';
   if (tab === 'posts') renderAdminHomePosts();
   if (tab === 'chat') {
@@ -3350,6 +3360,10 @@ window.switchAdminTab = function(tab) {
   }
   if (tab === 'packages') renderAdminPackagesEditor();
   if (tab === 'logs') renderAdminLogs();
+  if (tab === 'prizes') {
+    if (typeof renderAdminXmasWinners === 'function') renderAdminXmasWinners();
+    if (typeof renderAdminXmasClaims === 'function') renderAdminXmasClaims();
+  }
 };
 
 window.saveSiteNoticeSettings = async function() {
