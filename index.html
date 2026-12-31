@@ -1234,6 +1234,131 @@ body.admin-only-mode .notif-bell-btn{
 .notif-item-title{font-size:13px;font-weight:700;color:var(--g-bright);}
 .notif-item-body{font-size:12px;color:#d8d4ca;margin-top:3px;line-height:1.4;}
 .notif-item-time{font-size:10px;color:var(--text-muted);margin-top:5px;}
+
+/* === CLEAN ADMIN PANEL v2 (ICON GRID, WA CHAT, ONLINE DOT) === */
+.admin-nav-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:12px;
+}
+.admin-nav-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:11px 6px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:rgba(20,20,24,0.9);
+  color:#d9d5cc;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  position:relative;
+  transition:transform .1s ease, border-color .15s ease, background .15s ease;
+}
+.admin-nav-btn span.an-ico{font-size:18px;line-height:1;}
+.admin-nav-btn.active{
+  background:linear-gradient(135deg,#f6e09e,#b88f32);
+  color:#0a0a0c;
+  border-color:transparent;
+  box-shadow:0 4px 14px rgba(232,201,122,0.28);
+}
+.admin-nav-btn:active{transform:scale(0.96);}
+.presence-dot{
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#32d583;
+  box-shadow:0 0 8px rgba(50,213,131,0.75);
+  margin-right:4px;
+  vertical-align:middle;
+}
+.presence-pill-on{
+  font-size:10px;
+  font-weight:700;
+  color:#32d583;
+  background:rgba(50,213,131,0.12);
+  border:1px solid rgba(50,213,131,0.35);
+  padding:2px 7px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.presence-pill-off{
+  font-size:10px;
+  color:#9f9b90;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:2px 7px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.wa-chat-item{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:10px 11px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.06);
+  background:rgba(18,18,22,0.85);
+  margin-bottom:7px;
+  cursor:pointer;
+  transition:background .15s ease, border-color .15s ease;
+}
+.wa-chat-item.active{
+  border-color:var(--g);
+  background:rgba(232,201,122,0.10);
+}
+.wa-avatar{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#f6e09e,#b88f32);
+  color:#0a0a0c;
+  font-weight:900;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  flex-shrink:0;
+  overflow:visible;
+}
+.wa-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.wa-avatar-dot{
+  position:absolute;
+  bottom:1px;
+  right:1px;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:#32d583;
+  border:2px solid #0e0e12;
+}
+.wa-quick-row{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding:6px 0 8px;
+  scrollbar-width:none;
+}
+.wa-quick-row::-webkit-scrollbar{display:none;}
+.wa-quick-chip{
+  flex-shrink:0;
+  font-size:11px;
+  font-weight:700;
+  padding:5px 10px;
+  border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:rgba(232,201,122,0.09);
+  color:var(--g-bright);
+  cursor:pointer;
+  white-space:nowrap;
+}
+.wa-quick-chip:active{background:rgba(232,201,122,0.22);}
 </style>
 
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -1977,27 +2102,35 @@ astragamingtrade@gmail.com
 <div class="muted" style="font-size:11px">ACCEPTED (TO PAY)</div>
 <div class="value" id="statAcceptedWd" style="font-size:20px;margin-top:4px;color:var(--blue)">0</div>
 </div>
-<div class="stat" style="padding:10px;cursor:pointer" onclick="switchAdminTab('withdraws');setAdminFilter('CANCEL REQUESTED')">
+<div class="stat" style="padding:10px;cursor:pointer" onclick="switchAdminTab('users');setAdminUserFilter('ONL')">
+<div class="muted" style="font-size:11px">🟢 ONLINE NOW</div>
+<div class="value" id="statOnlineNow" style="font-size:20px;margin-top:4px;color:var(--green)">0</div>
+</div>
+<div class="stat" style="padding:10px;cursor:pointer;display:none" onclick="switchAdminTab('withdraws');setAdminFilter('CANCEL REQUESTED')">
 <div class="muted" style="font-size:11px">CANCEL REQUESTS</div>
 <div class="value" id="statCancelReq" style="font-size:20px;margin-top:4px;color:var(--red)">0</div>
 </div>
 </div>
 
-<div class="grid" style="margin-top:12px">
-<button class="btn" style="margin-top:0" id="tabWithdrawBtn" onclick="switchAdminTab('withdraws')">WITHDRAWS</button>
-<button class="btn secondary" style="margin-top:0" id="tabUsersBtn" onclick="switchAdminTab('users')">USERS</button>
-<button class="btn secondary" style="margin-top:0" id="tabPackagesBtn" onclick="switchAdminTab('packages')">PACKAGES</button>
-<button class="btn secondary" style="margin-top:0" id="tabQrBtn" onclick="switchAdminTab('qr')">GIFT / NOTICE / QR</button>
-<button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabPostsBtn" onclick="switchAdminTab('posts')">🎬 HOME POSTS (NEWS / VIDEO / PHOTO)</button>
-<button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabChatBtn" onclick="switchAdminTab('chat')">💬 SUPPORT CHAT <span id="adminUnreadChatBadge" class="unread-dot hidden">0</span></button>
-<button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabPrizesBtn" onclick="switchAdminTab('prizes')">🎁 PRIZE POOL &amp; WINNERS</button>
-<button class="btn secondary" style="grid-column:1 / -1;margin-top:0" id="tabLogsBtn" onclick="switchAdminTab('logs')">📜 RECENT ADMIN LOGS</button>
+<div class="admin-nav-grid">
+<button class="admin-nav-btn active" id="tabWithdrawBtn" onclick="switchAdminTab('withdraws')"><span class="an-ico">💸</span>Withdraws</button>
+<button class="admin-nav-btn" id="tabUsersBtn" onclick="switchAdminTab('users')"><span class="an-ico">👥</span>Users</button>
+<button class="admin-nav-btn" id="tabNewUsersBtn" onclick="switchAdminTab('newusers')"><span class="an-ico">🆕</span>New Users</button>
+<button class="admin-nav-btn" id="tabChatBtn" onclick="switchAdminTab('chat')"><span class="an-ico">💬</span>Chat <span id="adminUnreadChatBadge" class="unread-dot hidden" style="position:absolute;top:5px;right:6px">0</span></button>
+<button class="admin-nav-btn" id="tabPrizesBtn" onclick="switchAdminTab('prizes')"><span class="an-ico">🎁</span>Prize Pool</button>
+<button class="admin-nav-btn" id="tabPackagesBtn" onclick="switchAdminTab('packages')"><span class="an-ico">📦</span>Packages</button>
+<button class="admin-nav-btn" id="tabQrBtn" onclick="switchAdminTab('qr')"><span class="an-ico">📢</span>Notice/UPI</button>
+<button class="admin-nav-btn" id="tabPostsBtn" onclick="switchAdminTab('posts')"><span class="an-ico">🎬</span>Posts</button>
+<button class="admin-nav-btn" id="tabLogsBtn" onclick="switchAdminTab('logs')"><span class="an-ico">📜</span>Logs</button>
 </div>
 </div>
 
 <!-- ADMIN WITHDRAWAL REQUESTS -->
 <div id="adminWithdrawsTab" class="panel">
-<h2>WITHDRAWAL REQUESTS</h2>
+<div class="top" style="margin-bottom:10px">
+  <h2 style="margin:0">WITHDRAWAL REQUESTS</h2>
+  <span class="pill" id="adminPendingWdTotalBadge">Pending: ₹0</span>
+</div>
 <div class="field" style="margin-top:0;margin-bottom:10px">
 <input id="adminWithdrawSearch" placeholder="Search by email, name, or amount..." oninput="renderAdminWithdrawals()">
 </div>
@@ -2021,9 +2154,27 @@ astragamingtrade@gmail.com
 <button class="btn secondary" id="uFlt_BAL" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BAL')">HAS ₹</button>
 <button class="btn secondary" id="uFlt_BLK" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BLK')">BLOCKED</button>
 </div>
+<div class="grid" style="margin-bottom:10px">
+  <button class="btn secondary" id="uFlt_ONL" style="margin-top:0;padding:9px;font-size:12px" onclick="setAdminUserFilter('ONL')">🟢 ONLINE NOW</button>
+  <button class="btn secondary" style="margin-top:0;padding:9px;font-size:12px" onclick="adminExportUsersCsv()">⬇ EXPORT CSV</button>
+</div>
 <button type="button" class="btn secondary" id="adminSyncInvitesBtn" style="margin:0 0 12px;padding:10px;font-size:12px" onclick="adminSyncAllInvitedFriends()">🔄 SYNC ALL INVITED FRIENDS (NAME &amp; ID ONLY)</button>
 
 <div id="adminUsersList"></div>
+</div>
+
+<!-- ADMIN NEW USERS TAB -->
+<div id="adminNewUsersTab" class="panel hidden">
+  <div class="top" style="margin-bottom:10px">
+    <h2 style="margin:0">🆕 NEW USERS</h2>
+    <span class="pill" id="adminNewUsersCountBadge">0</span>
+  </div>
+  <div class="grid-3" style="margin-bottom:12px">
+    <button class="btn" id="nuFlt_24H" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('24h')">TODAY</button>
+    <button class="btn secondary" id="nuFlt_7D" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('7d')">7 DAYS</button>
+    <button class="btn secondary" id="nuFlt_ALL" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('all')">ALL</button>
+  </div>
+  <div id="adminNewUsersList"></div>
 </div>
 
 <!-- ADMIN PRIZE POOL & WINNERS (SEPARATE SECTION) -->
@@ -2143,7 +2294,7 @@ astragamingtrade@gmail.com
   <div id="adminChatThreadWrap" class="chat-wrap hidden">
     <div class="chat-head">
       <div style="cursor:pointer;min-width:0;flex:1" onclick="toggleAdminChatProfile()">
-        <strong class="gold" id="adminChatActiveName" style="font-size:13px">User</strong>
+        <button type="button" onclick="closeAdminChatThread()" style="background:rgba(232,201,122,0.12);border:1px solid var(--line-strong);color:var(--g-bright);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px">← Back</button><strong class="gold" id="adminChatActiveName" style="font-size:13px">User</strong>
         <div class="muted" id="adminChatActiveSub" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0">
@@ -3337,20 +3488,24 @@ window.unlockAdmin = async function() {
 window.switchAdminTab = function(tab) {
   document.getElementById('adminWithdrawsTab').classList.toggle('hidden', tab !== 'withdraws');
   document.getElementById('adminUsersTab').classList.toggle('hidden', tab !== 'users');
+  document.getElementById('adminNewUsersTab')?.classList.toggle('hidden', tab !== 'newusers');
   document.getElementById('adminPrizesTab')?.classList.toggle('hidden', tab !== 'prizes');
   document.getElementById('adminPackagesTab').classList.toggle('hidden', tab !== 'packages');
   document.getElementById('adminQrTab').classList.toggle('hidden', tab !== 'qr');
   document.getElementById('adminPostsTab').classList.toggle('hidden', tab !== 'posts');
   document.getElementById('adminChatTab').classList.toggle('hidden', tab !== 'chat');
   document.getElementById('adminLogsTab').classList.toggle('hidden', tab !== 'logs');
-  document.getElementById('tabWithdrawBtn').className = tab === 'withdraws' ? 'btn' : 'btn secondary';
-  document.getElementById('tabUsersBtn').className = tab === 'users' ? 'btn' : 'btn secondary';
-  document.getElementById('tabPackagesBtn').className = tab === 'packages' ? 'btn' : 'btn secondary';
-  document.getElementById('tabQrBtn').className = tab === 'qr' ? 'btn' : 'btn secondary';
-  document.getElementById('tabPostsBtn').className = tab === 'posts' ? 'btn' : 'btn secondary';
-  document.getElementById('tabChatBtn').className = tab === 'chat' ? 'btn' : 'btn secondary';
-  const _pb = document.getElementById('tabPrizesBtn'); if (_pb) _pb.className = tab === 'prizes' ? 'btn' : 'btn secondary';
-  document.getElementById('tabLogsBtn').className = tab === 'logs' ? 'btn' : 'btn secondary';
+  const setNav = (id, act) => { const el = document.getElementById(id); if (el) el.className = act ? 'admin-nav-btn active' : 'admin-nav-btn'; };
+  setNav('tabWithdrawBtn', tab === 'withdraws');
+  setNav('tabUsersBtn', tab === 'users');
+  setNav('tabNewUsersBtn', tab === 'newusers');
+  setNav('tabChatBtn', tab === 'chat');
+  setNav('tabPrizesBtn', tab === 'prizes');
+  setNav('tabPackagesBtn', tab === 'packages');
+  setNav('tabQrBtn', tab === 'qr');
+  setNav('tabPostsBtn', tab === 'posts');
+  setNav('tabLogsBtn', tab === 'logs');
+  if (tab === 'newusers' && typeof renderAdminNewUsers === 'function') renderAdminNewUsers();
   if (tab === 'posts') renderAdminHomePosts();
   if (tab === 'chat') {
     renderAdminChatList();
@@ -4061,6 +4216,8 @@ window.toggleAdminUserSection = function(uid, section) {
 
 window.setAdminUserFilter = function(f) {
   adminUserFilter = f;
+  const _onlBtn = document.getElementById('uFlt_ONL');
+  if (_onlBtn) _onlBtn.className = f === 'ONL' ? 'btn' : 'btn secondary';
   ['ALL', 'BAL', 'BLK'].forEach(k => {
     const b = document.getElementById('uFlt_' + k);
     if (b) b.className = (k === f) ? 'btn' : 'btn secondary';
@@ -4096,6 +4253,7 @@ window.renderAdminUsers = function() {
     if (adminUserFilter === 'BAL') {
       return Number(u.packageWallet || 0) > 0 || Number(u.withdrawWallet || 0) > 0 || Number(u.fastWithdrawWallet || 0) > 0;
     }
+    if (adminUserFilter === 'ONL') return isUserOnlineNow(u);
     if (adminUserFilter === 'BLK') {
       return Boolean(u.blocked);
     }
@@ -5894,6 +6052,133 @@ window.adminSavePrizeOrderStatus = async function(uid) {
   }
 };
 
+window.isUserOnlineNow = function(u) {
+  if (!u || !u.lastActiveAtMs) return false;
+  return (Date.now() - Number(u.lastActiveAtMs)) <= 120000;
+};
+
+window.formatPresenceHtml = function(u) {
+  if (!u || !u.lastActiveAtMs) return '<span class="presence-pill-off">Offline</span>';
+  const diff = Date.now() - Number(u.lastActiveAtMs);
+  if (diff <= 120000) return '<span class="presence-pill-on"><span class="presence-dot"></span>Online</span>';
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `<span class="presence-pill-off">${mins}m ago</span>`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `<span class="presence-pill-off">${hrs}h ago</span>`;
+  const dt = new Date(Number(u.lastActiveAtMs)).toLocaleDateString('en-IN', { day:'2-digit', month:'short' });
+  return `<span class="presence-pill-off">${dt}</span>`;
+};
+
+window.closeAdminChatThread = function() {
+  adminActiveChatUid = '';
+  document.getElementById('adminChatThreadWrap')?.classList.add('hidden');
+  document.getElementById('adminChatUserList')?.classList.remove('hidden');
+};
+
+window.insertAdminQuickReply = function(msg) {
+  const inp = document.getElementById('adminChatMsgInput');
+  if (inp) { inp.value = msg; inp.focus(); }
+};
+
+window._newUsersRange = '24h';
+window.setNewUsersRange = function(r) {
+  window._newUsersRange = r;
+  document.getElementById('nuFlt_24H').className = r === '24h' ? 'btn' : 'btn secondary';
+  document.getElementById('nuFlt_7D').className = r === '7d' ? 'btn' : 'btn secondary';
+  document.getElementById('nuFlt_ALL').className = r === 'all' ? 'btn' : 'btn secondary';
+  renderAdminNewUsers();
+};
+
+function getUserCreatedMs(u) {
+  if (!u) return 0;
+  if (typeof u.createdAtMs === 'number') return u.createdAtMs;
+  if (u.createdAt && typeof u.createdAt.toMillis === 'function') return u.createdAt.toMillis();
+  if (u.createdAt && u.createdAt.seconds) return u.createdAt.seconds * 1000;
+  return 0;
+}
+
+window.renderAdminNewUsers = function() {
+  const box = document.getElementById('adminNewUsersList');
+  const badge = document.getElementById('adminNewUsersCountBadge');
+  if (!box || !Array.isArray(adminUsers)) return;
+  const now = Date.now();
+  const cutoff = window._newUsersRange === '24h' ? (now - 86400000)
+    : (window._newUsersRange === '7d' ? (now - 7 * 86400000) : 0);
+
+  const list = adminUsers
+    .map(u => ({ u, ms: getUserCreatedMs(u) }))
+    .filter(x => x.ms >= cutoff)
+    .sort((a, b) => b.ms - a.ms);
+
+  if (badge) badge.textContent = String(list.length);
+  if (!list.length) {
+    box.innerHTML = '<div class="packageRecord center"><p class="muted" style="margin:6px 0">No new users in this range.</p></div>';
+    return;
+  }
+  box.innerHTML = list.map(({ u, ms }) => {
+    const dt = ms ? new Date(ms).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:true }) : 'Unknown';
+    const hasAddr = Boolean((u.profileAddress || (u.xmasClaim && u.xmasClaim.address)));
+    const tier = (u.membershipTier === 'premium' && Number(u.membershipExpiresAt||0) > now) ? 'PREMIUM'
+      : ((u.membershipTier === 'active' && Number(u.membershipExpiresAt||0) > now) ? 'ACTIVE' : 'FREE');
+    return `
+      <div class="packageRecord" style="padding:12px;margin:8px 0">
+        <div class="top">
+          <strong style="color:var(--text);font-size:14px">${escAstraText(u.name || 'New User')}</strong>
+          ${formatPresenceHtml(u)}
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:3px">ID: <strong class="gold">${escAstraText(u.userCode || '-')}</strong> • ${escAstraText(u.email || '-')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">
+          <span class="pill" style="font-size:10px;padding:3px 8px">${tier}</span>
+          <span class="pill" style="font-size:10px;padding:3px 8px;border-color:${hasAddr ? 'rgba(50,213,131,0.45)' : 'rgba(245,158,11,0.45)'};color:${hasAddr ? '#32d583' : '#fcd34d'}">${hasAddr ? '📍 Addr Saved' : '⚠ No Addr'}</span>
+          <span class="muted" style="font-size:10px;align-self:center">Joined: ${escAstraText(dt)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+window.adminExportUsersCsv = function() {
+  if (!Array.isArray(adminUsers) || !adminUsers.length) { alert('No users loaded yet.'); return; }
+  const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['User ID','Name','Email','Package Wallet','Withdraw Wallet','Invited Count','Blocked']];
+  adminUsers.forEach(u => rows.push([
+    u.userCode || '', u.name || '', u.email || '',
+    Number(u.packageWallet||0), Number(u.withdrawWallet||0),
+    Number(u.inviteCount||0), u.blocked ? 'YES' : 'NO'
+  ]));
+  const blob = new Blob([rows.map(r => r.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'astragamingtrade_users.csv';
+  a.click();
+};
+
+// Lightweight user presence heartbeat (updates lastActiveAtMs every 60s while visible)
+setInterval(() => {
+  if (currentUser && !isAdminUser && document.visibilityState === 'visible') {
+    updateDoc(doc(db, 'users', currentUser.uid), { lastActiveAtMs: Date.now() }).catch(() => {});
+  }
+}, 60000);
+window.addEventListener('focus', () => {
+  if (currentUser && !isAdminUser) {
+    updateDoc(doc(db, 'users', currentUser.uid), { lastActiveAtMs: Date.now() }).catch(() => {});
+  }
+});
+
+// Keep Admin Online Count & Pending Withdrawal ₹ Total live
+setInterval(() => {
+  if (!isAdminUser) return;
+  const onlEl = document.getElementById('statOnlineNow');
+  if (onlEl && Array.isArray(adminUsers)) {
+    onlEl.textContent = String(adminUsers.filter(u => isUserOnlineNow(u)).length);
+  }
+  const pendEl = document.getElementById('adminPendingWdTotalBadge');
+  if (pendEl && Array.isArray(adminWithdrawals)) {
+    const pendAmt = adminWithdrawals.filter(w => w.status === 'PROCESSING').reduce((s, w) => s + Number(w.amount || 0), 0);
+    pendEl.textContent = 'Pending: ₹' + pendAmt.toLocaleString('en-IN');
+  }
+}, 5000);
+
 window.openAccountMenu = function(openProfileForm) {
   updateBalance();
   document.getElementById('accountMenuDrawer')?.classList.remove('hidden');
@@ -6076,9 +6361,19 @@ window.setWithdrawChip = function(val) {
 
 
 // === GST CALCULATION & AUTO TRANSACTION BILL ===
-window.calcWithdrawalGst = function(amount) {
+window.calcWithdrawalGst = function(amount, tierOverride) {
   const gross = Math.max(0, Number(amount || 0));
-  const gstRate = gross > 10000 ? 18 : 24;
+  const tier = tierOverride || (typeof getUserTier === 'function' ? getUserTier() : 'none');
+  let gstRate;
+  if (gross > 10000) {
+    gstRate = 18;
+  } else if (tier === 'premium') {
+    gstRate = 0;   // Premium ₹1,000 member: Tax Free up to ₹10,000
+  } else if (tier === 'active') {
+    gstRate = 15;  // Active ₹500 member: 15% tax up to ₹10,000
+  } else {
+    gstRate = 24;  // Free user: 24% GST up to ₹10,000
+  }
   const gstAmount = Math.round((gross * gstRate) / 100);
   const netAmount = Math.max(0, gross - gstAmount);
   return { gross, gstRate, gstAmount, netAmount };
@@ -6123,7 +6418,7 @@ window.updateWithdrawGstPreview = function() {
     return;
   }
   const gst = calcWithdrawalGst(amt);
-  const slabNote = gst.gstRate === 24 ? 'Up to ₹10,000 slab' : '₹10,001+ slab';
+  const slabNote = gst.gstRate === 0 ? 'Premium Tax Free ≤₹10k' : (gst.gstRate === 15 ? 'Active Pass ₹500 • ≤₹10k' : (gst.gstRate === 24 ? 'Free User • ≤₹10k' : '₹10,001+ slab'));
   box.classList.remove('hidden');
   box.innerHTML = `
     <div class="gst-row"><span>Withdrawal Amount</span><strong>₹${gst.gross.toLocaleString('en-IN')}</strong></div>
@@ -6163,7 +6458,7 @@ window.openBillModal = function(wId, fromAdmin) {
         <div class="gst-row"><span>GST Deduction (${gstRate}%)</span><strong style="color:var(--red)">-₹${gstAmount.toLocaleString('en-IN')}</strong></div>
         <div class="gst-row total"><span>NET PAYABLE AMOUNT</span><span>₹${netAmount.toLocaleString('en-IN')}</span></div>
       </div>
-      <p class="muted center" style="font-size:10px;margin:10px 0 0">GST Slab: ₹1–₹10,000 = 24% • ₹10,001+ = 18%<br>System generated receipt • astragamingtrade.site</p>
+      <p class="muted center" style="font-size:10px;margin:10px 0 0">Up to ₹10k: Premium 0% • Active ₹500: 15% • Free: 24% | ₹10,001+: 18%<br>System generated receipt • astragamingtrade.site</p>
     </div>`;
   document.getElementById('billModal')?.classList.remove('hidden');
 };
@@ -6299,8 +6594,8 @@ window.sendUserSupportMessage = async function() {
     if (text) {
       const autoReply = getAutoReplyText(text);
       if (autoReply) {
-        const lastMsg = supportChatItems[supportChatItems.length - 1];
-        if (!lastMsg || lastMsg.sender !== 'bot' || lastMsg.text !== autoReply) {
+        const recentBot = supportChatItems.slice(-6).find(m => m && m.sender === 'bot' && m.text === autoReply && (nowMs - Number(m.createdAtMs || 0)) < 600000);
+        if (!recentBot) {
           await addDoc(collection(db, 'users', currentUser.uid, 'supportChat'), {
             sender: 'bot',
             text: autoReply,
@@ -6345,22 +6640,36 @@ window.renderAdminChatList = function() {
     return;
   }
 
-  box.innerHTML = filtered.map(u => `
-    <div class="chat-user-item ${adminActiveChatUid === u.id ? 'active' : ''}" onclick="openAdminChatThread('${u.id}')">
-      <div style="min-width:0">
-        <strong style="font-size:13px">${escapeChatHtml(u.name || 'User')} ${u.supportUnreadForAdmin ? '<span class="unread-dot">NEW</span>' : ''}</strong>
-        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ID: <strong class="gold">${escapeChatHtml(u.userCode || '-')}</strong> • ${escapeChatHtml(u.email || '-')}</div>
-        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeChatHtml(u.lastSupportMsg || '')}</div>
+  box.innerHTML = filtered.map(u => {
+    const isOn = isUserOnlineNow(u);
+    const av = (u.photoDataUrl && String(u.photoDataUrl).startsWith('data:image/'))
+      ? `<img src="${u.photoDataUrl}" alt="">`
+      : escapeChatHtml(String(u.name || u.email || 'U').trim().charAt(0).toUpperCase());
+    const tm = u.lastSupportAt ? new Date(Number(u.lastSupportAt)).toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' }) : '';
+    return `
+      <div class="wa-chat-item ${adminActiveChatUid === u.id ? 'active' : ''}" onclick="openAdminChatThread('${u.id}')">
+        <div class="wa-avatar">${av}${isOn ? '<span class="wa-avatar-dot"></span>' : ''}</div>
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <strong style="font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeChatHtml(u.name || 'User')}</strong>
+            <span style="font-size:10px;color:${u.supportUnreadForAdmin ? '#32d583' : '#9f9b90'};flex-shrink:0;font-weight:${u.supportUnreadForAdmin ? '800' : '500'}">${tm}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px">
+            <span class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeChatHtml(u.lastSupportMsg || ('ID: ' + (u.userCode || '-')))}</span>
+            ${u.supportUnreadForAdmin ? '<span style="background:#32d583;color:#041e10;font-size:9px;font-weight:900;padding:2px 6px;border-radius:999px;flex-shrink:0">NEW</span>' : ''}
+          </div>
+          <div style="margin-top:3px">${formatPresenceHtml(u)} <span class="muted" style="font-size:10px">• ID: ${escapeChatHtml(u.userCode || '-')}</span></div>
+        </div>
       </div>
-      <span class="gold" style="font-size:11px;flex-shrink:0">${new Date(Number(u.lastSupportAt || 0)).toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' })}</span>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 };
 
 window.openAdminChatThread = async function(uid) {
   adminActiveChatUid = uid;
   const u = adminUsers.find(x => x.id === uid);
   document.getElementById('adminChatThreadWrap')?.classList.remove('hidden');
+  if (window.innerWidth < 680) document.getElementById('adminChatUserList')?.classList.add('hidden');
   document.getElementById('adminChatActiveName').textContent = u ? (u.name || u.email || 'User') : 'User';
   document.getElementById('adminChatActiveSub').textContent = u ? `ID: ${u.userCode || '-'} • ${u.email || ''}` : '';
 
@@ -6810,7 +7119,9 @@ function getAutoReplyText(msgText) {
   // 2. GST Deduction & Payout Timing
   if (hasAny(['gst', 'payout timing', 'tax', 'deduction', 'gst cut', 'g s t'])) {
     return '🧾 GST Deduction & Payout Timing:\n\n' +
-      '• ₹1 to ₹10,000: 24% GST\n' +
+      '• Up to ₹10,000 — Premium Pass (₹1,000): 0% GST (Tax Free)\n' +
+      '• Up to ₹10,000 — Active Pass (₹500): 15% GST\n' +
+      '• Up to ₹10,000 — Free Users: 24% GST\n' +
       '• ₹10,001 and above: 18% GST\n' +
       '(GST is deducted automatically, and the net payable amount is shown before you submit.)\n\n' +
       '⏱️ Payout Timing & Daily Limits:\n' +
@@ -6935,7 +7246,7 @@ function getAutoReplyText(msgText) {
   }
 
   // Fallback -> personal Admin reply
-  return 'Thank you for your message! Our Admin will reply to you personally very soon.\n— Team AstraGaming';
+  return 'Our support team will reply to you very soon regarding your concern. — Team AstraGaming';
 }
 
 window.sendQuickChatTopic = async function(topic) {
