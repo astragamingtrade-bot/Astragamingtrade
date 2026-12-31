@@ -2115,13 +2115,14 @@ astragamingtrade@gmail.com
 <div class="admin-nav-grid">
 <button class="admin-nav-btn active" id="tabWithdrawBtn" onclick="switchAdminTab('withdraws')"><span class="an-ico">💸</span>Withdraws</button>
 <button class="admin-nav-btn" id="tabUsersBtn" onclick="switchAdminTab('users')"><span class="an-ico">👥</span>Users</button>
-<button class="admin-nav-btn" id="tabNewUsersBtn" onclick="switchAdminTab('newusers')"><span class="an-ico">🆕</span>New Users</button>
+<button class="admin-nav-btn" id="tabNewUsersBtn" onclick="switchAdminTab('newusers')"><span class="an-ico">📋</span>User List</button>
 <button class="admin-nav-btn" id="tabChatBtn" onclick="switchAdminTab('chat')"><span class="an-ico">💬</span>Chat <span id="adminUnreadChatBadge" class="unread-dot hidden" style="position:absolute;top:5px;right:6px">0</span></button>
 <button class="admin-nav-btn" id="tabPrizesBtn" onclick="switchAdminTab('prizes')"><span class="an-ico">🎁</span>Prize Pool</button>
 <button class="admin-nav-btn" id="tabPackagesBtn" onclick="switchAdminTab('packages')"><span class="an-ico">📦</span>Packages</button>
-<button class="admin-nav-btn" id="tabQrBtn" onclick="switchAdminTab('qr')"><span class="an-ico">📢</span>Notice/UPI</button>
+<button class="admin-nav-btn" id="tabQrBtn" onclick="switchAdminTab('qr')"><span class="an-ico">📢</span>Notice</button>
+<button class="admin-nav-btn" id="tabUpiBtn" onclick="switchAdminTab('upi')"><span class="an-ico">💳</span>UPI / QR</button>
 <button class="admin-nav-btn" id="tabPostsBtn" onclick="switchAdminTab('posts')"><span class="an-ico">🎬</span>Posts</button>
-<button class="admin-nav-btn" id="tabLogsBtn" onclick="switchAdminTab('logs')"><span class="an-ico">📜</span>Logs</button>
+<button class="admin-nav-btn" id="tabLogsBtn" style="grid-column:1 / -1;flex-direction:row;gap:8px;padding:10px" onclick="switchAdminTab('logs')"><span class="an-ico">📜</span>Recent Admin Logs</button>
 </div>
 </div>
 
@@ -2154,10 +2155,7 @@ astragamingtrade@gmail.com
 <button class="btn secondary" id="uFlt_BAL" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BAL')">HAS ₹</button>
 <button class="btn secondary" id="uFlt_BLK" style="margin-top:0;padding:10px" onclick="setAdminUserFilter('BLK')">BLOCKED</button>
 </div>
-<div class="grid" style="margin-bottom:10px">
-  <button class="btn secondary" id="uFlt_ONL" style="margin-top:0;padding:9px;font-size:12px" onclick="setAdminUserFilter('ONL')">🟢 ONLINE NOW</button>
-  <button class="btn secondary" style="margin-top:0;padding:9px;font-size:12px" onclick="adminExportUsersCsv()">⬇ EXPORT CSV</button>
-</div>
+<button class="btn secondary" id="uFlt_ONL" style="margin:0 0 10px;padding:9px;font-size:12px" onclick="setAdminUserFilter('ONL')">🟢 ONLINE NOW</button>
 <button type="button" class="btn secondary" id="adminSyncInvitesBtn" style="margin:0 0 12px;padding:10px;font-size:12px" onclick="adminSyncAllInvitedFriends()">🔄 SYNC ALL INVITED FRIENDS (NAME &amp; ID ONLY)</button>
 
 <div id="adminUsersList"></div>
@@ -2166,13 +2164,16 @@ astragamingtrade@gmail.com
 <!-- ADMIN NEW USERS TAB -->
 <div id="adminNewUsersTab" class="panel hidden">
   <div class="top" style="margin-bottom:10px">
-    <h2 style="margin:0">🆕 NEW USERS</h2>
+    <h2 style="margin:0">📋 USERS DIRECTORY</h2>
     <span class="pill" id="adminNewUsersCountBadge">0</span>
   </div>
+  <div class="field" style="margin:0 0 10px">
+    <input id="adminDirSearch" type="text" placeholder="Search by 10-digit ID, Gmail, or name..." oninput="renderAdminNewUsers()">
+  </div>
   <div class="grid-3" style="margin-bottom:12px">
-    <button class="btn" id="nuFlt_24H" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('24h')">TODAY</button>
-    <button class="btn secondary" id="nuFlt_7D" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('7d')">7 DAYS</button>
-    <button class="btn secondary" id="nuFlt_ALL" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('all')">ALL</button>
+    <button class="btn" id="nuFlt_ALL" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('all')">ALL USERS</button>
+    <button class="btn secondary" id="nuFlt_24H" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('24h')">NEW (24H)</button>
+    <button class="btn secondary" id="nuFlt_PREM" style="margin-top:0;padding:9px;font-size:11px" onclick="setNewUsersRange('prem')">PREMIUM</button>
   </div>
   <div id="adminNewUsersList"></div>
 </div>
@@ -2258,7 +2259,11 @@ astragamingtrade@gmail.com
 <button class="btn" type="button" onclick="saveSiteNoticeSettings()">SAVE NOTICE &amp; MAINTENANCE</button>
 <p id="adminNoticeMsg" class="muted hidden"></p>
 
-<h2 style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)">⚡ DIRECT UPI PAYMENT SETTINGS</h2>
+</div>
+
+<!-- ADMIN UPI & QR SETTINGS (SEPARATE TAB) -->
+<div id="adminUpiTab" class="panel hidden">
+<h2 style="margin-top:0">⚡ DIRECT UPI PAYMENT SETTINGS</h2>
 <p class="muted">Set your UPI ID here so users can tap <strong class="gold">Navi</strong> directly on the Add Money page (no manual screenshot scanning needed).</p>
 <div class="grid">
   <div class="field" style="margin-top:6px">
@@ -2290,7 +2295,7 @@ astragamingtrade@gmail.com
   <h2>💬 USER SUPPORT CHATS</h2>
   <p class="muted">View user messages &amp; payment screenshots and reply here.</p>
   <input id="adminChatSearch" placeholder="Search user by ID, email, or name..." oninput="renderAdminChatList()" style="margin-bottom:10px">
-  <div id="adminChatUserList" style="max-height:220px;overflow-y:auto;margin-bottom:12px"></div>
+  <div id="adminChatUserList" style="max-height:62vh;overflow-y:auto;margin-bottom:12px;padding-right:2px"></div>
   <div id="adminChatThreadWrap" class="chat-wrap hidden">
     <div class="chat-head">
       <div style="cursor:pointer;min-width:0;flex:1" onclick="toggleAdminChatProfile()">
@@ -3492,6 +3497,7 @@ window.switchAdminTab = function(tab) {
   document.getElementById('adminPrizesTab')?.classList.toggle('hidden', tab !== 'prizes');
   document.getElementById('adminPackagesTab').classList.toggle('hidden', tab !== 'packages');
   document.getElementById('adminQrTab').classList.toggle('hidden', tab !== 'qr');
+  document.getElementById('adminUpiTab')?.classList.toggle('hidden', tab !== 'upi');
   document.getElementById('adminPostsTab').classList.toggle('hidden', tab !== 'posts');
   document.getElementById('adminChatTab').classList.toggle('hidden', tab !== 'chat');
   document.getElementById('adminLogsTab').classList.toggle('hidden', tab !== 'logs');
@@ -3503,11 +3509,14 @@ window.switchAdminTab = function(tab) {
   setNav('tabPrizesBtn', tab === 'prizes');
   setNav('tabPackagesBtn', tab === 'packages');
   setNav('tabQrBtn', tab === 'qr');
+  setNav('tabUpiBtn', tab === 'upi');
   setNav('tabPostsBtn', tab === 'posts');
   setNav('tabLogsBtn', tab === 'logs');
   if (tab === 'newusers' && typeof renderAdminNewUsers === 'function') renderAdminNewUsers();
   if (tab === 'posts') renderAdminHomePosts();
   if (tab === 'chat') {
+    document.getElementById('adminChatUserList')?.classList.remove('hidden');
+    if (!adminActiveChatUid) document.getElementById('adminChatThreadWrap')?.classList.add('hidden');
     renderAdminChatList();
     if (adminActiveChatUid) {
       openAdminChatThread(adminActiveChatUid);
@@ -3922,7 +3931,7 @@ window.updateAdminDashboardStats = function() {
   if (fc) fc.textContent = `CANCEL REQ (${creq.length})`;
 
   const tw = document.getElementById('tabWithdrawBtn');
-  if (tw) tw.textContent = proc.length > 0 ? `WITHDRAWS (${proc.length})` : 'WITHDRAWS';
+  if (tw) tw.innerHTML = `<span class="an-ico">💸</span>Withdraws${proc.length > 0 ? ` <span class="unread-dot" style="position:absolute;top:5px;right:6px">${proc.length}</span>` : ''}`;
 };
 
 window.copyBankDetails = async function(wId) {
@@ -6080,12 +6089,13 @@ window.insertAdminQuickReply = function(msg) {
   if (inp) { inp.value = msg; inp.focus(); }
 };
 
-window._newUsersRange = '24h';
+window._newUsersRange = 'all';
 window.setNewUsersRange = function(r) {
   window._newUsersRange = r;
-  document.getElementById('nuFlt_24H').className = r === '24h' ? 'btn' : 'btn secondary';
-  document.getElementById('nuFlt_7D').className = r === '7d' ? 'btn' : 'btn secondary';
-  document.getElementById('nuFlt_ALL').className = r === 'all' ? 'btn' : 'btn secondary';
+  const setC = (id, act) => { const el = document.getElementById(id); if (el) el.className = act ? 'btn' : 'btn secondary'; };
+  setC('nuFlt_ALL', r === 'all');
+  setC('nuFlt_24H', r === '24h');
+  setC('nuFlt_PREM', r === 'prem');
   renderAdminNewUsers();
 };
 
@@ -6100,33 +6110,47 @@ function getUserCreatedMs(u) {
 window.renderAdminNewUsers = function() {
   const box = document.getElementById('adminNewUsersList');
   const badge = document.getElementById('adminNewUsersCountBadge');
+  const q = (document.getElementById('adminDirSearch')?.value || '').trim().toLowerCase();
   if (!box || !Array.isArray(adminUsers)) return;
   const now = Date.now();
-  const cutoff = window._newUsersRange === '24h' ? (now - 86400000)
-    : (window._newUsersRange === '7d' ? (now - 7 * 86400000) : 0);
 
-  const list = adminUsers
-    .map(u => ({ u, ms: getUserCreatedMs(u) }))
-    .filter(x => x.ms >= cutoff)
-    .sort((a, b) => b.ms - a.ms);
+  const isPrem = (u) => u && u.membershipTier === 'premium' && Number(u.membershipExpiresAt || 0) > now;
+  const isAct = (u) => u && u.membershipTier === 'active' && Number(u.membershipExpiresAt || 0) > now;
+
+  let list = adminUsers.map(u => ({ u, ms: getUserCreatedMs(u) }));
+  if (q) {
+    // Instant global search: shows matching User ID, Gmail, or Name across ALL users immediately
+    list = list.filter(({ u }) =>
+      String(u.userCode || '').toLowerCase().includes(q) ||
+      String(u.email || '').toLowerCase().includes(q) ||
+      String(u.name || '').toLowerCase().includes(q)
+    );
+  } else if (window._newUsersRange === '24h') {
+    list = list.filter(x => x.ms >= (now - 86400000));
+  } else if (window._newUsersRange === 'prem') {
+    list = list.filter(x => isPrem(x.u));
+  }
+  list.sort((a, b) => b.ms - a.ms);
 
   if (badge) badge.textContent = String(list.length);
   if (!list.length) {
-    box.innerHTML = '<div class="packageRecord center"><p class="muted" style="margin:6px 0">No new users in this range.</p></div>';
+    box.innerHTML = '<div class="packageRecord center"><p class="muted" style="margin:6px 0">No matching users found.</p></div>';
     return;
   }
   box.innerHTML = list.map(({ u, ms }) => {
-    const dt = ms ? new Date(ms).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:true }) : 'Unknown';
+    const dt = ms ? new Date(ms).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:true }) : '-';
     const hasAddr = Boolean((u.profileAddress || (u.xmasClaim && u.xmasClaim.address)));
-    const tier = (u.membershipTier === 'premium' && Number(u.membershipExpiresAt||0) > now) ? 'PREMIUM'
-      : ((u.membershipTier === 'active' && Number(u.membershipExpiresAt||0) > now) ? 'ACTIVE' : 'FREE');
+    const tier = isPrem(u) ? '👑 PREMIUM' : (isAct(u) ? '🛡️ ACTIVE' : 'FREE');
     return `
       <div class="packageRecord" style="padding:12px;margin:8px 0">
         <div class="top">
-          <strong style="color:var(--text);font-size:14px">${escAstraText(u.name || 'New User')}</strong>
+          <strong style="color:var(--text);font-size:14px">${escAstraText(u.name || 'User')}</strong>
           ${formatPresenceHtml(u)}
         </div>
-        <div class="muted" style="font-size:11px;margin-top:3px">ID: <strong class="gold">${escAstraText(u.userCode || '-')}</strong> • ${escAstraText(u.email || '-')}</div>
+        <div style="font-size:12px;margin-top:4px;word-break:break-all">
+          <span class="muted">ID:</span> <strong class="gold">${escAstraText(u.userCode || '-')}</strong><br>
+          <span class="muted">Gmail:</span> <strong style="color:#f5f3ee">${escAstraText(u.email || '-')}</strong>
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">
           <span class="pill" style="font-size:10px;padding:3px 8px">${tier}</span>
           <span class="pill" style="font-size:10px;padding:3px 8px;border-color:${hasAddr ? 'rgba(50,213,131,0.45)' : 'rgba(245,158,11,0.45)'};color:${hasAddr ? '#32d583' : '#fcd34d'}">${hasAddr ? '📍 Addr Saved' : '⚠ No Addr'}</span>
@@ -6137,21 +6161,6 @@ window.renderAdminNewUsers = function() {
   }).join('');
 };
 
-window.adminExportUsersCsv = function() {
-  if (!Array.isArray(adminUsers) || !adminUsers.length) { alert('No users loaded yet.'); return; }
-  const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const rows = [['User ID','Name','Email','Package Wallet','Withdraw Wallet','Invited Count','Blocked']];
-  adminUsers.forEach(u => rows.push([
-    u.userCode || '', u.name || '', u.email || '',
-    Number(u.packageWallet||0), Number(u.withdrawWallet||0),
-    Number(u.inviteCount||0), u.blocked ? 'YES' : 'NO'
-  ]));
-  const blob = new Blob([rows.map(r => r.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'astragamingtrade_users.csv';
-  a.click();
-};
 
 // Lightweight user presence heartbeat (updates lastActiveAtMs every 60s while visible)
 setInterval(() => {
@@ -6628,7 +6637,18 @@ window.renderAdminChatList = function() {
   }
   if (!box) return;
 
-  const pool = q ? [...adminUsers].sort((a, b) => Number(b.lastSupportAt || 0) - Number(a.lastSupportAt || 0)) : chatUsers;
+  const pool = [...adminUsers].sort((a, b) => {
+    const au = a.supportUnreadForAdmin ? 1 : 0;
+    const bu = b.supportUnreadForAdmin ? 1 : 0;
+    if (au !== bu) return bu - au;
+    const at = Number(a.lastSupportAt || 0);
+    const bt = Number(b.lastSupportAt || 0);
+    if (at !== bt) return bt - at;
+    const ao = isUserOnlineNow(a) ? 1 : 0;
+    const bo = isUserOnlineNow(b) ? 1 : 0;
+    if (ao !== bo) return bo - ao;
+    return String(a.name || a.email || '').localeCompare(String(b.name || b.email || ''));
+  });
   const filtered = q ? pool.filter(u =>
     (u.email || '').toLowerCase().includes(q) ||
     (u.name || '').toLowerCase().includes(q) ||
@@ -6636,7 +6656,7 @@ window.renderAdminChatList = function() {
   ) : pool;
 
   if (filtered.length === 0) {
-    box.innerHTML = '<p class="muted" style="font-size:12px">No support chat messages from users yet.</p>';
+    box.innerHTML = '<p class="muted" style="font-size:12px">No users found.</p>';
     return;
   }
 
